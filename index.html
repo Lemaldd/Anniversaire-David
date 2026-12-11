@@ -41,7 +41,7 @@
   #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2.5rem; padding:2rem 1.5rem 3rem;
     overflow-y:auto; -webkit-overflow-scrolling:touch; opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
   #main.show { opacity:1; transform:none; pointer-events:auto; }
-  .titre { position:relative; display:flex; justify-content:center; padding-top: clamp(6.5rem, 33vw, 12rem); }
+  .titre { position:relative; display:flex; justify-content:center; align-items:flex-start; min-height: clamp(190px, 56vw, 360px); padding-top: clamp(6.5rem, 33vw, 12rem); box-sizing:border-box; }
   .photo-david { position:absolute; left:50%; top:0; transform:translateX(-50%); height: clamp(190px, 56vw, 360px); width:auto; z-index:0;
     pointer-events:none; -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); mask-image: linear-gradient(to bottom, #000 88%, transparent 100%); }
   .titre h1 { position:relative; z-index:1; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
