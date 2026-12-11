@@ -67,7 +67,6 @@
   .choix label:has(input:checked) { background: linear-gradient(135deg, var(--gold), var(--pink)); color:var(--bg); border-color:transparent; }
   form.rsvp button { padding:.95rem; border:0; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; color:var(--bg);
     background: linear-gradient(90deg, var(--gold), var(--pink)); font-family:inherit; }
-  .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
@@ -187,12 +186,10 @@
 <script>
   // ====== À REMPLIR ======
   const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
-  const URL_GOOGLE_SHEETS = ''; // URL de l'appli Web Apps Script (se termine par /exec) : les réponses vont dans le Google Sheets
   const NUMERO_WHATSAPP = '';   // numéro qui reçoit les réponses du formulaire, ex. '33612345678' (vide = l'invité choisit la conversation)
   const LIEN_WHATSAPP = 'https://chat.whatsapp.com/GYXtuPrdedm1E3wfJgh4iI';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
   // =======================
   const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
-  if (URL_GOOGLE_SHEETS) document.querySelector('.rsvp-note').textContent = 'Tes réponses sont envoyées directement à l\'organisateur.';
   if (LIEU_ETAPE_1) document.getElementById('lieu1').textContent = LIEU_ETAPE_1;
   const wa = document.getElementById('lien-whatsapp');
   if (LIEN_WHATSAPP) wa.href = LIEN_WHATSAPP; else { wa.classList.add('off'); wa.lastChild.textContent = 'Groupe WhatsApp (bientôt)'; }
@@ -221,15 +218,6 @@
       + 'Un mot pour décrire David : ' + (v('f-mot') || '-') + '\n'
       + 'Mes 3 musiques préférées : ' + (musiques.join(' / ') || '-') + '\n'
       + "Chaud pour l'After Soirée : " + after;
-    if (URL_GOOGLE_SHEETS) {
-      const form = e.target, btn = form.querySelector('button'), prenom = v('f-prenom');
-      btn.disabled = true; btn.textContent = 'Envoi…';
-      const data = new URLSearchParams({ prenom: v('f-prenom'), mot: v('f-mot'), m1: v('f-m1'), m2: v('f-m2'), m3: v('f-m3'), after });
-      fetch(URL_GOOGLE_SHEETS, { method: 'POST', mode: 'no-cors', body: data })
-        .then(() => { form.innerHTML = '<p class="merci">Merci ' + prenom.replace(/[<>&"]/g, '') + ' ! Tes réponses sont bien envoyées 🎉</p>'; confetti(); })
-        .catch(() => { btn.disabled = false; btn.textContent = 'Réessayer'; alert("L'envoi a échoué, vérifie ta connexion."); });
-      return;
-    }
     const num = NUMERO_WHATSAPP.replace(/\D/g, '');
     window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   });
