@@ -71,6 +71,7 @@
   .bulle { padding:.6rem 1.1rem; border-radius:999px; font-weight:700; color:var(--bg);
     background: linear-gradient(135deg, var(--gold), var(--pink)); box-shadow: 0 4px 14px rgba(255,111,165,.25); }
   .bulles-vide { color:var(--muted); text-align:center; }
+  .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
@@ -229,8 +230,20 @@
   });
 
   // Formulaire invité : envoi par WhatsApp
+  // Limite : 2 envois maximum par appareil
+  const MAX_ENVOIS = 2, CLE_ENVOIS = 'anniv-david-envois';
+  const nbEnvois = () => parseInt(localStorage.getItem(CLE_ENVOIS) || '0', 10) || 0;
+  function bloquerSiLimite() {
+    if (nbEnvois() < MAX_ENVOIS) return false;
+    const fin = document.createElement('p'); fin.className = 'merci';
+    fin.textContent = 'Tu as déjà rempli le formulaire 2 fois, merci ! 🎉';
+    document.getElementById('rsvp').replaceChildren(fin);
+    return true;
+  }
+  bloquerSiLimite();
   document.getElementById('rsvp').addEventListener('submit', e => {
     e.preventDefault();
+    if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
     const musiques = [v('f-m1'), v('f-m2'), v('f-m3')].filter(Boolean);
     const after = (document.querySelector('input[name=after]:checked') || {}).value || '';
@@ -240,6 +253,8 @@
       + 'Mes 3 musiques préférées : ' + (musiques.join(' / ') || '-') + '\n'
       + "Chaud pour l'After Soirée : " + after;
     const num = NUMERO_WHATSAPP.replace(/\D/g, '');
+    localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
+    setTimeout(bloquerSiLimite, 500);
     window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
   });
 
