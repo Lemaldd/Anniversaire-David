@@ -75,8 +75,10 @@
   .bulles-vide { color:var(--muted); text-align:center; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
-  .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
-  .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
+  .etapes .etape p { font-size:.92rem; }
+  .etapes .etape h3 { font-size:1rem; }
+  .etapes { display:grid; grid-template-columns: repeat(3, 1fr); gap:.5rem; align-items:stretch; }
+  .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1rem .5rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
   .etape .num { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; font-weight:800; color:var(--bg);
     background: linear-gradient(135deg, var(--gold), var(--pink)); }
@@ -143,14 +145,21 @@
       <span class="num">1</span>
       <div>
         <h3>Étape 1</h3>
-        <p><strong>Rdv 21H</strong><br><span id="lieu1">Lieu</span></p>
+        <p><strong>RDV 21h</strong><br><span id="lieu1">Lieu</span></p>
       </div>
     </div>
     <div class="etape">
       <span class="num">2</span>
       <div>
         <h3>Étape 2</h3>
-        <p><strong>Bar dansant pour faire des bêtises</strong><br>Grands Boulevards</p>
+        <p><strong>Carnage au bar</strong></p>
+      </div>
+    </div>
+    <div class="etape">
+      <span class="num">3</span>
+      <div>
+        <h3>Étape 3</h3>
+        <p><strong>Bêtise au bar dansant ou ça flop ?</strong></p>
       </div>
     </div>
     </div>
@@ -202,7 +211,7 @@
 
   // Ajout agenda : samedi 30 janvier 2027, 21h (Paris) = 20h UTC, jusqu'à 4h du matin
   const EV = { titre: 'Anniversaire David 25 ans', debut: '20270130T200000Z', fin: '20270131T030000Z',
-    lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : Rdv 21H. Étape 2 : bar dansant aux Grands Boulevards. ' + SITE_URL };
+    lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : RDV 21h. Étape 2 : Carnage au bar. Étape 3 : Bêtise au bar dansant ou ça flop ? ' + SITE_URL };
   document.getElementById('lien-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent(EV.titre) + '&dates=' + EV.debut + '/' + EV.fin
     + '&details=' + encodeURIComponent(EV.details) + '&location=' + encodeURIComponent(EV.lieu);
