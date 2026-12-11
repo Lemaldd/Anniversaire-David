@@ -41,6 +41,11 @@
   #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2.5rem; padding:2rem 1.5rem 3rem;
     overflow-y:auto; -webkit-overflow-scrolling:touch; opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
   #main.show { opacity:1; transform:none; pointer-events:auto; }
+  .titre { position:relative; display:flex; justify-content:center; padding-top: clamp(4rem, 22vw, 9rem); }
+  .photo-david { position:absolute; left:50%; top:0; transform:translateX(-50%); height: clamp(220px, 62vw, 420px); width:auto; z-index:0;
+    pointer-events:none; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent 100%); mask-image: linear-gradient(to bottom, #000 60%, transparent 100%); }
+  .titre h1 { position:relative; z-index:1; text-shadow: 0 4px 18px rgba(0,0,0,.6); }
+  .titre h1 .age { text-shadow:none; filter: drop-shadow(0 3px 8px rgba(0,0,0,.7)); }
   h1 { font-size: clamp(2.2rem, 8vw, 5rem); line-height:1.1; font-weight:800; }
   h1 .age { display:block; font-size:1.3em; background: linear-gradient(90deg, var(--gold), var(--pink));
     -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -123,7 +128,7 @@
   <div class="bar"><span id="barfill"></span></div>
 </div>
 <main id="main">
-  <h1><span class="age">25 ANS</span>DAVID</h1>
+  <div class="titre"><img class="photo-david" src="img/david.webp" alt=""><h1><span class="age">25 ANS</span>DAVID</h1></div>
   <p class="date">Samedi 30 janvier 2027</p>
   <div id="countdown" aria-label="Compte à rebours">
     <div class="unit"><b id="d">00</b><small>Jours</small></div>
