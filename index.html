@@ -310,7 +310,7 @@
   // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
-  const DURATION = 2000; let start = null;
+  const DURATION = 1500; let start = null;
   function load(t) {
     if (!start) start = t;
     const p = Math.min(1, (t - start) / DURATION);
