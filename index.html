@@ -60,6 +60,16 @@
   @keyframes flip { 0%{transform:rotateX(0)} 50%{transform:rotateX(-90deg)} 100%{transform:rotateX(0)} }
   @media (prefers-reduced-motion: reduce) { .unit b.flip { animation:none; } }
   .unit small { display:block; color:var(--muted); font-size: clamp(.7rem, 2.6vw, .9rem); text-transform:uppercase; letter-spacing:.08em; }
+  .btn-histoire { margin-top:.2rem; padding:.45rem .8rem; border-radius:999px; border:1px solid var(--gold); background:rgba(242,193,78,.12);
+    color:var(--text); font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; }
+  .btn-histoire:hover, .btn-histoire:focus-visible { background:rgba(242,193,78,.25); }
+  #histoire { margin:auto; width:min(90vw, 420px); padding:1.6rem 1.3rem 1.3rem; border-radius:18px; border:1px solid rgba(255,255,255,.15);
+    background:#211936; color:var(--text); text-align:center; }
+  #histoire::backdrop { background:rgba(10,8,18,.7); backdrop-filter: blur(3px); }
+  #histoire h3 { margin-bottom:.8rem; background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #histoire p { color:var(--muted); line-height:1.5; margin-bottom:1.2rem; }
+  #histoire button { padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
+    background: linear-gradient(90deg, var(--gold), var(--pink)); color:#14101f; }
   #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
   #main > :first-child { margin-top:auto; }
   #main > :last-child { margin-bottom:auto; }
@@ -155,7 +165,7 @@
       <div class="case">
         <p class="q">Qui ?</p>
         <h3>David&nbsp;: Le&nbsp;Splendide</h3>
-        <p><strong>Lire son Histoire</strong></p>
+        <button type="button" class="btn-histoire" id="ouvrir-histoire">Lire son Histoire</button>
       </div>
       <div class="case">
         <p class="q">Comment ?</p>
@@ -224,6 +234,12 @@
     </div>
   </section>
 </main>
+<dialog id="histoire" aria-labelledby="t-histoire">
+  <h3 id="t-histoire">David : Le Splendide</h3>
+  <p>voici mon histoire</p>
+  <form method="dialog"><button>Fermer</button></form>
+</dialog>
+
 <script>
   // ====== À REMPLIR ======
   const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
@@ -348,6 +364,9 @@
     document.getElementById('main').classList.add('show');
     confetti();
   }
+  const dlgHistoire = document.getElementById('histoire');
+  document.getElementById('ouvrir-histoire').addEventListener('click', () => dlgHistoire.showModal());
+  dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) dlgHistoire.close(); });
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
     const el = document.getElementById(id);
