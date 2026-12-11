@@ -51,6 +51,13 @@
   .case h3 { font-size:1.05rem; margin-bottom:.3rem; }
   .case p { color:var(--muted); line-height:1.45; }
   .case p strong { color:var(--text); }
+  .rsvp { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; }
+  .rsvp a { display:flex; flex-direction:column; align-items:center; gap:.3rem; padding:1.1rem .8rem; border-radius:16px; text-decoration:none;
+    color:var(--text); font-weight:700; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); transition:transform .15s, border-color .2s; }
+  .rsvp a .ico { font-size:1.8rem; }
+  .rsvp a.oui { background: linear-gradient(135deg, rgba(242,193,78,.25), rgba(255,111,165,.25)); border-color: rgba(242,193,78,.5); }
+  .rsvp a:active { transform:scale(.97); }
+  .rsvp-note { color:var(--muted); font-size:.9rem; text-align:center; margin-top:.8rem; }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
@@ -133,6 +140,15 @@
     </div>
   </section>
 
+  <section class="bloc" aria-labelledby="t-rsvp">
+    <h2 id="t-rsvp">Tu rejoins les bêtises ?</h2>
+    <div class="rsvp">
+      <a class="oui" id="rsvp-oui" href="#" target="_blank" rel="noopener"><span class="ico">🎉</span>Je viens !</a>
+      <a class="non" id="rsvp-non" href="#" target="_blank" rel="noopener"><span class="ico">😢</span>Je ne peux pas</a>
+    </div>
+    <p class="rsvp-note">Ta réponse s'envoie sur WhatsApp.</p>
+  </section>
+
   <section class="bloc" aria-labelledby="t-liens">
     <h2 id="t-liens">Liens pratiques</h2>
     <div class="liens">
@@ -167,6 +183,11 @@
     'DTSTART:' + EV.debut, 'DTEND:' + EV.fin, 'SUMMARY:' + esc(EV.titre),
     'LOCATION:' + esc(EV.lieu), 'DESCRIPTION:' + esc(EV.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   document.getElementById('lien-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+
+  // Réponse : message WhatsApp pré-rempli
+  const waMsg = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+  document.getElementById('rsvp-oui').href = waMsg('Je viens aux 25 ans de David le 30 janvier ! 🎉 ' + SITE_URL);
+  document.getElementById('rsvp-non').href = waMsg('Je ne pourrai pas venir aux 25 ans de David le 30 janvier 😢 ' + SITE_URL);
 
   // Envoi par mail
   document.getElementById('lien-mail').href = 'mailto:?subject=' + encodeURIComponent('Invitation : anniversaire de David, 25 ans')
