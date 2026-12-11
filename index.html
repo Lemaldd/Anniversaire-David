@@ -196,6 +196,8 @@
 <script>
   // ====== À REMPLIR ======
   const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
+  const SUPABASE_URL = '';      // ex. 'https://abcdefgh.supabase.co' (bulles visibles par tous)
+  const SUPABASE_CLE = '';      // clé « publishable » (sb_publishable_…) ou « anon »
   const LIEN_WHATSAPP = 'https://chat.whatsapp.com/GYXtuPrdedm1E3wfJgh4iI';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
   // =======================
   const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
@@ -222,17 +224,30 @@
   ];
   const bulles = document.getElementById('bulles'), CLE_BULLES = 'anniv-david-bulles';
   const bullesLocales = () => { try { return JSON.parse(localStorage.getItem(CLE_BULLES) || '[]'); } catch (e) { return []; } };
+  const PARTAGE = !!(SUPABASE_URL && SUPABASE_CLE);
+  const enTetes = () => Object.assign({ apikey: SUPABASE_CLE, 'Content-Type': 'application/json' },
+    SUPABASE_CLE.startsWith('eyJ') ? { Authorization: 'Bearer ' + SUPABASE_CLE } : {});
+  let bullesPartagees = [];
   function afficherBulles() {
-    const liste = MEMBRES.concat(bullesLocales());
+    // Format commun : { i: initiale, mot }
+    const liste = MEMBRES.map(m => ({ i: m.prenom.trim().charAt(0), mot: m.mot }))
+      .concat(PARTAGE ? bullesPartagees : bullesLocales().map(m => ({ i: String(m.prenom || '').trim().charAt(0), mot: m.mot })));
     bulles.innerHTML = '';
     if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
     liste.forEach(m => {
       const b = document.createElement('span'); b.className = 'bulle';
-      b.textContent = String(m.prenom || '').trim().charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim();
+      b.textContent = String(m.i || '').charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim();
       bulles.appendChild(b);
     });
   }
-  afficherBulles();
+  function chargerBulles() {
+    if (!PARTAGE) return;
+    fetch(SUPABASE_URL + '/rest/v1/bulles?select=initiale,mot&order=created_at.asc', { headers: enTetes() })
+      .then(r => r.ok ? r.json() : [])
+      .then(l => { bullesPartagees = l.map(x => ({ i: x.initiale, mot: x.mot })); afficherBulles(); })
+      .catch(() => {});
+  }
+  afficherBulles(); chargerBulles();
 
   // Formulaire invité : crée la bulle du participant (aucun message envoyé)
   // Limite : 2 envois maximum par appareil
@@ -251,7 +266,14 @@
     if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
     const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
-    localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
+    if (PARTAGE) {
+      const initiale = prenom.charAt(0).toUpperCase();
+      bullesPartagees = bullesPartagees.concat({ i: initiale, mot });
+      fetch(SUPABASE_URL + '/rest/v1/bulles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
+        body: JSON.stringify({ initiale, mot }) }).then(chargerBulles).catch(() => {});
+    } else {
+      localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
+    }
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
     afficherBulles(); confetti();
     const form = e.target;
