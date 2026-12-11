@@ -24,6 +24,19 @@
     background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .bar { width:min(70vw, 360px); height:6px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
   .bar span { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold), var(--pink)); }
+  /* Effet Super Saiyan : vidéo en fond pendant le chargement */
+  #fond-ssj { position:fixed; inset:0; z-index:0; overflow:hidden; transition: opacity .6s; }
+  #fond-ssj video { width:100%; height:100%; object-fit:cover; }
+  #fond-ssj::after { content:''; position:absolute; inset:0;
+    background: radial-gradient(circle at 50% 50%, rgba(20,16,31,.35) 0%, rgba(20,16,31,.75) 75%); }
+  #fond-ssj.fini { opacity:0; pointer-events:none; }
+  #loader { position:relative; z-index:1; }
+  #loader.tremble { animation: tremble .08s linear infinite; }
+  #flash { position:fixed; inset:0; z-index:30; background:#fff; opacity:0; pointer-events:none; }
+  #flash.on { animation: flash .6s ease-out forwards; }
+  @keyframes tremble { 0%{transform:translate(0,0)} 25%{transform:translate(3px,-2px)} 50%{transform:translate(-3px,2px)} 75%{transform:translate(2px,3px)} 100%{transform:translate(0,0)} }
+  @keyframes flash { 0%{opacity:0} 15%{opacity:1} 100%{opacity:0} }
+  @media (prefers-reduced-motion: reduce) { #loader.tremble { animation:none; } }
   #loader.hide { opacity:0; transform:scale(.9); pointer-events:none; }
   #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2.5rem; padding:2rem 1.5rem 3rem;
     overflow-y:auto; -webkit-overflow-scrolling:touch; opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
@@ -97,6 +110,10 @@
 </head>
 <body>
 <canvas id="confetti"></canvas>
+<div id="fond-ssj" aria-hidden="true">
+  <video id="ssj-video" src="img/super-saiyan.mp4" poster="img/super-saiyan.jpg" muted playsinline preload="auto"></video>
+</div>
+<div id="flash"></div>
 <div id="loader" role="status" aria-live="polite">
   <div id="pct">0%</div>
   <div class="bar"><span id="barfill"></span></div>
@@ -292,16 +309,30 @@
   // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
-  const DURATION = 3000; let start = null;
+  const DURATION = 2000; let start = null;
   function load(t) {
     if (!start) start = t;
     const p = Math.min(1, (t - start) / DURATION);
     const eased = 1 - Math.pow(1 - p, 2);
     const v = Math.floor(eased * 100);
     pctEl.textContent = v + '%'; fill.style.width = v + '%';
-    if (p < 1) requestAnimationFrame(load); else setTimeout(reveal, 400);
+    // L'aura dorée monte avec le pourcentage
+    pctEl.style.textShadow = '0 0 ' + Math.round(v / 3) + 'px rgba(255,215,0,' + (v / 120).toFixed(2) + ')';
+    if (p < 1) { document.getElementById('loader').classList.toggle('tremble', v > 70); requestAnimationFrame(load); } else superSaiyan();
   }
-  requestAnimationFrame(load);
+  // Le chargement (0 → 100 % en 2 s) démarre en même temps que la vidéo
+  const vid = document.getElementById('ssj-video');
+  let lance = false;
+  const lancer = () => { if (lance) return; lance = true; requestAnimationFrame(load); };
+  vid.addEventListener('playing', lancer);
+  try { const pr = vid.play(); if (pr) pr.catch(lancer); } catch (e) { lancer(); }
+  setTimeout(lancer, 1200); // si la vidéo tarde, on lance quand même
+  function superSaiyan() {
+    const flash = document.getElementById('flash');
+    document.getElementById('loader').classList.remove('tremble');
+    flash.classList.add('on');
+    setTimeout(() => { document.getElementById('fond-ssj').classList.add('fini'); vid.pause(); reveal(); }, 120);
+  }
   function reveal() {
     document.getElementById('loader').classList.add('hide');
     document.getElementById('main').classList.add('show');
