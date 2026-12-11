@@ -162,10 +162,8 @@
         <input type="text" id="f-prenom" required autocomplete="given-name"></div>
       <div><label for="f-mot">Un mot pour décrire David ?</label>
         <input type="text" id="f-mot"></div>
-      <div><label for="f-m1">Mes 3 musiques préférées ?</label>
-        <input type="text" id="f-m1" placeholder="Musique 1">
-        <input type="text" id="f-m2" placeholder="Musique 2">
-        <input type="text" id="f-m3" placeholder="Musique 3"></div>
+      <div><label for="f-m1">Ma musique préférée ? (Optionnel)</label>
+        <input type="text" id="f-m1"></div>
       <fieldset><legend>Chaud pour l'After Soirée ?</legend>
         <div class="choix">
           <label><input type="radio" name="after" value="Oui" required><span>Oui</span></label>
@@ -245,12 +243,11 @@
     e.preventDefault();
     if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
-    const musiques = [v('f-m1'), v('f-m2'), v('f-m3')].filter(Boolean);
     const after = (document.querySelector('input[name=after]:checked') || {}).value || '';
     const txt = '🎂 Anniversaire David 25 ans\n'
       + 'Prénom : ' + v('f-prenom') + '\n'
       + 'Un mot pour décrire David : ' + (v('f-mot') || '-') + '\n'
-      + 'Mes 3 musiques préférées : ' + (musiques.join(' / ') || '-') + '\n'
+      + 'Ma musique préférée : ' + (v('f-m1') || '-') + '\n'
       + "Chaud pour l'After Soirée : " + after;
     const num = NUMERO_WHATSAPP.replace(/\D/g, '');
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
