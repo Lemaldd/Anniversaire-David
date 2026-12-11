@@ -102,11 +102,13 @@
   .choix label:has(input:checked) { background: linear-gradient(135deg, var(--gold), var(--pink)); color:var(--bg); border-color:transparent; }
   form.rsvp button { padding:.95rem; border:0; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; color:var(--bg);
     background: linear-gradient(90deg, var(--gold), var(--pink)); font-family:inherit; }
-  .bulles { display:flex; flex-wrap:wrap; justify-content:center; gap:1.1rem .8rem; padding-bottom:.6rem; }
-  .bulle { position:relative; padding:.7rem 1.1rem; border-radius:18px; font-weight:700; color:var(--text);
-    background: #2a2140; border:1px solid rgba(255,255,255,.18); }
-  .bulle::after { content:''; position:absolute; left:18px; bottom:-8px; width:14px; height:14px; background:#2a2140;
-    border-right:1px solid rgba(255,255,255,.18); border-bottom:1px solid rgba(255,255,255,.18); transform:rotate(45deg); border-bottom-right-radius:3px; }
+  .bulles { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem .8rem; padding:.4rem 0 .6rem; }
+  /* Stickers néon : jaune, rose, bleu en alternance, légèrement penchés */
+  .bulle { padding:.5rem .9rem; border-radius:10px; font-weight:800; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em;
+    border:2px solid currentColor; box-shadow: 0 0 8px currentColor, inset 0 0 6px currentColor; text-shadow: 0 0 6px currentColor; }
+  .bulle:nth-child(3n+1) { color:#ffd76a; transform:rotate(-4deg); }
+  .bulle:nth-child(3n+2) { color:#ff8cc0; transform:rotate(3deg); }
+  .bulle:nth-child(3n)   { color:#9fe8ff; transform:rotate(-2deg); }
   .bulles-vide { color:var(--muted); text-align:center; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
@@ -228,7 +230,7 @@
           <label><input type="radio" name="after" value="Non"><span>Non</span></label>
         </div></fieldset>
       <button type="submit">Envoyer mes réponses 🎉</button>
-      <p class="rsvp-note">Ta bulle apparaît dans « Membre des bêtises ».</p>
+      <p class="rsvp-note">Ton sticker apparaît dans « Membre des bêtises ».</p>
     </form>
   </section>
 
@@ -336,7 +338,7 @@
     if (!bloquerSiLimite()) {
       form.reset();
       const ok = document.createElement('p'); ok.className = 'merci';
-      ok.textContent = 'Merci ' + prenom + ' ! Ta bulle est dans « Membre des bêtises » 🎉';
+      ok.textContent = 'Merci ' + prenom + ' ! Ton sticker est dans « Membre des bêtises » 🎉';
       form.prepend(ok); setTimeout(() => ok.remove(), 4000);
     }
     document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
