@@ -83,7 +83,8 @@
   .etape h3 { font-size:1.05rem; margin-bottom:.25rem; }
   .etape p { color:var(--muted); line-height:1.45; }
   .etape p strong { color:var(--text); }
-  .liens { display:grid; gap:.7rem; }
+  .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; }
+  .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; gap:.35rem; padding:1rem .6rem; }
   .liens a { display:flex; align-items:center; gap:.8rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); transition:background .2s, border-color .2s; }
   .liens a:hover, .liens a:focus-visible { background: rgba(255,255,255,.12); border-color: var(--gold); }
@@ -183,7 +184,7 @@
     <h2 id="t-liens">Liens pratiques</h2>
     <div class="liens">
       <a id="lien-whatsapp" href="#" target="_blank" rel="noopener"><span class="ico">💬</span>Groupe WhatsApp</a>
-      <a id="lien-gcal" href="#" target="_blank" rel="noopener"><span class="ico">📅</span>Ajouter à Google Agenda</a>
+      <a id="lien-gcal" href="#" target="_blank" rel="noopener"><span class="ico">📅</span>Google Agenda</a>
     </div>
   </section>
 </main>
