@@ -161,7 +161,7 @@
       <div><label for="f-prenom">Ton prénom</label>
         <input type="text" id="f-prenom" required autocomplete="given-name"></div>
       <div><label for="f-mot">Un mot pour décrire David ?</label>
-        <input type="text" id="f-mot"></div>
+        <input type="text" id="f-mot" required maxlength="40"></div>
       <div><label for="f-m1">Ma musique préférée ? (Optionnel)</label>
         <input type="text" id="f-m1"></div>
       <fieldset><legend>Chaud pour l'After Soirée ?</legend>
@@ -170,7 +170,7 @@
           <label><input type="radio" name="after" value="Non"><span>Non</span></label>
         </div></fieldset>
       <button type="submit">Envoyer mes réponses 🎉</button>
-      <p class="rsvp-note">Tes réponses s'envoient par WhatsApp.</p>
+      <p class="rsvp-note">Ta bulle apparaît dans « Membre des bêtises ».</p>
     </form>
   </section>
 
@@ -194,7 +194,6 @@
 <script>
   // ====== À REMPLIR ======
   const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
-  const NUMERO_WHATSAPP = '';   // numéro qui reçoit les réponses du formulaire, ex. '33612345678' (vide = l'invité choisit la conversation)
   const LIEN_WHATSAPP = 'https://chat.whatsapp.com/GYXtuPrdedm1E3wfJgh4iI';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
   // =======================
   const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
@@ -219,15 +218,21 @@
   const MEMBRES = [
     // { prenom: 'Marie', mot: 'génial' },
   ];
-  const bulles = document.getElementById('bulles');
-  if (!MEMBRES.length) bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>';
-  MEMBRES.forEach(m => {
-    const b = document.createElement('span'); b.className = 'bulle';
-    b.textContent = m.prenom.trim().charAt(0).toUpperCase() + '. ' + m.mot.trim();
-    bulles.appendChild(b);
-  });
+  const bulles = document.getElementById('bulles'), CLE_BULLES = 'anniv-david-bulles';
+  const bullesLocales = () => { try { return JSON.parse(localStorage.getItem(CLE_BULLES) || '[]'); } catch (e) { return []; } };
+  function afficherBulles() {
+    const liste = MEMBRES.concat(bullesLocales());
+    bulles.innerHTML = '';
+    if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
+    liste.forEach(m => {
+      const b = document.createElement('span'); b.className = 'bulle';
+      b.textContent = String(m.prenom || '').trim().charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim();
+      bulles.appendChild(b);
+    });
+  }
+  afficherBulles();
 
-  // Formulaire invité : envoi par WhatsApp
+  // Formulaire invité : crée la bulle du participant (aucun message envoyé)
   // Limite : 2 envois maximum par appareil
   const MAX_ENVOIS = 2, CLE_ENVOIS = 'anniv-david-envois';
   const nbEnvois = () => parseInt(localStorage.getItem(CLE_ENVOIS) || '0', 10) || 0;
@@ -243,16 +248,18 @@
     e.preventDefault();
     if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
-    const after = (document.querySelector('input[name=after]:checked') || {}).value || '';
-    const txt = '🎂 Anniversaire David 25 ans\n'
-      + 'Prénom : ' + v('f-prenom') + '\n'
-      + 'Un mot pour décrire David : ' + (v('f-mot') || '-') + '\n'
-      + 'Ma musique préférée : ' + (v('f-m1') || '-') + '\n'
-      + "Chaud pour l'After Soirée : " + after;
-    const num = NUMERO_WHATSAPP.replace(/\D/g, '');
+    const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
+    localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
-    setTimeout(bloquerSiLimite, 500);
-    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+    afficherBulles(); confetti();
+    const form = e.target;
+    if (!bloquerSiLimite()) {
+      form.reset();
+      const ok = document.createElement('p'); ok.className = 'merci';
+      ok.textContent = 'Merci ' + prenom + ' ! Ta bulle est dans « Membre des bêtises » 🎉';
+      form.prepend(ok); setTimeout(() => ok.remove(), 4000);
+    }
+    document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
   // Envoi par mail
