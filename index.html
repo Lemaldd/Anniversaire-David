@@ -51,10 +51,15 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   .date { color:var(--muted); font-size: clamp(1rem, 3.5vw, 1.3rem); letter-spacing:.05em; }
   #countdown { display:flex; gap: clamp(.6rem, 3vw, 1.5rem); }
-  .unit { min-width: clamp(64px, 18vw, 110px); padding: .9rem .4rem; border-radius:16px;
-    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
-  .unit b { display:block; font-size: clamp(1.8rem, 7vw, 3.2rem); font-variant-numeric: tabular-nums; }
-  .unit small { color:var(--muted); font-size: clamp(.7rem, 2.6vw, .9rem); text-transform:uppercase; letter-spacing:.08em; }
+  .unit { min-width: clamp(64px, 18vw, 110px); perspective: 300px; }
+  .unit b { position:relative; display:block; font-size: clamp(2rem, 8vw, 3.4rem); font-weight:800; font-variant-numeric: tabular-nums;
+    padding: .55rem .2rem; border-radius:10px; margin-bottom:.4rem;
+    background: linear-gradient(#2c2440 0 50%, #231c35 50% 100%); box-shadow: 0 6px 14px rgba(0,0,0,.5); transform-origin: 50% 50%; }
+  .unit b::after { content:''; position:absolute; left:0; right:0; top:50%; height:2px; background:var(--bg); }
+  .unit b.flip { animation: flip .5s ease-in-out; }
+  @keyframes flip { 0%{transform:rotateX(0)} 50%{transform:rotateX(-90deg)} 100%{transform:rotateX(0)} }
+  @media (prefers-reduced-motion: reduce) { .unit b.flip { animation:none; } }
+  .unit small { display:block; color:var(--muted); font-size: clamp(.7rem, 2.6vw, .9rem); text-transform:uppercase; letter-spacing:.08em; }
   #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
   #main > :first-child { margin-top:auto; }
   #main > :last-child { margin-bottom:auto; }
@@ -343,6 +348,12 @@
     confetti();
   }
   const pad = n => String(n).padStart(2, '0');
+  function maj(id, val) {
+    const el = document.getElementById(id);
+    if (el.textContent === val) return;
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+    setTimeout(() => { el.textContent = val; }, 250);
+  }
   function tick() {
     let diff = TARGET - Date.now();
     if (diff <= 0) {
@@ -351,10 +362,10 @@
       return;
     }
     const s = Math.floor(diff / 1000);
-    document.getElementById('d').textContent = pad(Math.floor(s / 86400));
-    document.getElementById('h').textContent = pad(Math.floor(s % 86400 / 3600));
-    document.getElementById('m').textContent = pad(Math.floor(s % 3600 / 60));
-    document.getElementById('s').textContent = pad(s % 60);
+    maj('d', pad(Math.floor(s / 86400)));
+    maj('h', pad(Math.floor(s % 86400 / 3600)));
+    maj('m', pad(Math.floor(s % 3600 / 60)));
+    maj('s', pad(s % 60));
   }
   tick(); setInterval(tick, 1000);
   function confetti() {
