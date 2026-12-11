@@ -1,0 +1,16 @@
+{
+  "name": "Anniversaire David 25 ans",
+  "short_name": "Anniv David",
+  "description": "Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14101f",
+  "theme_color": "#14101f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
