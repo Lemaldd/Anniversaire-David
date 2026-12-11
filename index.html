@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anniversaire David 25 ans</title>
+<meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Fond violet nuit, dégradé or et rose.">
+<meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
+<meta name="theme-color" content="#14101f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root { --bg:#14101f; --gold:#f2c14e; --pink:#ff6fa5; --text:#f7f3ff; --muted:#b3a9c9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body {
+    background: radial-gradient(ellipse at top, #2a1f45 0%, var(--bg) 60%);
+    color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display:flex; align-items:center; justify-content:center; overflow:hidden; text-align:center;
+  }
+  #loader { display:flex; flex-direction:column; align-items:center; gap:1.2rem; transition:opacity .6s, transform .6s; }
+  #pct { font-size: clamp(4rem, 18vw, 9rem); font-weight:800; font-variant-numeric: tabular-nums;
+    background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .bar { width:min(70vw, 360px); height:6px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
+  .bar span { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold), var(--pink)); }
+  #loader.hide { opacity:0; transform:scale(.9); pointer-events:none; }
+  #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; padding:1.5rem;
+    opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
+  #main.show { opacity:1; transform:none; pointer-events:auto; }
+  h1 { font-size: clamp(2.2rem, 8vw, 5rem); line-height:1.1; font-weight:800; }
+  h1 .age { display:block; font-size:1.3em; background: linear-gradient(90deg, var(--gold), var(--pink));
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .date { color:var(--muted); font-size: clamp(1rem, 3.5vw, 1.3rem); letter-spacing:.05em; }
+  #countdown { display:flex; gap: clamp(.6rem, 3vw, 1.5rem); }
+  .unit { min-width: clamp(64px, 18vw, 110px); padding: .9rem .4rem; border-radius:16px;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
+  .unit b { display:block; font-size: clamp(1.8rem, 7vw, 3.2rem); font-variant-numeric: tabular-nums; }
+  .unit small { color:var(--muted); font-size: clamp(.7rem, 2.6vw, .9rem); text-transform:uppercase; letter-spacing:.08em; }
+  #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
+  canvas { position:fixed; inset:0; pointer-events:none; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div id="loader" role="status" aria-live="polite">
+  <div id="pct">0%</div>
+  <div class="bar"><span id="barfill"></span></div>
+</div>
+<main id="main">
+  <h1>Anniversaire David<span class="age">25 ans</span></h1>
+  <p class="date">Samedi 30 janvier 2027</p>
+  <div id="countdown" aria-label="Compte à rebours">
+    <div class="unit"><b id="d">00</b><small>Jours</small></div>
+    <div class="unit"><b id="h">00</b><small>Heures</small></div>
+    <div class="unit"><b id="m">00</b><small>Minutes</small></div>
+    <div class="unit"><b id="s">00</b><small>Secondes</small></div>
+  </div>
+  <p id="done">C'est le grand jour ! 🎉</p>
+</main>
+<script>
+  // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
+  const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
+  const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
+  const DURATION = 3000; let start = null;
+  function load(t) {
+    if (!start) start = t;
+    const p = Math.min(1, (t - start) / DURATION);
+    const eased = 1 - Math.pow(1 - p, 2);
+    const v = Math.floor(eased * 100);
+    pctEl.textContent = v + '%'; fill.style.width = v + '%';
+    if (p < 1) requestAnimationFrame(load); else setTimeout(reveal, 400);
+  }
+  requestAnimationFrame(load);
+  function reveal() {
+    document.getElementById('loader').classList.add('hide');
+    document.getElementById('main').classList.add('show');
+    confetti();
+  }
+  const pad = n => String(n).padStart(2, '0');
+  function tick() {
+    let diff = TARGET - Date.now();
+    if (diff <= 0) {
+      document.getElementById('countdown').style.display = 'none';
+      document.getElementById('done').style.display = 'block';
+      return;
+    }
+    const s = Math.floor(diff / 1000);
+    document.getElementById('d').textContent = pad(Math.floor(s / 86400));
+    document.getElementById('h').textContent = pad(Math.floor(s % 86400 / 3600));
+    document.getElementById('m').textContent = pad(Math.floor(s % 3600 / 60));
+    document.getElementById('s').textContent = pad(s % 60);
+  }
+  tick(); setInterval(tick, 1000);
+  function confetti() {
+    const c = document.getElementById('confetti'), x = c.getContext('2d');
+    const resize = () => { c.width = innerWidth; c.height = innerHeight; }; resize(); addEventListener('resize', resize);
+    const cols = ['#f2c14e', '#ff6fa5', '#7dd3fc', '#a78bfa', '#ffffff'];
+    const ps = Array.from({length: 140}, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5,
+      vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6.28, vr: (Math.random() - .5) * .2,
+      w: 6 + Math.random() * 6, col: cols[Math.floor(Math.random() * cols.length)] }));
+    const t0 = performance.now();
+    (function frame(t) {
+      x.clearRect(0, 0, c.width, c.height);
+      const alive = t - t0 < 6000;
+      ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        if (p.y > c.height + 20 && alive) { p.y = -20; p.x = Math.random() * c.width; }
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.col; x.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); x.restore(); });
+      if (alive || ps.some(p => p.y < c.height + 20)) requestAnimationFrame(frame); else x.clearRect(0, 0, c.width, c.height);
+    })(t0);
+  }
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
