@@ -51,13 +51,23 @@
   .case h3 { font-size:1.05rem; margin-bottom:.3rem; }
   .case p { color:var(--muted); line-height:1.45; }
   .case p strong { color:var(--text); }
-  .rsvp { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; }
-  .rsvp a { display:flex; flex-direction:column; align-items:center; gap:.3rem; padding:1.1rem .8rem; border-radius:16px; text-decoration:none;
-    color:var(--text); font-weight:700; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); transition:transform .15s, border-color .2s; }
-  .rsvp a .ico { font-size:1.8rem; }
-  .rsvp a.oui { background: linear-gradient(135deg, rgba(242,193,78,.25), rgba(255,111,165,.25)); border-color: rgba(242,193,78,.5); }
-  .rsvp a:active { transform:scale(.97); }
-  .rsvp-note { color:var(--muted); font-size:.9rem; text-align:center; margin-top:.8rem; }
+  form.rsvp { display:grid; gap:.9rem; padding:1.2rem 1.1rem; border-radius:16px;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
+  form.rsvp label, form.rsvp legend { display:block; font-weight:600; margin-bottom:.4rem; }
+  form.rsvp input[type=text] { width:100%; padding:.75rem .9rem; border-radius:12px; border:1px solid rgba(255,255,255,.18);
+    background: rgba(0,0,0,.25); color:var(--text); font-size:1rem; font-family:inherit; }
+  form.rsvp input[type=text]:focus { outline:none; border-color:var(--gold); }
+  form.rsvp input[type=text] + input[type=text] { margin-top:.5rem; }
+  form.rsvp fieldset { border:0; }
+  .choix { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+  .choix label { margin:0; text-align:center; padding:.75rem; border-radius:12px; cursor:pointer; font-weight:700;
+    background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.18); }
+  .choix input { position:absolute; opacity:0; pointer-events:none; }
+  .choix input:checked + span { color:var(--bg); }
+  .choix label:has(input:checked) { background: linear-gradient(135deg, var(--gold), var(--pink)); color:var(--bg); border-color:transparent; }
+  form.rsvp button { padding:.95rem; border:0; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; color:var(--bg);
+    background: linear-gradient(90deg, var(--gold), var(--pink)); font-family:inherit; }
+  .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
@@ -142,11 +152,23 @@
 
   <section class="bloc" aria-labelledby="t-rsvp">
     <h2 id="t-rsvp">Tu rejoins les bêtises ?</h2>
-    <div class="rsvp">
-      <a class="oui" id="rsvp-oui" href="#" target="_blank" rel="noopener"><span class="ico">🎉</span>Je viens !</a>
-      <a class="non" id="rsvp-non" href="#" target="_blank" rel="noopener"><span class="ico">😢</span>Je ne peux pas</a>
-    </div>
-    <p class="rsvp-note">Ta réponse s'envoie sur WhatsApp.</p>
+    <form class="rsvp" id="rsvp">
+      <div><label for="f-prenom">Ton prénom</label>
+        <input type="text" id="f-prenom" required autocomplete="given-name"></div>
+      <div><label for="f-mot">Un mot pour décrire David ?</label>
+        <input type="text" id="f-mot"></div>
+      <div><label for="f-m1">Mes 3 musiques préférées ?</label>
+        <input type="text" id="f-m1" placeholder="Musique 1">
+        <input type="text" id="f-m2" placeholder="Musique 2">
+        <input type="text" id="f-m3" placeholder="Musique 3"></div>
+      <fieldset><legend>Chaud pour l'After Soirée ?</legend>
+        <div class="choix">
+          <label><input type="radio" name="after" value="Oui" required><span>Oui</span></label>
+          <label><input type="radio" name="after" value="Non"><span>Non</span></label>
+        </div></fieldset>
+      <button type="submit">Envoyer mes réponses 🎉</button>
+      <p class="rsvp-note">Tes réponses s'envoient par WhatsApp.</p>
+    </form>
   </section>
 
   <section class="bloc" aria-labelledby="t-liens">
@@ -164,6 +186,7 @@
 <script>
   // ====== À REMPLIR ======
   const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
+  const NUMERO_WHATSAPP = '';   // numéro qui reçoit les réponses du formulaire, ex. '33612345678' (vide = l'invité choisit la conversation)
   const LIEN_WHATSAPP = 'https://chat.whatsapp.com/GYXtuPrdedm1E3wfJgh4iI';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
   // =======================
   const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
@@ -184,10 +207,20 @@
     'LOCATION:' + esc(EV.lieu), 'DESCRIPTION:' + esc(EV.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   document.getElementById('lien-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
 
-  // Réponse : message WhatsApp pré-rempli
-  const waMsg = t => 'https://wa.me/?text=' + encodeURIComponent(t);
-  document.getElementById('rsvp-oui').href = waMsg('Je viens aux 25 ans de David le 30 janvier ! 🎉 ' + SITE_URL);
-  document.getElementById('rsvp-non').href = waMsg('Je ne pourrai pas venir aux 25 ans de David le 30 janvier 😢 ' + SITE_URL);
+  // Formulaire invité : envoi par WhatsApp
+  document.getElementById('rsvp').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = id => document.getElementById(id).value.trim();
+    const musiques = [v('f-m1'), v('f-m2'), v('f-m3')].filter(Boolean);
+    const after = (document.querySelector('input[name=after]:checked') || {}).value || '';
+    const txt = '🎂 Anniversaire David 25 ans\n'
+      + 'Prénom : ' + v('f-prenom') + '\n'
+      + 'Un mot pour décrire David : ' + (v('f-mot') || '-') + '\n'
+      + 'Mes 3 musiques préférées : ' + (musiques.join(' / ') || '-') + '\n'
+      + "Chaud pour l'After Soirée : " + after;
+    const num = NUMERO_WHATSAPP.replace(/\D/g, '');
+    window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  });
 
   // Envoi par mail
   document.getElementById('lien-mail').href = 'mailto:?subject=' + encodeURIComponent('Invitation : anniversaire de David, 25 ans')
