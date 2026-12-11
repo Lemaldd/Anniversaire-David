@@ -25,8 +25,8 @@
   .bar { width:min(70vw, 360px); height:6px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
   .bar span { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold), var(--pink)); }
   #loader.hide { opacity:0; transform:scale(.9); pointer-events:none; }
-  #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2.5rem; padding:1.5rem;
-    opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
+  #main { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2.5rem; padding:2rem 1.5rem 3rem;
+    overflow-y:auto; -webkit-overflow-scrolling:touch; opacity:0; transform:translateY(20px); transition:opacity 1s, transform 1s; pointer-events:none; }
   #main.show { opacity:1; transform:none; pointer-events:auto; }
   h1 { font-size: clamp(2.2rem, 8vw, 5rem); line-height:1.1; font-weight:800; }
   h1 .age { display:block; font-size:1.3em; background: linear-gradient(90deg, var(--gold), var(--pink));
@@ -38,6 +38,26 @@
   .unit b { display:block; font-size: clamp(1.8rem, 7vw, 3.2rem); font-variant-numeric: tabular-nums; }
   .unit small { color:var(--muted); font-size: clamp(.7rem, 2.6vw, .9rem); text-transform:uppercase; letter-spacing:.08em; }
   #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
+  #main > :first-child { margin-top:auto; }
+  #main > :last-child { margin-bottom:auto; }
+  section.bloc { width:min(100%, 520px); text-align:left; }
+  section.bloc h2 { font-size: clamp(1.2rem, 4.5vw, 1.6rem); margin-bottom:1rem; text-align:center;
+    background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .etape { display:flex; gap:1rem; align-items:flex-start; padding:1rem 1.1rem; margin-bottom:.8rem; border-radius:16px;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
+  .etape .num { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; font-weight:800; color:var(--bg);
+    background: linear-gradient(135deg, var(--gold), var(--pink)); }
+  .etape h3 { font-size:1.05rem; margin-bottom:.25rem; }
+  .etape p { color:var(--muted); line-height:1.45; }
+  .etape p strong { color:var(--text); }
+  .liens { display:grid; gap:.7rem; }
+  .liens a { display:flex; align-items:center; gap:.8rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); transition:background .2s, border-color .2s; }
+  .liens a:hover, .liens a:focus-visible { background: rgba(255,255,255,.12); border-color: var(--gold); }
+  .liens a .ico { font-size:1.3rem; }
+  .liens a.off { opacity:.5; pointer-events:none; }
+  .agenda-choix { display:flex; gap:.6rem; }
+  .agenda-choix a { flex:1; justify-content:center; font-size:.95rem; }
   canvas { position:fixed; inset:0; pointer-events:none; }
 </style>
 </head>
@@ -57,8 +77,66 @@
     <div class="unit"><b id="s">00</b><small>Secondes</small></div>
   </div>
   <p id="done">C'est le grand jour ! 🎉</p>
+
+  <section class="bloc" aria-labelledby="t-programme">
+    <h2 id="t-programme">Programme</h2>
+    <div class="etape">
+      <span class="num">1</span>
+      <div>
+        <h3>Étape 1</h3>
+        <p><strong>Rdv 21H</strong><br><span id="lieu1">Lieu</span></p>
+      </div>
+    </div>
+    <div class="etape">
+      <span class="num">2</span>
+      <div>
+        <h3>Étape 2</h3>
+        <p><strong>Bar dansant pour faire des bêtises</strong><br>Grands Boulevards</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloc" aria-labelledby="t-liens">
+    <h2 id="t-liens">Liens pratiques</h2>
+    <div class="liens">
+      <a id="lien-whatsapp" href="#" target="_blank" rel="noopener"><span class="ico">💬</span>Groupe WhatsApp</a>
+      <div class="agenda-choix">
+        <a id="lien-gcal" href="#" target="_blank" rel="noopener"><span class="ico">📅</span>Google Agenda</a>
+        <a id="lien-ics" href="#" download="anniversaire-david.ics"><span class="ico">🗓️</span>Autre agenda</a>
+      </div>
+      <a id="lien-mail" href="#"><span class="ico">✉️</span>Envoyer par mail</a>
+    </div>
+  </section>
 </main>
 <script>
+  // ====== À REMPLIR ======
+  const LIEU_ETAPE_1 = '';      // ex. '12 rue Exemple, 75009 Paris'
+  const LIEN_WHATSAPP = '';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
+  // =======================
+  const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
+  if (LIEU_ETAPE_1) document.getElementById('lieu1').textContent = LIEU_ETAPE_1;
+  const wa = document.getElementById('lien-whatsapp');
+  if (LIEN_WHATSAPP) wa.href = LIEN_WHATSAPP; else { wa.classList.add('off'); wa.lastChild.textContent = 'Groupe WhatsApp (bientôt)'; }
+
+  // Ajout agenda : samedi 30 janvier 2027, 21h (Paris) = 20h UTC, jusqu'à 4h du matin
+  const EV = { titre: 'Anniversaire David 25 ans', debut: '20270130T200000Z', fin: '20270131T030000Z',
+    lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : Rdv 21H. Étape 2 : bar dansant aux Grands Boulevards. ' + SITE_URL };
+  document.getElementById('lien-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent(EV.titre) + '&dates=' + EV.debut + '/' + EV.fin
+    + '&details=' + encodeURIComponent(EV.details) + '&location=' + encodeURIComponent(EV.lieu);
+  const esc = t => t.replace(/[\\,;]/g, m => '\\' + m);
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//anniv-david//FR', 'BEGIN:VEVENT',
+    'UID:anniv-david-25-20270130@lemaldd.github.io', 'DTSTAMP:20261211T000000Z',
+    'DTSTART:' + EV.debut, 'DTEND:' + EV.fin, 'SUMMARY:' + esc(EV.titre),
+    'LOCATION:' + esc(EV.lieu), 'DESCRIPTION:' + esc(EV.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  document.getElementById('lien-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+
+  // Envoi par mail
+  document.getElementById('lien-mail').href = 'mailto:?subject=' + encodeURIComponent('Invitation : anniversaire de David, 25 ans')
+    + '&body=' + encodeURIComponent('Tu es invité(e) aux 25 ans de David, samedi 30 janvier 2027 !\n\n'
+    + 'Étape 1 : Rdv 21H' + (LIEU_ETAPE_1 ? ', ' + LIEU_ETAPE_1 : '') + '\nÉtape 2 : bar dansant pour faire des bêtises, Grands Boulevards\n\n'
+    + 'Toutes les infos : ' + SITE_URL);
+
   // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
