@@ -43,6 +43,14 @@
   section.bloc { width:min(100%, 520px); text-align:left; }
   section.bloc h2 { font-size: clamp(1.2rem, 4.5vw, 1.6rem); margin-bottom:1rem; text-align:center;
     background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cases { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; }
+  .case { padding:1.1rem .9rem; border-radius:16px; text-align:center;
+    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
+  .case.large { grid-column: 1 / -1; }
+  .case .ico { font-size:1.6rem; display:block; margin-bottom:.4rem; }
+  .case h3 { font-size:1.05rem; margin-bottom:.3rem; }
+  .case p { color:var(--muted); line-height:1.45; }
+  .case p strong { color:var(--text); }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
@@ -78,6 +86,32 @@
     <div class="unit"><b id="s">00</b><small>Secondes</small></div>
   </div>
   <p id="done">C'est le grand jour ! 🎉</p>
+
+  <section class="bloc" aria-labelledby="t-asavoir">
+    <h2 id="t-asavoir">A savoir</h2>
+    <div class="cases">
+      <div class="case">
+        <span class="ico">🎂</span>
+        <h3>Fête Anniversaire</h3>
+        <p><strong>30 Janvier 2027</strong></p>
+      </div>
+      <div class="case">
+        <span class="ico">📖</span>
+        <h3>Histoire de David</h3>
+        <p>bonjour je suis né le 26 janvier</p>
+      </div>
+      <div class="case">
+        <span class="ico">👔</span>
+        <h3>Dress Code</h3>
+        <p><strong>full Black</strong></p>
+      </div>
+      <div class="case">
+        <span class="ico">🐀</span>
+        <h3>Team Rat</h3>
+        <p>Prix moyen conso du lieu :<br><strong>5€</strong></p>
+      </div>
+    </div>
+  </section>
 
   <section class="bloc" aria-labelledby="t-programme">
     <h2 id="t-programme">Programme</h2>
