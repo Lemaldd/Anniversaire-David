@@ -230,8 +230,12 @@
   let bullesPartagees = [];
   function afficherBulles() {
     // Format commun : { i: initiale, mot }
+    // Bulles partagées + bulles de cet appareil pas encore visibles dans le partage
+    const locales = bullesLocales().map(m => ({ i: String(m.prenom || '').trim().charAt(0).toUpperCase(), mot: String(m.mot || '').trim() }));
+    const cle = m => String(m.i).toUpperCase() + '|' + String(m.mot).trim().toLowerCase();
+    const vues = new Set(bullesPartagees.map(cle));
     const liste = MEMBRES.map(m => ({ i: m.prenom.trim().charAt(0), mot: m.mot }))
-      .concat(PARTAGE ? bullesPartagees : bullesLocales().map(m => ({ i: String(m.prenom || '').trim().charAt(0), mot: m.mot })));
+      .concat(bullesPartagees, locales.filter(m => !vues.has(cle(m))));
     bulles.innerHTML = '';
     if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
     liste.forEach(m => {
@@ -243,9 +247,9 @@
   function chargerBulles() {
     if (!PARTAGE) return;
     fetch(SUPABASE_URL + '/rest/v1/bulles?select=initiale,mot&order=created_at.asc', { headers: enTetes() })
-      .then(r => r.ok ? r.json() : [])
-      .then(l => { bullesPartagees = l.map(x => ({ i: x.initiale, mot: x.mot })); afficherBulles(); })
-      .catch(() => {});
+      .then(r => { if (!r.ok) throw new Error('Lecture Supabase : HTTP ' + r.status); return r.json(); })
+      .then(l => { if (Array.isArray(l)) { bullesPartagees = l.map(x => ({ i: x.initiale, mot: x.mot })); afficherBulles(); } })
+      .catch(err => console.warn(err));
   }
   afficherBulles(); chargerBulles();
 
@@ -266,13 +270,13 @@
     if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
     const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
+    // La bulle est toujours gardée sur l'appareil, et envoyée au partage si configuré
+    localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
     if (PARTAGE) {
-      const initiale = prenom.charAt(0).toUpperCase();
-      bullesPartagees = bullesPartagees.concat({ i: initiale, mot });
       fetch(SUPABASE_URL + '/rest/v1/bulles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
-        body: JSON.stringify({ initiale, mot }) }).then(chargerBulles).catch(() => {});
-    } else {
-      localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
+        body: JSON.stringify({ initiale: prenom.charAt(0).toUpperCase(), mot }) })
+        .then(r => { if (!r.ok) return r.text().then(t => { throw new Error('Envoi Supabase : HTTP ' + r.status + ' ' + t); }); chargerBulles(); })
+        .catch(err => console.warn(err));
     }
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
     afficherBulles(); confetti();
