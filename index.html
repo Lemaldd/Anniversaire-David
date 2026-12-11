@@ -110,18 +110,27 @@
   .bulles-vide { color:var(--muted); text-align:center; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
-  .etapes .etape p { font-size:.92rem; }
-  .etapes .etape h3 { font-size:1rem; }
-  .etapes { display:grid; grid-template-columns: repeat(3, 1fr); gap:.5rem; align-items:stretch; }
-  .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1rem .5rem; border-radius:16px;
-    background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
-  .etape .num { flex:none; width:2.2rem; height:2.2rem; border-radius:50%; display:grid; place-items:center; font-weight:800; color:var(--bg);
-    background: linear-gradient(135deg, var(--gold), var(--pink)); }
-  .etapes .etape { position:relative; padding-top:2.2rem; }
-  .etapes .etape .num { position:absolute; top:.5rem; right:.5rem; width:1.7rem; height:1.7rem; font-size:.9rem; }
-  .etape h3 { font-size:1.05rem; margin-bottom:.25rem; }
-  .etape p { color:var(--muted); line-height:1.45; }
-  .etape p strong { color:var(--text); }
+  /* Programme en carrousel : la carte du centre passe devant les deux autres */
+  .etapes { display:flex; justify-content:center; align-items:center; padding:1.2rem 0; }
+  .etape { position:relative; flex:0 0 40%; min-width:0; min-height: clamp(170px, 46vw, 230px); padding:2.4rem .5rem 1.2rem;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-radius:18px; cursor:pointer;
+    background: #221a37; border:1px solid rgba(255,255,255,.14); box-shadow: 0 10px 24px rgba(0,0,0,.45);
+    transition: transform .45s ease, opacity .45s ease, box-shadow .45s ease; }
+  .etape.cote { transform: scale(.88); opacity:.7; z-index:1; }
+  .etape.gauche { order:1; margin-right:-11%; }
+  .etape.cote > div { width:72%; }
+  .etape.gauche > div { align-self:flex-start; }
+  .etape.droite > div { align-self:flex-end; }
+  .etape.gauche .num { right:auto; left:.6rem; }
+  .etape.droite { order:3; margin-left:-11%; }
+  .etape.centre { order:2; transform: scale(1.08); z-index:2; opacity:1; cursor:default;
+    background: linear-gradient(160deg, #2e2350, #221a37); border-color: rgba(242,193,78,.55);
+    box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 18px rgba(242,193,78,.25); }
+  .etape .num { position:absolute; top:.6rem; right:.6rem; width:1.8rem; height:1.8rem; border-radius:50%; display:grid; place-items:center;
+    font-weight:800; font-size:.95rem; color:var(--bg); background: linear-gradient(135deg, var(--gold), var(--pink)); }
+  .etape p { color:var(--muted); line-height:1.45; font-size: clamp(.95rem, 3.6vw, 1.1rem); }
+  .etape p strong { color:var(--text); font-size: clamp(1.05rem, 4vw, 1.25rem); }
+  @media (prefers-reduced-motion: reduce) { .etape { transition:none; } }
   .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; }
   .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; gap:.35rem; padding:1rem .6rem; }
   .liens a { display:flex; align-items:center; gap:.8rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
@@ -367,6 +376,18 @@
   const dlgHistoire = document.getElementById('histoire');
   document.getElementById('ouvrir-histoire').addEventListener('click', () => dlgHistoire.showModal());
   dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) dlgHistoire.close(); });
+  // Carrousel du programme : toucher une carte de côté la met au centre
+  const etapes = [...document.querySelectorAll('.etape')];
+  let actif = 1;
+  function placerEtapes() {
+    etapes.forEach((el, i) => {
+      const pos = (i - actif + 3) % 3; // 0 centre, 1 droite, 2 gauche
+      el.className = 'etape ' + (pos === 0 ? 'centre' : 'cote ' + (pos === 1 ? 'droite' : 'gauche'));
+      el.setAttribute('aria-current', pos === 0 ? 'step' : 'false');
+    });
+  }
+  etapes.forEach((el, i) => el.addEventListener('click', () => { actif = i; placerEtapes(); }));
+  placerEtapes();
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
     const el = document.getElementById(id);
