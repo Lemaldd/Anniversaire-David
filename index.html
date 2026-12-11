@@ -67,6 +67,10 @@
   .choix label:has(input:checked) { background: linear-gradient(135deg, var(--gold), var(--pink)); color:var(--bg); border-color:transparent; }
   form.rsvp button { padding:.95rem; border:0; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; color:var(--bg);
     background: linear-gradient(90deg, var(--gold), var(--pink)); font-family:inherit; }
+  .bulles { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; }
+  .bulle { padding:.6rem 1.1rem; border-radius:999px; font-weight:700; color:var(--bg);
+    background: linear-gradient(135deg, var(--gold), var(--pink)); box-shadow: 0 4px 14px rgba(255,111,165,.25); }
+  .bulles-vide { color:var(--muted); text-align:center; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   .etapes { display:grid; grid-template-columns: 1fr 1fr; gap:.8rem; align-items:stretch; }
   .etape { display:flex; flex-direction:column; align-items:center; text-align:center; gap:.6rem; padding:1.1rem .8rem; border-radius:16px;
@@ -171,6 +175,11 @@
     </form>
   </section>
 
+  <section class="bloc" aria-labelledby="t-membres">
+    <h2 id="t-membres">Membre des bêtises</h2>
+    <div class="bulles" id="bulles"></div>
+  </section>
+
   <section class="bloc" aria-labelledby="t-liens">
     <h2 id="t-liens">Liens pratiques</h2>
     <div class="liens">
@@ -206,6 +215,18 @@
     'DTSTART:' + EV.debut, 'DTEND:' + EV.fin, 'SUMMARY:' + esc(EV.titre),
     'LOCATION:' + esc(EV.lieu), 'DESCRIPTION:' + esc(EV.details), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   document.getElementById('lien-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
+
+  // Membre des bêtises : une bulle par invité ayant rempli le formulaire
+  const MEMBRES = [
+    // { prenom: 'Marie', mot: 'génial' },
+  ];
+  const bulles = document.getElementById('bulles');
+  if (!MEMBRES.length) bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>';
+  MEMBRES.forEach(m => {
+    const b = document.createElement('span'); b.className = 'bulle';
+    b.textContent = m.prenom.trim().charAt(0).toUpperCase() + '. ' + m.mot.trim();
+    bulles.appendChild(b);
+  });
 
   // Formulaire invité : envoi par WhatsApp
   document.getElementById('rsvp').addEventListener('submit', e => {
