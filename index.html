@@ -203,7 +203,7 @@
     <div class="etape">
       <span class="num">2</span>
       <div>
-        <p><strong>Carnage au bar</strong></p>
+        <p><strong>Carnage au bar</strong><br>Activité surprise</p>
       </div>
     </div>
     <div class="etape">
@@ -265,7 +265,7 @@
 
   // Ajout agenda : samedi 30 janvier 2027, 21h (Paris) = 20h UTC, jusqu'à 4h du matin
   const EV = { titre: 'Anniversaire David 25 ans', debut: '20270130T200000Z', fin: '20270131T030000Z',
-    lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : RDV 21h. Étape 2 : Carnage au bar. Étape 3 : Bar dansant ou ça flop ? (Grands Boulevards) ' + SITE_URL };
+    lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : RDV 21h. Étape 2 : Carnage au bar (activité surprise). Étape 3 : Bar dansant ou ça flop ? (Grands Boulevards) ' + SITE_URL };
   document.getElementById('lien-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent(EV.titre) + '&dates=' + EV.debut + '/' + EV.fin
     + '&details=' + encodeURIComponent(EV.details) + '&location=' + encodeURIComponent(EV.lieu);
