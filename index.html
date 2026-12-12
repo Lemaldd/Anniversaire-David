@@ -122,6 +122,14 @@
   /* Cases en rectangles aux coins nets */
   .case { border-radius:4px; aspect-ratio:4/3; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:2rem .7rem .8rem !important; }
   @media (max-width:700px) { .case { aspect-ratio:5/4; } }
+  /* Dress code : GIF « Bg Bg » en haut, photo « Savage » en bas, en fond de la case */
+  .case-dress { overflow:hidden; isolation:isolate; }
+  .fond-dress { position:absolute; inset:0; z-index:-1; display:grid; grid-template-rows:1fr 1fr; }
+  .fond-dress video, .fond-dress img { width:100%; height:100%; object-fit:cover; display:block; min-height:0; }
+  .fond-dress video { object-position:50% 30%; }
+  .fond-dress img { object-position:50% 8%; }
+  .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
+  .case-dress h3, .case-dress p { text-shadow: 0 0 4px #000, 0 2px 8px rgba(0,0,0,.95); }
   form.rsvp { display:grid; gap:.9rem; padding:1.2rem 1.1rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
   form.rsvp label, form.rsvp legend { display:block; font-weight:600; margin-bottom:.4rem; }
@@ -232,7 +240,11 @@
         <h3>David&nbsp;: Le&nbsp;Splendide</h3>
         <button type="button" class="btn-histoire" id="ouvrir-histoire">Lire son Histoire</button>
       </div>
-      <div class="case">
+      <div class="case case-dress">
+        <div class="fond-dress" aria-hidden="true">
+          <video src="img/bgbg.mp4" poster="img/bgbg.jpg" autoplay muted loop playsinline></video>
+          <img src="img/savage.webp" alt="">
+        </div>
         <p class="q">Comment ?</p>
         <h3>Dress Code</h3>
         <p><strong>En mode Bg Bg ou Savage</strong></p>
