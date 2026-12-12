@@ -119,6 +119,9 @@
   .case { position:relative; padding-top:2.1rem !important; }
   .case p.q { position:absolute; top:.75rem; left:.9rem; margin:0; text-align:left; color:var(--gold); font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
   .case p strong { color:var(--text); }
+  /* Cases en rectangles aux coins nets */
+  .case { border-radius:4px; aspect-ratio:4/3; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:2rem .7rem .8rem !important; }
+  @media (max-width:700px) { .case { aspect-ratio:5/4; } }
   form.rsvp { display:grid; gap:.9rem; padding:1.2rem 1.1rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
   form.rsvp label, form.rsvp legend { display:block; font-weight:600; margin-bottom:.4rem; }
