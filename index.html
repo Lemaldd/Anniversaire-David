@@ -197,6 +197,17 @@
   .classement li:nth-child(1) { border-color:rgba(255,215,106,.6); box-shadow:0 0 12px rgba(255,215,106,.25); }
   .classement li:nth-child(1) .mot { color:#ffd76a; } .classement li:nth-child(2) .mot { color:#e6e6f0; } .classement li:nth-child(3) .mot { color:#f0a868; }
   .classement li:nth-child(-n+3) .rang { font-size:1.4rem; }
+  .onglets button { padding:.5rem .85rem; }
+  .collection-compte { text-align:center; font-weight:800; color:var(--gold); margin:-.2rem 0 .8rem; }
+  .collection { display:grid; grid-template-columns:repeat(4, 1fr); gap:.6rem; max-width:520px; margin:0 auto; }
+  @media (max-width:700px) { .collection { grid-template-columns:repeat(3, 1fr); } }
+  .oeuf { aspect-ratio:3/4; border-radius:10px; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem;
+    background:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 8px, rgba(255,255,255,.07) 8px 16px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); }
+  .oeuf .cadenas { font-size:1.5rem; opacity:.75; }
+  .oeuf .num-oeuf { font-weight:900; font-size:.8rem; letter-spacing:.08em; }
+  .oeuf.trouve { border:2px solid var(--gold); box-shadow:0 0 12px rgba(242,193,78,.35); }
+  .oeuf.trouve img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .oeuf.trouve .titre-oeuf { position:absolute; left:0; right:0; bottom:0; padding:.3rem; font-size:.7rem; font-weight:800; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.7)); text-align:center; }
   .classement-note { text-align:center; color:var(--muted); font-size:.85rem; margin-top:.8rem; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
@@ -349,13 +360,19 @@
   <section class="bloc" aria-labelledby="t-membres">
     <h2 id="t-membres">Membre des bêtises</h2>
     <div class="onglets" role="tablist">
-      <button type="button" role="tab" id="tab-collection" aria-controls="bulles" aria-selected="true">Collection</button>
+      <button type="button" role="tab" id="tab-equipage" aria-controls="bulles" aria-selected="true">Équipage</button>
+      <button type="button" role="tab" id="tab-collection" aria-controls="collection-zone" aria-selected="false">Collection</button>
       <button type="button" role="tab" id="tab-classement" aria-controls="classement-zone" aria-selected="false">Classement</button>
     </div>
-    <div class="bulles" id="bulles" role="tabpanel" aria-labelledby="tab-collection"></div>
+    <div class="bulles" id="bulles" role="tabpanel" aria-labelledby="tab-equipage"></div>
+    <div id="collection-zone" role="tabpanel" aria-labelledby="tab-collection" hidden>
+      <p class="collection-compte" id="collection-compte"></p>
+      <div class="collection" id="collection"></div>
+      <p class="classement-note">Des photos secrètes se cachent dans l'appli. Trouve-les pour les collectionner&nbsp;!</p>
+    </div>
     <div id="classement-zone" role="tabpanel" aria-labelledby="tab-classement" hidden>
       <ol class="classement" id="classement"></ol>
-      <p class="classement-note">Les mots les plus utilisés pour parler de David</p>
+      <p class="classement-note">Nombre de photos secrètes trouvées par membre</p>
     </div>
   </section>
 
@@ -439,26 +456,73 @@
       bulles.appendChild(b);
     });
   }
-  // Classement : les mots les plus cités (sans tenir compte des majuscules ni des accents)
+  // Collection : photos secrètes (easter eggs) à débloquer dans l'appli.
+  // Pour en ajouter une : { id:'nom-court', titre:'…', image:'img/oeufs/….webp' }. Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
+  const OEUFS = [];
+  const NB_CASES_OEUFS = 8;
+  const CLE_OEUFS = 'anniv-david-oeufs';
+  const oeufsTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE_OEUFS) || '[]'); } catch (e) { return []; } };
+  let trouvaillesPartagees = []; // [{ initiale, mot, oeuf }]
+  let equipage = [];
+  function afficherCollection() {
+    const zone = document.getElementById('collection'), mes = new Set(oeufsTrouves());
+    const total = Math.max(OEUFS.length, NB_CASES_OEUFS);
+    zone.innerHTML = '';
+    for (let k = 0; k < total; k++) {
+      const o = OEUFS[k], c = document.createElement('div');
+      if (o && mes.has(o.id)) {
+        c.className = 'oeuf trouve';
+        const img = document.createElement('img'); img.src = o.image; img.alt = o.titre; img.loading = 'lazy';
+        const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
+        c.append(img, t);
+      } else {
+        c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">🔒</span><span class="num-oeuf">#' + (k + 1) + '</span>';
+      }
+      zone.appendChild(c);
+    }
+    const n = OEUFS.filter(o => mes.has(o.id)).length;
+    document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées';
+  }
+  // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
+  function debloquerOeuf(id) {
+    const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id)) return;
+    localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
+    const moi = bullesLocales()[0];
+    if (PARTAGE && moi) fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
+      body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id }) }).catch(() => {});
+    afficherCollection(); afficherClassement(); confetti();
+  }
+  window.debloquerOeuf = debloquerOeuf;
+  // Classement : nombre de photos secrètes trouvées par membre de l'équipage
   function afficherClassement(liste) {
-    const ol = document.getElementById('classement'), compte = new Map();
-    const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-    liste.forEach(m => { const mot = String(m.mot || '').trim(); if (!mot) return; const k = norm(mot);
-      const e = compte.get(k) || { mot, n: 0 }; e.n++; compte.set(k, e); });
-    const tri = [...compte.values()].sort((a, b) => b.n - a.n || a.mot.localeCompare(b.mot)).slice(0, 10);
+    if (liste) equipage = liste;
+    const ol = document.getElementById('classement'), cle = m => String(m.i || m.initiale || '').toUpperCase() + '|' + String(m.mot || '').trim().toLowerCase();
+    const score = new Map();
+    equipage.forEach(m => { const k = cle(m); if (!score.has(k)) score.set(k, { nom: String(m.i || '').charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim(), oeufs: new Set() }); });
+    const moi = bullesLocales()[0];
+    const toutes = trouvaillesPartagees.concat(moi ? oeufsTrouves().map(o => ({ initiale: String(moi.prenom || '').trim().charAt(0), mot: moi.mot, oeuf: o })) : []);
+    toutes.forEach(t => { const e = score.get(cle(t)); if (e) e.oeufs.add(t.oeuf); });
+    const tri = [...score.values()].sort((a, b) => b.oeufs.size - a.oeufs.size || a.nom.localeCompare(b.nom)).slice(0, 10);
     ol.innerHTML = '';
-    if (!tri.length) { ol.innerHTML = '<p class="bulles-vide">Pas encore de classement… sois le premier !</p>'; return; }
-    const max = tri[0].n, medailles = ['🥇', '🥈', '🥉'];
+    if (!tri.length) { ol.innerHTML = '<p class="bulles-vide">Pas encore de membres… sois le premier !</p>'; return; }
+    const max = Math.max(1, tri[0].oeufs.size), medailles = ['🥇', '🥈', '🥉'];
     tri.forEach((e, k) => {
-      const li = document.createElement('li');
-      const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = medailles[k] || (k + 1);
-      const mot = document.createElement('span'); mot.className = 'mot'; mot.textContent = e.mot;
-      const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = e.n + (e.n > 1 ? ' votes' : ' vote');
-      const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (e.n / max * 100) + '%'; barre.appendChild(i);
-      li.append(rang, mot, nb, barre); ol.appendChild(li);
+      const n = e.oeufs.size, li = document.createElement('li');
+      const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = n ? (medailles[k] || (k + 1)) : (k + 1);
+      const nom = document.createElement('span'); nom.className = 'mot'; nom.textContent = e.nom;
+      const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = n + (n > 1 ? ' photos' : ' photo');
+      const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (n / max * 100) + '%'; barre.appendChild(i);
+      li.append(rang, nom, nb, barre); ol.appendChild(li);
     });
   }
-  // Onglets Collection / Classement
+  function chargerTrouvailles() {
+    if (!PARTAGE) return;
+    fetch(SUPABASE_URL + '/rest/v1/trouvailles?select=initiale,mot,oeuf', { headers: enTetes() })
+      .then(r => r.ok ? r.json() : [])
+      .then(l => { if (Array.isArray(l)) { trouvaillesPartagees = l; afficherClassement(); } })
+      .catch(() => {});
+  }
+  // Onglets Équipage / Collection / Classement
   document.querySelectorAll('.onglets [role="tab"]').forEach(t => t.addEventListener('click', () => {
     document.querySelectorAll('.onglets [role="tab"]').forEach(o => { const actif = o === t; o.setAttribute('aria-selected', actif);
       document.getElementById(o.getAttribute('aria-controls')).hidden = !actif; });
@@ -470,7 +534,7 @@
       .then(l => { if (Array.isArray(l)) { bullesPartagees = l.map(x => ({ i: x.initiale, mot: x.mot })); afficherBulles(); } })
       .catch(err => console.warn(err));
   }
-  afficherBulles(); chargerBulles();
+  afficherBulles(); chargerBulles(); afficherCollection(); chargerTrouvailles();
 
   // Formulaire invité : crée la bulle du participant (aucun message envoyé)
   // Limite : 2 envois maximum par appareil
