@@ -198,6 +198,11 @@
   .etape p strong { color:var(--text); font-size: clamp(1.15rem, 4.4vw, 1.45rem); }
   .glisse-prog { text-align:center; color:var(--muted); font-size:.85rem; margin-top:-.3rem; }
   section.bloc.programme { width:min(100%, 760px); }
+  /* Étincelles de bougie magique : pendant le glissement (devant) ou en continu (derrière les cartes) */
+  .programme { position:relative; }
+  .programme .etapes { position:relative; z-index:1; }
+  .etincelles { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .programme[data-etincelles="glisse"] .etincelles { z-index:2; }
   .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; }
   .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; gap:.35rem; padding:1rem .6rem; }
   .liens a { display:flex; align-items:center; gap:.8rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
@@ -276,7 +281,8 @@
     </div>
   </section>
 
-  <section class="bloc programme" aria-labelledby="t-programme">
+  <section class="bloc programme" data-etincelles="glisse" aria-labelledby="t-programme">
+    <canvas class="etincelles" aria-hidden="true"></canvas>
     <h2 id="t-programme">Programme</h2>
     <div class="etapes">
     <div class="etape projo-a">
@@ -488,6 +494,47 @@
   const dlgHistoire = document.getElementById('histoire');
   document.getElementById('ouvrir-histoire').addEventListener('click', () => dlgHistoire.showModal());
   dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) dlgHistoire.close(); });
+  // Étincelles façon bougie magique sur le programme
+  (function () {
+    const sec = document.querySelector('.programme'), cv = sec.querySelector('.etincelles'), ctx = cv.getContext('2d');
+    const rangee = sec.querySelector('.etapes');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let W = 0, H = 0, dpr = 1; const parts = [];
+    const taille = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = sec.clientWidth; H = sec.clientHeight; cv.width = W * dpr; cv.height = H * dpr; };
+    taille(); addEventListener('resize', taille);
+    const couleurs = ['255,214,120', '255,240,200', '255,170,70', '255,255,255'];
+    const jaillir = (x, y, n, force) => { for (let k = 0; k < n; k++) { const a = Math.random() * Math.PI * 2, v = (0.6 + Math.random() * 2.2) * force;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.2 * force, vie: 1, d: 0.012 + Math.random() * 0.02, r: 1.2 + Math.random() * 2, c: couleurs[(Math.random() * 4) | 0] }); } };
+    const cartes = () => { const o = sec.getBoundingClientRect(); return [...rangee.children].map(el => { const r = el.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top }; }).filter(c => c.r > 0 && c.l < W); };
+    let dernier = rangee.scrollLeft;
+    rangee.addEventListener('scroll', () => {
+      if (sec.dataset.etincelles !== 'glisse') return;
+      const dv = rangee.scrollLeft - dernier; dernier = rangee.scrollLeft;
+      const n = Math.min(24, Math.abs(dv) * 0.8 + 4);
+      cartes().forEach(c => { const x = dv > 0 ? c.r : c.l; for (let k = 0; k < n / 3; k++) jaillir(x, c.t + Math.random() * (c.b - c.t), 1, 1.1); });
+    }, { passive: true });
+    let visible = false; new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(sec);
+    const boucle = () => {
+      if (visible) {
+        if (sec.dataset.etincelles === 'continu') {
+          cartes().forEach(c => { for (let q = 0; q < 2; q++) { const cote = Math.random(); const x = cote < 0.5 ? c.l + Math.random() * (c.r - c.l) : (cote < 0.75 ? c.l + 4 : c.r - 4);
+            const y = cote < 0.5 ? (Math.random() < 0.5 ? c.t + 4 : c.b - 4) : c.t + Math.random() * (c.b - c.t); jaillir(x, y, 1, 0.9); } });
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+        for (let k = parts.length - 1; k >= 0; k--) { const p = parts[k];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.98; p.vie -= p.d;
+          if (p.vie <= 0) { parts.splice(k, 1); continue; }
+          const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+          g.addColorStop(0, `rgba(${p.c},${p.vie})`); g.addColorStop(1, `rgba(${p.c},0)`);
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 7); ctx.fill();
+          ctx.strokeStyle = `rgba(${p.c},${p.vie * 0.8})`; ctx.lineWidth = p.r * 0.7; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 3, p.y - p.vy * 3); ctx.stroke();
+        }
+        if (parts.length > 500) parts.splice(0, parts.length - 500);
+      }
+      requestAnimationFrame(boucle);
+    };
+    boucle();
+  })();
   // Programme : on glisse au doigt (natif) ; à la souris, on peut aussi attraper la rangée et la tirer
   const rangee = document.querySelector('.etapes');
   let tireX = null, depart = 0;
