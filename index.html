@@ -57,7 +57,9 @@
     border-radius:18px; background:#1c1530; border:1px solid rgba(242,193,78,.35); box-shadow: 0 8px 20px rgba(0,0,0,.45);
     touch-action: pan-y; cursor:grab; user-select:none; -webkit-user-select:none; transition: transform .35s ease; }
   .devant.glisse { transition:none; cursor:grabbing; }
+  .groupe { touch-action: pan-y; user-select:none; -webkit-user-select:none; }
   .groupe.ouvert .devant { transform: translateX(-100%); }
+  .groupe + .groupe.ouvert .devant { transform: translateX(100%); }
   .derriere { position:absolute; inset:0; border-radius:18px; overflow:hidden; background:#0d0a16; cursor:pointer; }
   .derriere video { width:100%; height:100%; object-fit:cover; display:block; }
   .derriere.citation { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.3rem; padding:.5rem .7rem; text-align:center;
@@ -211,7 +213,7 @@
       </div>
     </div>
   </div>
-  <p class="glisse-astuce">‹ Glisse les cases</p>
+  <p class="glisse-astuce">‹ Glisse les cases ›</p>
   <p id="done">C'est le grand jour ! 🎉</p>
 
   <section class="bloc" aria-labelledby="t-asavoir">
@@ -460,24 +462,35 @@
   }
   etapes.forEach((el, i) => el.addEventListener('click', () => { actif = i; placerEtapes(); }));
   placerEtapes();
-  // Cases du compte à rebours : glisser vers la gauche pour révéler le GIF ou la citation
-  document.querySelectorAll('.groupe').forEach(g => {
+  // Cases du compte à rebours : jours/heures se glisse vers la gauche (GIF), minutes/secondes vers la droite (citation).
+  // On peut ouvrir et refermer autant de fois qu'on veut, en glissant dans l'autre sens ou en touchant la case.
+  document.querySelectorAll('.groupe').forEach((g, n) => {
     const devant = g.querySelector('.devant'), video = g.querySelector('video');
+    const sens = n === 0 ? -1 : 1;
     let x0 = null, dx = 0;
     const ouvrir = o => {
       g.classList.toggle('ouvert', o); devant.style.transform = '';
       if (video) { if (o) { const pr = video.play(); if (pr) pr.catch(() => {}); } else video.pause(); }
     };
-    devant.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); devant.setPointerCapture(e.pointerId); });
-    devant.addEventListener('pointermove', e => {
+    g.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); g.setPointerCapture(e.pointerId); });
+    g.addEventListener('pointermove', e => {
       if (x0 === null) return;
-      dx = Math.min(0, e.clientX - x0);
-      devant.style.transform = 'translateX(' + dx + 'px)';
+      dx = e.clientX - x0;
+      const l = devant.offsetWidth, base = g.classList.contains('ouvert') ? sens * l : 0;
+      const pos = Math.max(Math.min(base + dx, Math.max(0, sens * l)), Math.min(0, sens * l));
+      devant.style.transform = 'translateX(' + pos + 'px)';
     });
-    const fin = () => { if (x0 === null) return; x0 = null; devant.classList.remove('glisse'); ouvrir(dx < -40); };
-    devant.addEventListener('pointerup', fin);
-    devant.addEventListener('pointercancel', fin);
-    g.querySelector('.derriere').addEventListener('click', () => ouvrir(false));
+    const fin = () => {
+      if (x0 === null) return; x0 = null; devant.classList.remove('glisse');
+      const ouvert = g.classList.contains('ouvert');
+      if (Math.abs(dx) < 8) ouvrir(ouvert ? false : ouvert);          // simple toucher : referme si ouvert
+      else if (!ouvert && dx * sens > 40) ouvrir(true);
+      else if (ouvert && dx * sens < -40) ouvrir(false);
+      else ouvrir(ouvert);
+    };
+    g.addEventListener('dragstart', e => e.preventDefault());
+    g.addEventListener('pointerup', fin);
+    g.addEventListener('pointercancel', fin);
   });
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
