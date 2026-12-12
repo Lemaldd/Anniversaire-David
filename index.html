@@ -72,13 +72,13 @@
     background: linear-gradient(90deg, var(--gold), var(--pink)); color:#14101f; }
   /* Bande « keep out » qui défile : David / date / un mot du formulaire */
   #main { overflow-x:hidden; }
-  .croix { position:relative; width:calc(100% + 3rem); margin:1.4rem -1.5rem; flex:none; }
+  .croix { position:relative; width:calc(100% + 3rem); margin:.3rem -1.5rem; flex:none; }
   .bande { width:100%; transform:rotate(-5deg); overflow:hidden; flex:none;
     background: repeating-linear-gradient(-45deg, #f5c400 0 22px, #111 22px 30px); padding:6px 0; box-shadow:0 8px 20px rgba(0,0,0,.5); }
   .bande-int { background:#f5c400; border-top:2px solid #111; border-bottom:2px solid #111; overflow:hidden; white-space:nowrap; }
   .bande-2 { position:absolute; left:0; top:0; transform:rotate(5deg); }
   .bande-2 .bande-piste { animation-direction: reverse; }
-  @media (max-width: 700px) { .croix { margin:2.6rem -1.5rem; } .croix .bande { transform:rotate(-11deg); } .croix .bande-2 { transform:rotate(11deg); } }
+  @media (max-width: 700px) { .croix { margin:.7rem -1.5rem; } .croix .bande { transform:rotate(-11deg); } .croix .bande-2 { transform:rotate(11deg); } }
   .bande-piste { display:inline-flex; animation: defile var(--duree, 30s) linear infinite; }
   .bande-piste span { padding:.45rem 0; font-weight:900; font-size: clamp(.95rem, 3.6vw, 1.2rem); letter-spacing:.08em; text-transform:uppercase; color:#111; }
   .bande-piste span::after { content:'/'; margin:0 .8rem; }
