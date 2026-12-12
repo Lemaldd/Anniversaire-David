@@ -580,7 +580,7 @@
     const morceau = (txt, cls) => { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = txt; return sp; };
     const taper = () => {
       t.replaceChildren(morceau(texte.slice(0, i)), morceau('▌', 'curseur'), morceau(texte.slice(i), 'reste'));
-      if (i++ < texte.length) setTimeout(taper, 110); else setTimeout(() => { i = 0; taper(); }, 2500);
+      if (i++ < texte.length) setTimeout(taper, 85); else setTimeout(() => { i = 0; taper(); }, 2500);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     taper();
