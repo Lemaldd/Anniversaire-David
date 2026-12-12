@@ -130,7 +130,11 @@
   .fond-dress video { object-position:50% 30%; }
   .fond-dress img { object-position:50% 8%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
-  .case-dress h3, .case-dress p { text-shadow: 0 0 4px #000, 0 2px 8px rgba(0,0,0,.95); }
+  /* Team Rat : photo en fond de la case */
+  .case-rat { overflow:hidden; isolation:isolate; }
+  .fond-rat { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:40% 30%; }
+  .case-rat::after { content:''; position:absolute; inset:0; z-index:-1; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
+  .case-rat h3, .case-rat p, .case-dress h3, .case-dress p { text-shadow: 0 0 4px #000, 0 2px 8px rgba(0,0,0,.95); }
   form.rsvp { display:grid; gap:.9rem; padding:1.2rem 1.1rem; border-radius:16px;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
   form.rsvp label, form.rsvp legend { display:block; font-weight:600; margin-bottom:.4rem; }
@@ -250,7 +254,8 @@
         <h3>Dress Code</h3>
         <p><strong>En mode Bg Bg ou Savage</strong></p>
       </div>
-      <div class="case">
+      <div class="case case-rat">
+        <img class="fond-rat" src="img/fond-rat.webp" alt="" aria-hidden="true">
         <p class="q">Combien ?</p>
         <h3>Team Rat</h3>
         <p><strong>Prix moyen 5€</strong></p>
