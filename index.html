@@ -179,6 +179,25 @@
   .bulle:nth-child(3n+2) { color:#ff8cc0; transform:rotate(3deg); }
   .bulle:nth-child(3n)   { color:#9fe8ff; transform:rotate(-2deg); }
   .bulles-vide { color:var(--muted); text-align:center; }
+  /* Membre des bêtises : onglets Collection / Classement */
+  .bulles[hidden] { display:none; }
+  .onglets { display:flex; justify-content:center; gap:.4rem; margin:0 auto 1rem; padding:.3rem; border-radius:999px; width:max-content;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); }
+  .onglets button { border:0; border-radius:999px; padding:.5rem 1.1rem; font:inherit; font-weight:800; font-size:.9rem; cursor:pointer;
+    color:var(--muted); background:transparent; }
+  .onglets button[aria-selected="true"] { color:var(--bg); background: linear-gradient(90deg, var(--gold), var(--pink)); }
+  .classement { list-style:none; margin:0 auto; padding:0; max-width:460px; display:grid; gap:.5rem; }
+  .classement li { display:grid; grid-template-columns:2.2rem 1fr auto; align-items:center; gap:.7rem; padding:.6rem .9rem; border-radius:12px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
+  .classement .rang { font-weight:900; font-size:1.1rem; text-align:center; color:var(--muted); }
+  .classement .mot { font-weight:800; text-transform:uppercase; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .classement .nb { font-weight:800; font-size:.85rem; color:var(--muted); white-space:nowrap; }
+  .classement .barre { grid-column:2 / 4; height:4px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .classement .barre i { display:block; height:100%; background: linear-gradient(90deg, var(--gold), var(--pink)); }
+  .classement li:nth-child(1) { border-color:rgba(255,215,106,.6); box-shadow:0 0 12px rgba(255,215,106,.25); }
+  .classement li:nth-child(1) .mot { color:#ffd76a; } .classement li:nth-child(2) .mot { color:#e6e6f0; } .classement li:nth-child(3) .mot { color:#f0a868; }
+  .classement li:nth-child(-n+3) .rang { font-size:1.4rem; }
+  .classement-note { text-align:center; color:var(--muted); font-size:.85rem; margin-top:.8rem; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   /* Programme : rangée de cartes qu'on fait défiler en glissant à gauche ou à droite */
@@ -329,7 +348,15 @@
 
   <section class="bloc" aria-labelledby="t-membres">
     <h2 id="t-membres">Membre des bêtises</h2>
-    <div class="bulles" id="bulles"></div>
+    <div class="onglets" role="tablist">
+      <button type="button" role="tab" id="tab-collection" aria-controls="bulles" aria-selected="true">Collection</button>
+      <button type="button" role="tab" id="tab-classement" aria-controls="classement-zone" aria-selected="false">Classement</button>
+    </div>
+    <div class="bulles" id="bulles" role="tabpanel" aria-labelledby="tab-collection"></div>
+    <div id="classement-zone" role="tabpanel" aria-labelledby="tab-classement" hidden>
+      <ol class="classement" id="classement"></ol>
+      <p class="classement-note">Les mots les plus utilisés pour parler de David</p>
+    </div>
   </section>
 
   <section class="bloc" aria-labelledby="t-liens">
@@ -403,7 +430,7 @@
     const vues = new Set(bullesPartagees.map(cle));
     const liste = MEMBRES.map(m => ({ i: m.prenom.trim().charAt(0), mot: m.mot }))
       .concat(bullesPartagees, locales.filter(m => !vues.has(cle(m))));
-    majBande(liste);
+    majBande(liste); afficherClassement(liste);
     bulles.innerHTML = '';
     if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
     liste.forEach(m => {
@@ -412,6 +439,30 @@
       bulles.appendChild(b);
     });
   }
+  // Classement : les mots les plus cités (sans tenir compte des majuscules ni des accents)
+  function afficherClassement(liste) {
+    const ol = document.getElementById('classement'), compte = new Map();
+    const norm = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    liste.forEach(m => { const mot = String(m.mot || '').trim(); if (!mot) return; const k = norm(mot);
+      const e = compte.get(k) || { mot, n: 0 }; e.n++; compte.set(k, e); });
+    const tri = [...compte.values()].sort((a, b) => b.n - a.n || a.mot.localeCompare(b.mot)).slice(0, 10);
+    ol.innerHTML = '';
+    if (!tri.length) { ol.innerHTML = '<p class="bulles-vide">Pas encore de classement… sois le premier !</p>'; return; }
+    const max = tri[0].n, medailles = ['🥇', '🥈', '🥉'];
+    tri.forEach((e, k) => {
+      const li = document.createElement('li');
+      const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = medailles[k] || (k + 1);
+      const mot = document.createElement('span'); mot.className = 'mot'; mot.textContent = e.mot;
+      const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = e.n + (e.n > 1 ? ' votes' : ' vote');
+      const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (e.n / max * 100) + '%'; barre.appendChild(i);
+      li.append(rang, mot, nb, barre); ol.appendChild(li);
+    });
+  }
+  // Onglets Collection / Classement
+  document.querySelectorAll('.onglets [role="tab"]').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.onglets [role="tab"]').forEach(o => { const actif = o === t; o.setAttribute('aria-selected', actif);
+      document.getElementById(o.getAttribute('aria-controls')).hidden = !actif; });
+  }));
   function chargerBulles() {
     if (!PARTAGE) return;
     fetch(SUPABASE_URL + '/rest/v1/bulles?select=initiale,mot&order=created_at.asc', { headers: enTetes() })
