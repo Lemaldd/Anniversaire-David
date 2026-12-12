@@ -51,7 +51,21 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   .date { color:var(--muted); font-size: clamp(1rem, 3.5vw, 1.3rem); letter-spacing:.05em; }
   #countdown { display:flex; gap: clamp(.6rem, 3vw, 1.5rem); }
-  .unit { min-width: clamp(64px, 18vw, 110px); perspective: 300px; }
+  /* Jours+heures et minutes+secondes regroupés ; glisser une case à gauche révèle ce qu'il y a derrière */
+  .groupe { position:relative; border-radius:18px; overflow:hidden; }
+  .devant { position:relative; z-index:1; display:flex; gap: clamp(.4rem, 2vw, .9rem); padding: clamp(.55rem, 2.4vw, .9rem);
+    border-radius:18px; background:#1c1530; border:1px solid rgba(242,193,78,.35); box-shadow: 0 8px 20px rgba(0,0,0,.45);
+    touch-action: pan-y; cursor:grab; user-select:none; -webkit-user-select:none; transition: transform .35s ease; }
+  .devant.glisse { transition:none; cursor:grabbing; }
+  .groupe.ouvert .devant { transform: translateX(-100%); }
+  .derriere { position:absolute; inset:0; border-radius:18px; overflow:hidden; background:#0d0a16; cursor:pointer; }
+  .derriere video { width:100%; height:100%; object-fit:cover; display:block; }
+  .derriere.citation { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.3rem; padding:.5rem .7rem; text-align:center;
+    background: linear-gradient(160deg, #2e2350, #1d1630); border:1px solid rgba(242,193,78,.35); }
+  .derriere.citation p { font-style:italic; font-weight:600; font-size: clamp(.72rem, 2.9vw, 1rem); line-height:1.3; color:var(--text); }
+  .derriere.citation small { color:var(--gold); font-size: clamp(.65rem, 2.5vw, .85rem); font-weight:700; }
+  .glisse-astuce { margin-top:-1.8rem; color:var(--muted); font-size:.8rem; letter-spacing:.05em; }
+  .unit { min-width: clamp(58px, 16vw, 100px); perspective: 300px; }
   .unit b { position:relative; display:block; font-size: clamp(2rem, 8vw, 3.4rem); font-weight:800; font-variant-numeric: tabular-nums;
     padding: .55rem .2rem; border-radius:10px; margin-bottom:.4rem;
     background: linear-gradient(#2c2440 0 50%, #231c35 50% 100%); box-shadow: 0 6px 14px rgba(0,0,0,.5); transform-origin: 50% 50%; }
@@ -182,11 +196,22 @@
   </div>
   <p class="hate">T’as hâte bâtard&nbsp;?</p>
   <div id="countdown" aria-label="Compte à rebours">
-    <div class="unit"><b id="d">00</b><small>Jours</small></div>
-    <div class="unit"><b id="h">00</b><small>Heures</small></div>
-    <div class="unit"><b id="m">00</b><small>Minutes</small></div>
-    <div class="unit"><b id="s">00</b><small>Secondes</small></div>
+    <div class="groupe">
+      <div class="derriere"><video src="img/patience.mp4" poster="img/patience.jpg" muted loop playsinline preload="none" aria-label="Patience you must learn"></video></div>
+      <div class="devant">
+        <div class="unit"><b id="d">00</b><small>Jours</small></div>
+        <div class="unit"><b id="h">00</b><small>Heures</small></div>
+      </div>
+    </div>
+    <div class="groupe">
+      <div class="derriere citation"><p>« Patience et longueur de temps font plus que force ni que rage. »</p><small>— Jean de La Fontaine</small></div>
+      <div class="devant">
+        <div class="unit"><b id="m">00</b><small>Minutes</small></div>
+        <div class="unit"><b id="s">00</b><small>Secondes</small></div>
+      </div>
+    </div>
   </div>
+  <p class="glisse-astuce">‹ Glisse les cases</p>
   <p id="done">C'est le grand jour ! 🎉</p>
 
   <section class="bloc" aria-labelledby="t-asavoir">
@@ -435,6 +460,25 @@
   }
   etapes.forEach((el, i) => el.addEventListener('click', () => { actif = i; placerEtapes(); }));
   placerEtapes();
+  // Cases du compte à rebours : glisser vers la gauche pour révéler le GIF ou la citation
+  document.querySelectorAll('.groupe').forEach(g => {
+    const devant = g.querySelector('.devant'), video = g.querySelector('video');
+    let x0 = null, dx = 0;
+    const ouvrir = o => {
+      g.classList.toggle('ouvert', o); devant.style.transform = '';
+      if (video) { if (o) { const pr = video.play(); if (pr) pr.catch(() => {}); } else video.pause(); }
+    };
+    devant.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); devant.setPointerCapture(e.pointerId); });
+    devant.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      dx = Math.min(0, e.clientX - x0);
+      devant.style.transform = 'translateX(' + dx + 'px)';
+    });
+    const fin = () => { if (x0 === null) return; x0 = null; devant.classList.remove('glisse'); ouvrir(dx < -40); };
+    devant.addEventListener('pointerup', fin);
+    devant.addEventListener('pointercancel', fin);
+    g.querySelector('.derriere').addEventListener('click', () => ouvrir(false));
+  });
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
     const el = document.getElementById(id);
