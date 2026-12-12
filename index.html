@@ -130,12 +130,13 @@
   .fond-dress video { object-position:50% 30%; }
   .fond-dress img { object-position:50% 30%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
-  /* Qui : effet machine à écrire sur le titre */
+  /* Quand et Qui : effet machine à écrire sur le titre */
   .histo-c .curseur { color:var(--gold); animation: curseur .8s steps(1) infinite; }
   .histo-c .reste { visibility:hidden; }
   @keyframes curseur { 50% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { .histo-c .curseur { animation:none; } }
-  /* Quand : projecteurs qui balaient le ciel */
+  /* Programme : deux projecteurs blancs qui balaient chaque carte */
+  .etape { overflow:hidden; isolation:isolate; }
   .case-quand, .case-qui { overflow:hidden; isolation:isolate; }
   .case-quand h3, .case-quand p, .case-qui h3, .case-qui p, .case-qui button { position:relative; z-index:1; }
   .projos { position:absolute; inset:0; z-index:0; pointer-events:none; }
@@ -192,7 +193,7 @@
   @media (max-width:700px) { .etape { flex-basis:72%; } }
   .etape .num { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size: clamp(6.5rem, 30vw, 9.5rem); font-weight:900; line-height:1;
     color:rgba(242,193,78,.14); z-index:0; pointer-events:none; }
-  .etape > div { position:relative; z-index:1; }
+  .etape > div:not(.projos) { position:relative; z-index:1; }
   .etape p { color:var(--muted); line-height:1.45; font-size: clamp(1rem, 3.8vw, 1.2rem); }
   .etape p strong { color:var(--text); font-size: clamp(1.15rem, 4.4vw, 1.45rem); }
   .glisse-prog { text-align:center; color:var(--muted); font-size:.85rem; margin-top:-.3rem; }
@@ -247,10 +248,9 @@
   <section class="bloc" aria-labelledby="t-asavoir">
     <h2 id="t-asavoir">A savoir</h2>
     <div class="cases">
-      <div class="case case-quand projo-a">
-        <div class="projos" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="case case-quand histo-c">
         <p class="q">Quand ?</p>
-        <h3>Fête d'anniversaire</h3>
+        <h3 class="titre-histo">Fête d'anniversaire</h3>
         <p><strong>Le 30 Janvier 2027</strong></p>
       </div>
       <div class="case case-rat">
@@ -268,8 +268,7 @@
         <h3>Dress Code</h3>
         <p><strong>En mode Bg Bg ou Savage</strong></p>
       </div>
-      <div class="case case-qui histo-c projo-a">
-        <div class="projos" aria-hidden="true"><span></span><span></span></div>
+      <div class="case case-qui histo-c">
         <p class="q">Qui ?</p>
         <h3 class="titre-histo">David&nbsp;: Le&nbsp;Splendide</h3>
         <button type="button" class="btn-histoire" id="ouvrir-histoire">Lire son Histoire</button>
@@ -280,19 +279,22 @@
   <section class="bloc programme" aria-labelledby="t-programme">
     <h2 id="t-programme">Programme</h2>
     <div class="etapes">
-    <div class="etape">
+    <div class="etape projo-a">
+      <div class="projos" aria-hidden="true"><span></span><span></span></div>
       <span class="num">1</span>
       <div>
         <p><strong>RDV 21h</strong><br><span id="lieu1">Lieu</span></p>
       </div>
     </div>
-    <div class="etape">
+    <div class="etape projo-a">
+      <div class="projos" aria-hidden="true"><span></span><span></span></div>
       <span class="num">2</span>
       <div>
         <p><strong>Carnage au bar</strong><br>Activité surprise</p>
       </div>
     </div>
-    <div class="etape">
+    <div class="etape projo-a">
+      <div class="projos" aria-hidden="true"><span></span><span></span></div>
       <span class="num">3</span>
       <div>
         <p><strong>Bar dansant ou ça flop&nbsp;?</strong><br>Grands Boulevards</p>
@@ -525,9 +527,8 @@
     g.addEventListener('pointerup', fin);
     g.addEventListener('pointercancel', fin);
   });
-  // Qui : effet machine à écrire sur le titre ; le reste du texte est gardé invisible pour que la case ne bouge pas
-  (function () {
-    const t = document.querySelector('.case-qui.histo-c .titre-histo'); if (!t) return;
+  // Quand et Qui : effet machine à écrire sur le titre ; le reste du texte est gardé invisible pour que la case ne bouge pas
+  document.querySelectorAll('.histo-c .titre-histo').forEach(t => {
     const texte = t.textContent; t.setAttribute('aria-label', texte); let i = 0;
     const morceau = (txt, cls) => { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = txt; return sp; };
     const taper = () => {
@@ -536,7 +537,7 @@
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     taper();
-  })();
+  });
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
     const el = document.getElementById(id);
