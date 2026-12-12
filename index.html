@@ -203,7 +203,7 @@
   @media (max-width:700px) { .collection { grid-template-columns:repeat(3, 1fr); } }
   .oeuf { aspect-ratio:3/4; border-radius:10px; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem;
     background:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 8px, rgba(255,255,255,.07) 8px 16px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); }
-  .oeuf .cadenas { font-size:1.5rem; opacity:.75; }
+  .oeuf .cadenas { font-size:2.4rem; font-weight:900; line-height:1; color:var(--gold); text-shadow:0 0 10px rgba(242,193,78,.5); opacity:.85; }
   .oeuf .num-oeuf { font-weight:900; font-size:.8rem; letter-spacing:.08em; }
   .oeuf.trouve { border:2px solid var(--gold); box-shadow:0 0 12px rgba(242,193,78,.35); }
   .oeuf.trouve img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -476,7 +476,7 @@
         const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
         c.append(img, t);
       } else {
-        c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">🔒</span><span class="num-oeuf">#' + (k + 1) + '</span>';
+        c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">?</span><span class="num-oeuf">#' + (k + 1) + '</span>';
       }
       zone.appendChild(c);
     }
