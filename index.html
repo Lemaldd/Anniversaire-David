@@ -84,6 +84,9 @@
   .bande-piste span::after { content:'/'; margin:0 .8rem; }
   @keyframes defile { from{transform:translateX(0)} to{transform:translateX(-50%)} }
   @media (prefers-reduced-motion: reduce) { .bande-piste { animation:none; } }
+  .hate { margin:.2rem 0 -1.2rem; font-weight:900; font-size: clamp(1.4rem, 6vw, 2.2rem); letter-spacing:.04em; text-transform:uppercase; text-align:center;
+    background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
   #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
   #main > :first-child { margin-top:auto; }
   #main > :last-child { margin-bottom:auto; }
@@ -177,6 +180,7 @@
     <div class="bande"><div class="bande-int"><div class="bande-piste" id="bande"></div></div></div>
     <div class="bande bande-2" aria-hidden="true"><div class="bande-int"><div class="bande-piste" id="bande2"></div></div></div>
   </div>
+  <p class="hate">T’as hâte bâtard&nbsp;?</p>
   <div id="countdown" aria-label="Compte à rebours">
     <div class="unit"><b id="d">00</b><small>Jours</small></div>
     <div class="unit"><b id="h">00</b><small>Heures</small></div>
