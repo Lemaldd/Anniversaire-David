@@ -70,6 +70,16 @@
   #histoire p { color:var(--muted); line-height:1.5; margin-bottom:1.2rem; }
   #histoire button { padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
     background: linear-gradient(90deg, var(--gold), var(--pink)); color:#14101f; }
+  /* Bande « keep out » qui défile : David / date / un mot du formulaire */
+  #main { overflow-x:hidden; }
+  .bande { width:calc(100% + 3rem); margin:.4rem -1.5rem; transform:rotate(-3deg); overflow:hidden; flex:none;
+    background: repeating-linear-gradient(-45deg, #f5c400 0 22px, #111 22px 30px); padding:6px 0; box-shadow:0 8px 20px rgba(0,0,0,.5); }
+  .bande-int { background:#f5c400; border-top:2px solid #111; border-bottom:2px solid #111; overflow:hidden; white-space:nowrap; }
+  .bande-piste { display:inline-flex; animation: defile var(--duree, 30s) linear infinite; }
+  .bande-piste span { padding:.45rem 0; font-weight:900; font-size: clamp(.95rem, 3.6vw, 1.2rem); letter-spacing:.08em; text-transform:uppercase; color:#111; }
+  .bande-piste span::after { content:'/'; margin:0 .8rem; }
+  @keyframes defile { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  @media (prefers-reduced-motion: reduce) { .bande-piste { animation:none; } }
   #done { display:none; font-size: clamp(1.4rem, 5vw, 2.2rem); color:var(--gold); font-weight:700; }
   #main > :first-child { margin-top:auto; }
   #main > :last-child { margin-bottom:auto; }
@@ -159,7 +169,7 @@
 </div>
 <main id="main">
   <div class="titre"><img class="photo-david" src="img/david.webp" alt=""><h1><span class="age">25 ANS</span>DAVID</h1></div>
-  <p class="date">Samedi 30 janvier 2027</p>
+  <div class="bande" aria-label="Samedi 30 janvier 2027"><div class="bande-int"><div class="bande-piste" id="bande"></div></div></div>
   <div id="countdown" aria-label="Compte à rebours">
     <div class="unit"><b id="d">00</b><small>Jours</small></div>
     <div class="unit"><b id="h">00</b><small>Heures</small></div>
@@ -283,6 +293,18 @@
   const enTetes = () => Object.assign({ apikey: SUPABASE_CLE, 'Content-Type': 'application/json' },
     SUPABASE_CLE.startsWith('eyJ') ? { Authorization: 'Bearer ' + SUPABASE_CLE } : {});
   let bullesPartagees = [];
+  // Bande « keep out » : David / 30/01/2027 / un mot différent du formulaire à chaque fois
+  function majBande(liste) {
+    const piste = document.getElementById('bande');
+    let mots = liste.map(m => String(m.mot || '').trim()).filter(Boolean);
+    if (!mots.length) mots = ['Le Splendide'];
+    while (mots.length < 4) mots = mots.concat(mots);
+    const morceaux = [];
+    mots.forEach(mot => morceaux.push('David', '30/01/2027', mot));
+    piste.innerHTML = '';
+    [0, 1].forEach(() => morceaux.forEach(t => { const sp = document.createElement('span'); sp.textContent = t; piste.appendChild(sp); }));
+    piste.style.setProperty('--duree', Math.max(18, mots.length * 6) + 's');
+  }
   function afficherBulles() {
     // Format commun : { i: initiale, mot }
     // Bulles partagées + bulles de cet appareil pas encore visibles dans le partage
@@ -291,6 +313,7 @@
     const vues = new Set(bullesPartagees.map(cle));
     const liste = MEMBRES.map(m => ({ i: m.prenom.trim().charAt(0), mot: m.mot }))
       .concat(bullesPartagees, locales.filter(m => !vues.has(cle(m))));
+    majBande(liste);
     bulles.innerHTML = '';
     if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
     liste.forEach(m => {
