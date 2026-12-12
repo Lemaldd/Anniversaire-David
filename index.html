@@ -131,11 +131,9 @@
   .fond-dress img { object-position:50% 8%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
   /* Qui : effet machine à écrire sur le titre */
-  .histo-c .titre-histo { font-family: "Courier New", Courier, monospace; font-weight:700; letter-spacing:.02em; }
   .histo-c .curseur { color:var(--gold); animation: curseur .8s steps(1) infinite; }
   .histo-c .reste { visibility:hidden; }
   @keyframes curseur { 50% { opacity:0; } }
-  .histo-c { background: repeating-linear-gradient(transparent 0 22px, rgba(255,255,255,.05) 22px 23px), rgba(255,255,255,.06) !important; }
   @media (prefers-reduced-motion: reduce) { .histo-c .curseur { animation:none; } }
   /* Quand : projecteurs qui balaient le ciel */
   .case-quand { overflow:hidden; isolation:isolate; }
