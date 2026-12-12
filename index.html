@@ -130,6 +130,21 @@
   .fond-dress video { object-position:50% 30%; }
   .fond-dress img { object-position:50% 8%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
+  /* Quand : projecteurs qui balaient le ciel */
+  .case-quand { overflow:hidden; isolation:isolate; }
+  .case-quand h3, .case-quand p { position:relative; z-index:1; }
+  .projos { position:absolute; inset:0; z-index:0; pointer-events:none; }
+  .projos span { position:absolute; bottom:-6%; width:46%; height:170%; transform-origin:50% 100%;
+    clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); mix-blend-mode:screen; filter:blur(1.5px); display:none; }
+  @keyframes balaye-g { from { transform:rotate(-38deg); } to { transform:rotate(8deg); } }
+  @keyframes balaye-d { from { transform:rotate(38deg); } to { transform:rotate(-8deg); } }
+  @keyframes balaye-c { from { transform:rotate(-30deg); } to { transform:rotate(30deg); } }
+  /* Trois projecteurs aux couleurs du drapeau de Madagascar (blanc, rouge, vert), décalés */
+  .projo-b .projos span { display:block; width:40%; }
+  .projo-b .projos span:nth-child(1) { left:-8%; background: linear-gradient(to top, rgba(255,255,255,.7), rgba(255,255,255,.15) 60%, transparent 90%); animation: balaye-g 2.6s ease-in-out infinite alternate; }
+  .projo-b .projos span:nth-child(2) { left:30%; background: linear-gradient(to top, rgba(252,61,50,.75), rgba(252,61,50,.18) 60%, transparent 90%); animation: balaye-c 3.4s ease-in-out infinite alternate; animation-delay:-1.2s; }
+  .projo-b .projos span:nth-child(3) { right:-8%; background: linear-gradient(to top, rgba(0,160,75,.8), rgba(0,160,75,.2) 60%, transparent 90%); animation: balaye-d 2.9s ease-in-out infinite alternate; animation-delay:-.7s; }
+  @media (prefers-reduced-motion: reduce) { .projos span { animation:none !important; } }
   /* Team Rat : photo en fond de la case */
   .case-rat { overflow:hidden; isolation:isolate; }
   .fond-rat { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:40% 30%; }
@@ -235,7 +250,8 @@
   <section class="bloc" aria-labelledby="t-asavoir">
     <h2 id="t-asavoir">A savoir</h2>
     <div class="cases">
-      <div class="case">
+      <div class="case case-quand projo-b">
+        <div class="projos" aria-hidden="true"><span></span><span></span><span></span></div>
         <p class="q">Quand ?</p>
         <h3>Fête d'anniversaire</h3>
         <p><strong>Le 30 Janvier 2027</strong></p>
