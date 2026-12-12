@@ -114,7 +114,7 @@
   .rsvp-note { color:var(--muted); font-size:.85rem; text-align:center; }
   /* Programme en carrousel : la carte du centre passe devant les deux autres */
   .etapes { display:flex; justify-content:center; align-items:center; padding:1.2rem 0; }
-  .etape { position:relative; flex:0 0 40%; min-width:0; min-height: clamp(170px, 46vw, 230px); padding:1.2rem .5rem;
+  .etape { position:relative; flex:0 0 44%; min-width:0; min-height: clamp(210px, 56vw, 300px); padding:1.2rem .5rem;
     display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; border-radius:18px; cursor:pointer;
     background: #221a37; border:1px solid rgba(255,255,255,.14); box-shadow: 0 10px 24px rgba(0,0,0,.45);
     transition: transform .45s ease, opacity .45s ease, box-shadow .45s ease; }
@@ -127,13 +127,14 @@
   .etape.centre { order:2; transform: scale(1.08); z-index:2; opacity:1; cursor:default;
     background: linear-gradient(160deg, #2e2350, #221a37); border-color: rgba(242,193,78,.55);
     box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 18px rgba(242,193,78,.25); }
-  .etape .num { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size: clamp(5.5rem, 26vw, 8rem); font-weight:900; line-height:1;
+  .etape .num { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size: clamp(6.5rem, 30vw, 9.5rem); font-weight:900; line-height:1;
     color:rgba(242,193,78,.14); z-index:0; pointer-events:none; }
   .etape.gauche .num { left:36%; }
   .etape.droite .num { left:64%; }
   .etape > div { position:relative; z-index:1; }
-  .etape p { color:var(--muted); line-height:1.45; font-size: clamp(.95rem, 3.6vw, 1.1rem); }
-  .etape p strong { color:var(--text); font-size: clamp(1.05rem, 4vw, 1.25rem); }
+  .etape p { color:var(--muted); line-height:1.45; font-size: clamp(1rem, 3.8vw, 1.2rem); }
+  .etape p strong { color:var(--text); font-size: clamp(1.15rem, 4.4vw, 1.45rem); }
+  section.bloc.programme { width:min(100%, 760px); }
   @media (prefers-reduced-motion: reduce) { .etape { transition:none; } }
   .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; }
   .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; gap:.35rem; padding:1rem .6rem; }
@@ -193,7 +194,7 @@
     </div>
   </section>
 
-  <section class="bloc" aria-labelledby="t-programme">
+  <section class="bloc programme" aria-labelledby="t-programme">
     <h2 id="t-programme">Programme</h2>
     <div class="etapes">
     <div class="etape">
