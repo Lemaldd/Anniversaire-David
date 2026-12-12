@@ -125,7 +125,8 @@
   /* Dress code : GIF « Bg Bg » en haut, photo « Savage » en bas, en fond de la case */
   .case-dress { overflow:hidden; isolation:isolate; }
   .fond-dress { position:absolute; inset:0; z-index:-1; display:grid; grid-template-rows:1fr 1fr; }
-  .fond-dress video, .fond-dress img { width:100%; height:100%; object-fit:cover; display:block; min-height:0; }
+  .fond-dress { background:#0d0a16; }
+  .fond-dress video, .fond-dress img { width:100%; height:100%; object-fit:contain; display:block; min-height:0; }
   .fond-dress video { object-position:50% 30%; }
   .fond-dress img { object-position:50% 8%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
