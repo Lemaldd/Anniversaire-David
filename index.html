@@ -130,6 +130,13 @@
   .fond-dress video { object-position:50% 30%; }
   .fond-dress img { object-position:50% 8%; }
   .fond-dress::after { content:''; position:absolute; inset:0; background: linear-gradient(rgba(20,16,31,.25), rgba(20,16,31,.45)); }
+  /* Qui : effet machine à écrire sur le titre */
+  .histo-c .titre-histo { font-family: "Courier New", Courier, monospace; font-weight:700; letter-spacing:.02em; }
+  .histo-c .curseur { color:var(--gold); animation: curseur .8s steps(1) infinite; }
+  .histo-c .reste { visibility:hidden; }
+  @keyframes curseur { 50% { opacity:0; } }
+  .histo-c { background: repeating-linear-gradient(transparent 0 22px, rgba(255,255,255,.05) 22px 23px), rgba(255,255,255,.06) !important; }
+  @media (prefers-reduced-motion: reduce) { .histo-c .curseur { animation:none; } }
   /* Quand : projecteurs qui balaient le ciel */
   .case-quand { overflow:hidden; isolation:isolate; }
   .case-quand h3, .case-quand p { position:relative; z-index:1; }
@@ -256,9 +263,9 @@
         <h3>Fête d'anniversaire</h3>
         <p><strong>Le 30 Janvier 2027</strong></p>
       </div>
-      <div class="case">
+      <div class="case case-qui histo-c">
         <p class="q">Qui ?</p>
-        <h3>David&nbsp;: Le&nbsp;Splendide</h3>
+        <h3 class="titre-histo">David&nbsp;: Le&nbsp;Splendide</h3>
         <button type="button" class="btn-histoire" id="ouvrir-histoire">Lire son Histoire</button>
       </div>
       <div class="case case-dress">
@@ -529,6 +536,18 @@
     g.addEventListener('pointerup', fin);
     g.addEventListener('pointercancel', fin);
   });
+  // Qui : effet machine à écrire sur le titre ; le reste du texte est gardé invisible pour que la case ne bouge pas
+  (function () {
+    const t = document.querySelector('.case-qui.histo-c .titre-histo'); if (!t) return;
+    const texte = t.textContent; t.setAttribute('aria-label', texte); let i = 0;
+    const morceau = (txt, cls) => { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = txt; return sp; };
+    const taper = () => {
+      t.replaceChildren(morceau(texte.slice(0, i)), morceau('▌', 'curseur'), morceau(texte.slice(i), 'reste'));
+      if (i++ < texte.length) setTimeout(taper, 110); else setTimeout(() => { i = 0; taper(); }, 2500);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    taper();
+  })();
   const pad = n => String(n).padStart(2, '0');
   function maj(id, val) {
     const el = document.getElementById(id);
