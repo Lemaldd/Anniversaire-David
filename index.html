@@ -769,13 +769,14 @@
     g.addEventListener('pointerup', fin);
     g.addEventListener('pointercancel', fin);
   });
-  // Quand et Qui : effet machine à écrire sur le titre ; le reste du texte est gardé invisible pour que la case ne bouge pas
+  // Quand et Qui : effet machine à écrire sur le titre, rejoué toutes les minutes ; le reste du texte est gardé invisible pour que la case ne bouge pas
   document.querySelectorAll('.histo-c .titre-histo').forEach(t => {
     const texte = t.textContent; t.setAttribute('aria-label', texte); let i = 0;
     const morceau = (txt, cls) => { const sp = document.createElement('span'); if (cls) sp.className = cls; sp.textContent = txt; return sp; };
     const taper = () => {
       t.replaceChildren(morceau(texte.slice(0, i)), morceau('▌', 'curseur'), morceau(texte.slice(i), 'reste'));
-      if (i++ < texte.length) setTimeout(taper, 85); else setTimeout(() => { i = 0; taper(); }, 2500);
+      // une fois écrit, le titre reste affiché ; l'écriture recommence une fois par minute
+      if (i++ < texte.length) setTimeout(taper, 85); else setTimeout(() => { i = 0; taper(); }, 60000 - texte.length * 85);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     taper();
