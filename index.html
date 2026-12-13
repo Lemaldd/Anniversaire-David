@@ -129,6 +129,14 @@
   .case { position:relative; padding-top:2.1rem !important; }
   .case p.q { position:absolute; top:.75rem; left:.9rem; margin:0; text-align:left; color:var(--gold); font-size:.88rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; }
   .case p strong { color:var(--text); }
+  /* À retenir : toutes les 15 s, chaque case fait un tour sur elle-même (en vague) */
+  .cases { perspective:900px; }
+  .case { animation: tour-case 15s ease-in-out infinite; }
+  .cases .case:nth-child(2) { animation-delay:.15s; }
+  .cases .case:nth-child(3) { animation-delay:.3s; }
+  .cases .case:nth-child(4) { animation-delay:.45s; }
+  @keyframes tour-case { 0%, 93% { transform:rotateY(0); } 100% { transform:rotateY(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .case { animation:none; } }
   /* Cases en rectangles aux coins nets */
   .case { border-radius:4px; aspect-ratio:4/3; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:2rem .7rem .8rem !important; }
   @media (max-width:700px) { .case p.q { font-size:.815rem; } .case { aspect-ratio:auto; min-height:46vw; padding:2.5rem .6rem 1rem !important; } }
