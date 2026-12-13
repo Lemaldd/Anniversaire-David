@@ -241,14 +241,16 @@
   /* Épisodes : toucher une case l'affiche en grand */
   .etape { cursor:pointer; transition:transform .15s; }
   .etape:active { transform:scale(.97); }
-  #episode { margin:auto; padding:0; border:0; background:none; overflow:visible; width:min(88vw, 440px); color:var(--text); }
+  #episode { margin:auto; padding:0; border:0; background:none; overflow:visible; width:min(70vw, 330px); color:var(--text); }
   #episode::backdrop { background:rgba(10,8,18,.75); backdrop-filter: blur(4px); }
   #episode[open] .etape { animation: zoom-episode .25s ease-out; }
   @keyframes zoom-episode { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
-  #episode .etape { width:100%; min-height:min(70vh, 520px); padding:2rem 1.2rem; cursor:default; }
-  #episode .etape .num { font-size:min(70vw, 22rem); }
-  #episode .etape p { font-size:1.35rem; }
-  #episode .etape p strong { font-size:1.9rem; display:inline-block; margin-bottom:.4rem; }
+  #episode .etape { width:100%; min-height:min(45vh, 340px); padding:1.6rem 1rem; cursor:default; }
+  #episode .etape .num { font-size:min(52vw, 14rem); }
+  #episode .etape p { font-size:1.1rem; }
+  #episode .etape p strong { font-size:1.45rem; display:inline-block; margin-bottom:.4rem; }
+  @media (max-width:700px) { #episode { width:60vw; } #episode .etape { min-height:min(38vh, 290px); padding:1.3rem .8rem; } #episode .etape .num { font-size:46vw; }
+    #episode .etape p { font-size:1rem; } #episode .etape p strong { font-size:1.3rem; } }
   #episode .fermer { display:block; margin:1rem auto 0; padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
     background:linear-gradient(90deg, var(--gold), var(--pink)); color:#1a1426; }
   @media (prefers-reduced-motion: reduce) { #episode[open] .etape { animation:none; } }
