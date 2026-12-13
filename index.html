@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Fond violet nuit, dégradé or et rose.">
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
 <meta name="theme-color" content="#14101f">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@700&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -89,6 +90,9 @@
       repeating-linear-gradient(0deg, rgba(120,80,30,.05) 0 2px, transparent 2px 7px),
       linear-gradient(90deg, #d9b97c, #f3e2b6 12%, #f8ebc6 50%, #f3e2b6 88%, #d9b97c);
     box-shadow: 0 10px 40px rgba(0,0,0,.55); clip-path: inset(0 0 0 0); }
+  /* Texte long : on garde tout lisible et on fait défiler, sans écraser */
+  #histoire .feuille { justify-content:flex-start; } #histoire .feuille > * { flex-shrink:0; }
+  #histoire .feuille > :first-child { margin-top:auto; } #histoire .feuille > :last-child { margin-bottom:auto; }
   #histoire .rouleau { position:absolute; left:0; right:0; height:var(--r); border-radius:calc(var(--r) / 2);
     background: linear-gradient(180deg, #5a3417, #b07a3e 30%, #e2b672 50%, #9a6532 72%, #4a2a12);
     box-shadow: 0 4px 10px rgba(0,0,0,.5); z-index:2; }
@@ -100,6 +104,21 @@
   #histoire p { color:#3b2412; line-height:1.6; font-size: clamp(1rem, 3.4vw, 1.15rem); }
   #histoire button { margin-top:.4rem; padding:.55rem 1.4rem; border-radius:999px; border:1px solid #7a4a1c; font:inherit; font-weight:700; cursor:pointer;
     background: rgba(122,74,28,.12); color:#5a2d0c; }
+  /* Style manuscrit enluminé : cadre or et rouge, titre gothique, lettrine, sceau de cire */
+  #histoire .feuille { font-family:"IM Fell English", Georgia, serif;
+    background:
+      linear-gradient(#f4e4bc, #f4e4bc) padding-box,
+      linear-gradient(90deg, #d9bf86, #f6e9c6 50%, #d9bf86);
+    box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 0 0 10px #f4e4bc, inset 0 0 0 12px #b8862b, inset 0 0 0 15px #f4e4bc, inset 0 0 0 16px #8c1c13, inset 0 0 60px rgba(140,90,30,.35); }
+  #histoire .rouleau { background: linear-gradient(180deg, #3a200c, #7a4a22 30%, #b07a3e 50%, #6a3c18 72%, #2a1608); }
+  #histoire h3 { font-family:"Cinzel Decorative", Georgia, serif; font-weight:700; font-size: clamp(1.3rem, 4.6vw, 2rem); letter-spacing:.02em; color:#8c1c13; }
+  #histoire p { text-align:left; max-width:32ch; font-style:italic; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
+  #histoire p::first-letter { text-transform:uppercase; float:left; font:700 2.6em/0.9 "Cinzel Decorative", Georgia, serif; color:#8c1c13; margin:.05em .12em 0 0;
+    text-shadow: 1px 1px 0 #b8862b; }
+  #histoire button { font-family:"IM Fell English", Georgia, serif; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
+  #histoire .sceau { flex:none; display:grid; place-items:center; width:64px; height:64px; margin-top:.4rem; border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;
+    background: radial-gradient(circle at 38% 32%, #d4463a, #9c1a12 55%, #5e0b07); color:#f3c4a8; font:700 1.9rem "Cinzel Decorative", Georgia, serif;
+    box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 0 8px rgba(255,190,160,.15); text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
   /* Déroulement : la feuille se découvre et le rouleau du bas descend */
   #histoire.deroule .feuille { animation: feuille-deroule 1.1s cubic-bezier(.3,.7,.3,1) both; }
   #histoire.deroule .rouleau.bas { animation: rouleau-descend 1.1s cubic-bezier(.3,.7,.3,1) both; }
@@ -481,6 +500,7 @@
   <div class="feuille">
     <h3 id="t-histoire">David : Le Splendide</h3>
     <p>voici mon histoire</p>
+    <span class="sceau" aria-hidden="true">D</span>
     <button type="button" class="fermer-histoire">Fermer</button>
   </div>
   <div class="rouleau bas"></div>
