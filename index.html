@@ -254,6 +254,9 @@
   #episode .fermer { display:block; margin:1rem auto 0; padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
     background:linear-gradient(90deg, var(--gold), var(--pink)); color:#1a1426; }
   @media (prefers-reduced-motion: reduce) { #episode[open] .etape { animation:none; } }
+  /* Bar dansant agrandi : on peut le saisir et le secouer */
+  #episode .etape.secouable { cursor:grab; touch-action:none; user-select:none; transition:transform .45s cubic-bezier(.3,1.6,.5,1); }
+  #episode .etape.secouable.tenue { cursor:grabbing; transition:none; }
   /* Étincelles de bougie magique : pendant le glissement (devant) ou en continu (derrière les cartes) */
   .programme { position:relative; }
   .programme .etapes { position:relative; z-index:1; }
@@ -709,9 +712,25 @@
     const copie = c.cloneNode(true);
     copie.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     zoneEpisode.replaceChildren(copie);
+    if (c === rangee.querySelectorAll('.etape')[2]) rendreSecouable(copie);
     dlgEpisode.showModal();
   }));
   dlgEpisode.addEventListener('click', e => { if (e.target === dlgEpisode) dlgEpisode.close(); });
+  // Case « Bar dansant » agrandie : on l'attrape et on la secoue, elle revient en place en rebondissant
+  function rendreSecouable(carte) {
+    carte.classList.add('secouable');
+    let x0 = null, y0 = 0, px = 0, vx = 0;
+    carte.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; px = e.clientX; vx = 0; carte.classList.add('tenue'); carte.setPointerCapture(e.pointerId); e.preventDefault(); });
+    carte.addEventListener('pointermove', e => {
+      if (x0 === null) return;
+      vx = vx * .6 + (e.clientX - px) * .4; px = e.clientX;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      const rot = Math.max(-25, Math.min(25, dx * .08 + vx * .9));
+      carte.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)';
+    });
+    const lacher = () => { if (x0 === null) return; x0 = null; carte.classList.remove('tenue'); carte.style.transform = ''; };
+    carte.addEventListener('pointerup', lacher); carte.addEventListener('pointercancel', lacher);
+  }
   // Cases du compte à rebours : jours/heures se glisse vers la gauche (GIF), minutes/secondes vers la droite (citation).
   // On peut ouvrir et refermer autant de fois qu'on veut, en glissant dans l'autre sens ou en touchant la case.
   document.querySelectorAll('.groupe').forEach((g, n) => {
