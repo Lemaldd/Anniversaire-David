@@ -216,6 +216,21 @@
   .classement li:nth-child(1) .mot { color:#ffd76a; } .classement li:nth-child(2) .mot { color:#e6e6f0; } .classement li:nth-child(3) .mot { color:#f0a868; }
   .classement li:nth-child(-n+3) .rang { font-size:1.4rem; }
   .onglets button { padding:.5rem .85rem; }
+  /* Ma Collection : signal lumineux avec un grand D derrière les cases */
+  #collection-zone { position:relative; isolation:isolate; overflow:hidden; border-radius:14px; padding:.4rem 0 .2rem; }
+  #collection-zone > :not(.signal) { position:relative; z-index:1; }
+  .signal { position:absolute; inset:0; z-index:0; pointer-events:none; transform-origin:50% 105%; animation: signal-balance 5s ease-in-out infinite alternate; }
+  .signal .faisceau { position:absolute; left:50%; bottom:-5%; width:62%; height:92%; transform:translateX(-50%);
+    clip-path: polygon(46% 100%, 54% 100%, 100% 0, 0 0); background: linear-gradient(to top, rgba(255,240,190,.28), rgba(255,240,190,.06) 70%, transparent);
+    filter:blur(2px); mix-blend-mode:screen; }
+  .signal .disque { position:absolute; left:50%; top:6%; width:min(50%, 240px); aspect-ratio:1; transform:translateX(-50%); border-radius:50%;
+    background: radial-gradient(circle, rgba(255,246,200,.32) 0 52%, rgba(255,230,150,.14) 66%, transparent 72%);
+    display:flex; align-items:center; justify-content:center; filter:blur(.4px); animation: signal-pulse 2.4s ease-in-out infinite alternate; }
+  .signal .disque b { font: 900 clamp(3rem, 16vw, 6.5rem)/1 Georgia, 'Times New Roman', serif; color:rgba(20,16,31,.45); letter-spacing:-.02em; display:block; animation: signal-contre 5s ease-in-out infinite alternate; }
+  @keyframes signal-contre { from { transform:rotate(6deg); } to { transform:rotate(-6deg); } }
+  @keyframes signal-balance { from { transform:rotate(-6deg); } to { transform:rotate(6deg); } }
+  @keyframes signal-pulse { from { opacity:.75; } to { opacity:1; } }
+  @media (prefers-reduced-motion: reduce) { .signal, .signal .disque, .signal .disque b { animation:none; } }
   .collection-compte { text-align:center; font-weight:800; color:var(--gold); margin:-.2rem 0 .8rem; }
   .collection { display:grid; grid-template-columns:repeat(4, 1fr); gap:.6rem; max-width:520px; margin:0 auto; }
   @media (max-width:700px) { .collection { grid-template-columns:repeat(3, 1fr); } }
@@ -409,6 +424,7 @@
     </div>
     <div class="bulles" id="bulles" role="tabpanel" aria-labelledby="tab-equipage"></div>
     <div id="collection-zone" role="tabpanel" aria-labelledby="tab-collection" hidden>
+      <div class="signal" aria-hidden="true"><i class="faisceau"></i><div class="disque"><b>D</b></div></div>
       <p class="collection-compte" id="collection-compte"></p>
       <div class="collection" id="collection"></div>
       <p class="classement-note">Des photos secrètes se cachent dans l'appli. Trouve-les pour les collectionner&nbsp;!</p>
