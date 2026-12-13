@@ -244,13 +244,13 @@
   .programme .etapes { position:relative; z-index:1; }
   .etincelles { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
   .programme[data-etincelles="glisse"] .etincelles { z-index:2; }
-  .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.7rem; }
-  .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; gap:.35rem; padding:1rem .6rem; }
-  .liens a { display:flex; align-items:center; gap:.8rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
+  .liens { display:grid; grid-template-columns: 1fr 1fr; gap:.6rem; width:min(88%, 440px); margin:0 auto; }
+  .liens > a { flex-direction:column; justify-content:flex-start; text-align:center; font-size:.9rem; }
+  .liens a { display:flex; align-items:center; gap:.25rem; padding:.65rem .5rem; border-radius:14px; text-decoration:none; color:var(--text); font-weight:600;
     background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); transition:background .2s, border-color .2s; }
   .liens a:hover, .liens a:focus-visible { background: rgba(255,255,255,.12); border-color: var(--gold); }
-  .liens a .ico { font-size:1.3rem; }
-  .liens a .ico.wa { width:1.6rem; height:1.6rem; color:#25d366; }
+  .liens a .ico { font-size:1.1rem; }
+  .liens a .ico.wa { width:1.3rem; height:1.3rem; color:#25d366; }
   .liens a.off { opacity:.5; pointer-events:none; }
   canvas { position:fixed; inset:0; pointer-events:none; }
 </style>
