@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Fond violet nuit, dégradé or et rose.">
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
 <meta name="theme-color" content="#14101f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=UnifrakturMaguntia&family=Cinzel+Decorative:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@700&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -111,12 +111,11 @@
       linear-gradient(90deg, #d9bf86, #f6e9c6 50%, #d9bf86);
     box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 0 0 10px #f4e4bc, inset 0 0 0 12px #b8862b, inset 0 0 0 15px #f4e4bc, inset 0 0 0 16px #8c1c13, inset 0 0 60px rgba(140,90,30,.35); }
   #histoire .rouleau { background: linear-gradient(180deg, #3a200c, #7a4a22 30%, #b07a3e 50%, #6a3c18 72%, #2a1608); }
-  #histoire h3 { font-family:"UnifrakturMaguntia", serif; font-weight:400; font-size: clamp(1.8rem, 6vw, 2.6rem); color:#8c1c13; }
-  #histoire .orne { display:block; color:#b8862b; font-size:1.4rem; letter-spacing:.6rem; }
-  #histoire p { text-align:left; max-width:32ch; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
-  #histoire p::first-letter { text-transform:uppercase; float:left; font:400 3.2em/0.85 "UnifrakturMaguntia", serif; color:#8c1c13; margin:.05em .12em 0 0;
+  #histoire h3 { font-family:"Cinzel Decorative", Georgia, serif; font-weight:700; font-size: clamp(1.3rem, 4.6vw, 2rem); letter-spacing:.02em; color:#8c1c13; }
+  #histoire p { text-align:left; max-width:32ch; font-style:italic; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
+  #histoire p::first-letter { text-transform:uppercase; float:left; font:700 2.6em/0.9 "Cinzel Decorative", Georgia, serif; color:#8c1c13; margin:.05em .12em 0 0;
     text-shadow: 1px 1px 0 #b8862b; }
-  #histoire button { font-family:"UnifrakturMaguntia", serif; font-weight:400; font-size:1.2rem; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
+  #histoire button { font-family:"IM Fell English", Georgia, serif; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
   #histoire .sceau { flex:none; display:grid; place-items:center; width:64px; height:64px; margin-top:.4rem; border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;
     background: radial-gradient(circle at 38% 32%, #d4463a, #9c1a12 55%, #5e0b07); color:#f3c4a8; font:700 1.9rem "Cinzel Decorative", Georgia, serif;
     box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 0 8px rgba(255,190,160,.15); text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
@@ -499,11 +498,9 @@
 <dialog id="histoire" aria-labelledby="t-histoire">
   <div class="rouleau haut"></div>
   <div class="feuille">
-    <span class="orne" aria-hidden="true">❦ ✠ ❦</span>
     <h3 id="t-histoire">David : Le Splendide</h3>
     <p>voici mon histoire</p>
     <span class="sceau" aria-hidden="true">D</span>
-    <span class="orne" aria-hidden="true">❦ ✠ ❦</span>
     <button type="button" class="fermer-histoire">Fermer</button>
   </div>
   <div class="rouleau bas"></div>
