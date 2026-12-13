@@ -618,24 +618,28 @@
   // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
-  const DURATION = 1500; let start = null;
+  // Le chargement suit exactement la lecture du GIF (vidéo) : 0 % au début, 100 % à la fin
+  const vid = document.getElementById('ssj-video');
+  const DURATION = 1500; let start = null, fini = false, dernier = 0;
   function load(t) {
+    if (fini) return;
     if (!start) start = t;
-    const p = Math.min(1, (t - start) / DURATION);
+    const duree = (vid.duration && isFinite(vid.duration)) ? vid.duration * 1000 : DURATION;
+    const ecoule = (!vid.paused && vid.currentTime > 0) ? vid.currentTime * 1000 : t - start;
+    const p = dernier = Math.max(dernier, Math.min(1, ecoule / duree));
     const eased = 1 - Math.pow(1 - p, 2);
     const v = Math.floor(eased * 100);
     pctEl.textContent = v + '%'; fill.style.width = v + '%';
     // L'aura dorée monte avec le pourcentage
     pctEl.style.textShadow = '0 0 ' + Math.round(v / 3) + 'px rgba(255,215,0,' + (v / 120).toFixed(2) + ')';
-    if (p < 1) { document.getElementById('loader').classList.toggle('tremble', v > 70); requestAnimationFrame(load); } else superSaiyan();
+    if (p < 1) { document.getElementById('loader').classList.toggle('tremble', v > 70); requestAnimationFrame(load); } else { fini = true; superSaiyan(); }
   }
-  // Le chargement (0 → 100 % en 2 s) démarre en même temps que la vidéo
-  const vid = document.getElementById('ssj-video');
   let lance = false;
   const lancer = () => { if (lance) return; lance = true; requestAnimationFrame(load); };
   vid.addEventListener('playing', lancer);
+  vid.addEventListener('ended', () => { if (!fini) { fini = true; pctEl.textContent = '100%'; fill.style.width = '100%'; superSaiyan(); } });
   try { const pr = vid.play(); if (pr) pr.catch(lancer); } catch (e) { lancer(); }
-  setTimeout(lancer, 1200); // si la vidéo tarde, on lance quand même
+  setTimeout(lancer, 400); // si la vidéo tarde, on lance quand même
   function superSaiyan() {
     const flash = document.getElementById('flash');
     document.getElementById('loader').classList.remove('tremble');
