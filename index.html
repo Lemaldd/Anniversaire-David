@@ -238,6 +238,20 @@
   .etape p strong { color:var(--text); font-size: clamp(1.15rem, 4.4vw, 1.45rem); }
   .glisse-prog { text-align:center; color:var(--muted); font-size:.85rem; margin-top:-.3rem; }
   section.bloc.programme { width:min(100%, 760px); }
+  /* Épisodes : toucher une case l'affiche en grand */
+  .etape { cursor:pointer; transition:transform .15s; }
+  .etape:active { transform:scale(.97); }
+  #episode { margin:auto; padding:0; border:0; background:none; overflow:visible; width:min(88vw, 440px); color:var(--text); }
+  #episode::backdrop { background:rgba(10,8,18,.75); backdrop-filter: blur(4px); }
+  #episode[open] .etape { animation: zoom-episode .25s ease-out; }
+  @keyframes zoom-episode { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+  #episode .etape { width:100%; min-height:min(70vh, 520px); padding:2rem 1.2rem; cursor:default; }
+  #episode .etape .num { font-size:min(70vw, 22rem); }
+  #episode .etape p { font-size:1.35rem; }
+  #episode .etape p strong { font-size:1.9rem; display:inline-block; margin-bottom:.4rem; }
+  #episode .fermer { display:block; margin:1rem auto 0; padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
+    background:linear-gradient(90deg, var(--gold), var(--pink)); color:#1a1426; }
+  @media (prefers-reduced-motion: reduce) { #episode[open] .etape { animation:none; } }
   /* Étincelles de bougie magique : pendant le glissement (devant) ou en continu (derrière les cartes) */
   .programme { position:relative; }
   .programme .etapes { position:relative; z-index:1; }
@@ -405,6 +419,10 @@
     <p class="signature">Mr David Michaël RAKOTONIAINA</p>
   </section>
 </main>
+<dialog id="episode" aria-label="Épisode de la soirée">
+  <div class="zone-episode"></div>
+  <form method="dialog"><button class="fermer">Fermer</button></form>
+</dialog>
 <dialog id="histoire" aria-labelledby="t-histoire">
   <h3 id="t-histoire">David : Le Splendide</h3>
   <p>voici mon histoire</p>
@@ -680,6 +698,18 @@
     const pas = rangee.children[1].offsetLeft - rangee.children[0].offsetLeft;
     rangee.scrollTo({ left: Math.round(rangee.scrollLeft / pas) * pas, behavior:'smooth' }); });
   rangee.addEventListener('dragstart', e => e.preventDefault());
+  // Toucher une case d'épisode l'affiche en grand (sauf si on vient de tirer la rangée à la souris)
+  const dlgEpisode = document.getElementById('episode'), zoneEpisode = dlgEpisode.querySelector('.zone-episode');
+  let tireDepart = 0;
+  rangee.addEventListener('pointerdown', () => { tireDepart = rangee.scrollLeft; });
+  rangee.querySelectorAll('.etape').forEach(c => c.addEventListener('click', () => {
+    if (Math.abs(rangee.scrollLeft - tireDepart) > 8) return;
+    const copie = c.cloneNode(true);
+    copie.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    zoneEpisode.replaceChildren(copie);
+    dlgEpisode.showModal();
+  }));
+  dlgEpisode.addEventListener('click', e => { if (e.target === dlgEpisode) dlgEpisode.close(); });
   // Cases du compte à rebours : jours/heures se glisse vers la gauche (GIF), minutes/secondes vers la droite (citation).
   // On peut ouvrir et refermer autant de fois qu'on veut, en glissant dans l'autre sens ou en touchant la case.
   document.querySelectorAll('.groupe').forEach((g, n) => {
