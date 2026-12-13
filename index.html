@@ -78,13 +78,37 @@
   .btn-histoire { margin-top:.2rem; padding:.45rem .8rem; border-radius:999px; border:1px solid var(--gold); background:rgba(242,193,78,.12);
     color:var(--text); font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; }
   .btn-histoire:hover, .btn-histoire:focus-visible { background:rgba(242,193,78,.25); }
-  #histoire { margin:auto; width:min(90vw, 420px); padding:1.6rem 1.3rem 1.3rem; border-radius:18px; border:1px solid rgba(255,255,255,.15);
-    background:#211936; color:var(--text); text-align:center; }
+  /* Histoire : parchemin qui se déroule, 70 % de l'écran */
+  #histoire { --h:70vh; --r:26px; margin:auto; width:min(70vw, 620px); height:var(--h); max-height:none; max-width:none;
+    padding:0; border:0; background:none; overflow:visible; color:#3b2412; text-align:center; }
   #histoire::backdrop { background:rgba(10,8,18,.7); backdrop-filter: blur(3px); }
-  #histoire h3 { margin-bottom:.8rem; background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  #histoire p { color:var(--muted); line-height:1.5; margin-bottom:1.2rem; }
-  #histoire button { padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
-    background: linear-gradient(90deg, var(--gold), var(--pink)); color:#14101f; }
+  #histoire .feuille { position:absolute; inset:calc(var(--r) * .5) 4% calc(var(--r) * .5); display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:1rem; padding:calc(var(--r) + 1rem) 1.4rem; overflow:auto;
+    font-family: Georgia, "Times New Roman", serif;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255,250,230,.0) 40%, rgba(120,72,24,.35) 100%),
+      repeating-linear-gradient(0deg, rgba(120,80,30,.05) 0 2px, transparent 2px 7px),
+      linear-gradient(90deg, #d9b97c, #f3e2b6 12%, #f8ebc6 50%, #f3e2b6 88%, #d9b97c);
+    box-shadow: 0 10px 40px rgba(0,0,0,.55); clip-path: inset(0 0 0 0); }
+  #histoire .rouleau { position:absolute; left:0; right:0; height:var(--r); border-radius:calc(var(--r) / 2);
+    background: linear-gradient(180deg, #5a3417, #b07a3e 30%, #e2b672 50%, #9a6532 72%, #4a2a12);
+    box-shadow: 0 4px 10px rgba(0,0,0,.5); z-index:2; }
+  #histoire .rouleau::before, #histoire .rouleau::after { content:''; position:absolute; top:50%; width:calc(var(--r) * .8); height:calc(var(--r) * 1.3);
+    transform:translateY(-50%); border-radius:40%; background: radial-gradient(circle at 40% 35%, #f2c14e, #8a5a1c 70%); }
+  #histoire .rouleau::before { left:calc(var(--r) * -.45); } #histoire .rouleau::after { right:calc(var(--r) * -.45); }
+  #histoire .rouleau.haut { top:0; } #histoire .rouleau.bas { bottom:0; }
+  #histoire h3 { font-size: clamp(1.4rem, 4.5vw, 2rem); color:#5a2d0c; text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+  #histoire p { color:#3b2412; line-height:1.6; font-size: clamp(1rem, 3.4vw, 1.15rem); }
+  #histoire button { margin-top:.4rem; padding:.55rem 1.4rem; border-radius:999px; border:1px solid #7a4a1c; font:inherit; font-weight:700; cursor:pointer;
+    background: rgba(122,74,28,.12); color:#5a2d0c; }
+  /* Déroulement : la feuille se découvre et le rouleau du bas descend */
+  #histoire.deroule .feuille { animation: feuille-deroule 1.1s cubic-bezier(.3,.7,.3,1) both; }
+  #histoire.deroule .rouleau.bas { animation: rouleau-descend 1.1s cubic-bezier(.3,.7,.3,1) both; }
+  #histoire.enroule .feuille { animation: feuille-deroule .6s ease-in reverse both; }
+  #histoire.enroule .rouleau.bas { animation: rouleau-descend .6s ease-in reverse both; }
+  @keyframes feuille-deroule { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes rouleau-descend { from { transform: translateY(calc(var(--r) - var(--h))); } to { transform: translateY(0); } }
+  @media (prefers-reduced-motion: reduce) { #histoire.deroule .feuille, #histoire.deroule .rouleau.bas,
+    #histoire.enroule .feuille, #histoire.enroule .rouleau.bas { animation:none; } }
   /* Bande « keep out » qui défile : David / date / un mot du formulaire */
   #main { overflow-x:hidden; }
   .croix { position:relative; width:calc(100% + 3rem); margin:.3rem -1.5rem; flex:none; }
@@ -453,9 +477,13 @@
   <form method="dialog"><button class="fermer">Fermer</button></form>
 </dialog>
 <dialog id="histoire" aria-labelledby="t-histoire">
-  <h3 id="t-histoire">David : Le Splendide</h3>
-  <p>voici mon histoire</p>
-  <form method="dialog"><button>Fermer</button></form>
+  <div class="rouleau haut"></div>
+  <div class="feuille">
+    <h3 id="t-histoire">David : Le Splendide</h3>
+    <p>voici mon histoire</p>
+    <button type="button" class="fermer-histoire">Fermer</button>
+  </div>
+  <div class="rouleau bas"></div>
 </dialog>
 
 <script>
@@ -675,8 +703,22 @@
     confetti();
   }
   const dlgHistoire = document.getElementById('histoire');
-  document.getElementById('ouvrir-histoire').addEventListener('click', () => dlgHistoire.showModal());
-  dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) dlgHistoire.close(); });
+  // Le parchemin se déroule à l'ouverture et s'enroule à la fermeture
+  const sansAnim = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.getElementById('ouvrir-histoire').addEventListener('click', () => {
+    dlgHistoire.classList.remove('enroule');
+    dlgHistoire.showModal();
+    dlgHistoire.classList.remove('deroule'); void dlgHistoire.offsetWidth; dlgHistoire.classList.add('deroule');
+  });
+  function fermerHistoire() {
+    if (!dlgHistoire.open || dlgHistoire.classList.contains('enroule')) return;
+    if (sansAnim.matches) { dlgHistoire.close(); return; }
+    dlgHistoire.classList.remove('deroule'); void dlgHistoire.offsetWidth; dlgHistoire.classList.add('enroule');
+    setTimeout(() => { dlgHistoire.close(); dlgHistoire.classList.remove('enroule'); }, 600);
+  }
+  dlgHistoire.querySelector('.fermer-histoire').addEventListener('click', fermerHistoire);
+  dlgHistoire.addEventListener('cancel', e => { e.preventDefault(); fermerHistoire(); });
+  dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) fermerHistoire(); });
   // Étincelles façon bougie magique sur le programme
   (function () {
     const sec = document.querySelector('.programme'), cv = sec.querySelector('.etincelles'), ctx = cv.getContext('2d');
