@@ -785,6 +785,39 @@
     g.addEventListener('pointerup', fin);
     g.addEventListener('pointercancel', fin);
   });
+  // Ma Collection, sur téléphone : le projecteur D balaie les cases une à une, un tour complet en 45 s
+  (function () {
+    const zone = document.getElementById('collection-zone'), sig = zone.querySelector('.signal');
+    const disque = sig.querySelector('.disque'), faisceau = sig.querySelector('.faisceau');
+    const tel = window.matchMedia('(max-width:700px)');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const TOUR = 45000;
+    let actif = false;
+    const remettre = () => { if (!actif) return; actif = false; [sig, disque, faisceau].forEach(el => el.removeAttribute('style')); };
+    function image(now) {
+      requestAnimationFrame(image);
+      if (!tel.matches || zone.hidden) return remettre();
+      const z = zone.getBoundingClientRect(), cases = [...zone.querySelectorAll('.oeuf')];
+      if (!cases.length || !z.width) return;
+      // ordre en serpentin : ligne 1 de gauche à droite, ligne 2 de droite à gauche, etc.
+      const lignes = [];
+      cases.forEach(c => { const r = c.getBoundingClientRect(), pt = { x: r.left - z.left + r.width / 2, y: r.top - z.top + r.height / 2, l: r.width };
+        let ligne = lignes.find(l => Math.abs(l.y - pt.y) < 10); if (!ligne) lignes.push(ligne = { y: pt.y, pts: [] }); ligne.pts.push(pt); });
+      lignes.sort((a, b) => a.y - b.y);
+      const pts = lignes.flatMap((l, i) => { l.pts.sort((a, b) => a.x - b.x); return i % 2 ? l.pts.reverse() : l.pts; });
+      const n = pts.length, u = (now % TOUR) / TOUR * n, i = Math.floor(u), f = u - i;
+      const e = f < .55 ? 0 : (f - .55) / .45, d = e * e * (3 - 2 * e); // pause sur la case, puis glissement doux
+      const a = pts[i], b = pts[(i + 1) % n], x = a.x + (b.x - a.x) * d, y = a.y + (b.y - a.y) * d;
+      const taille = a.l * 1.15;
+      actif = true;
+      sig.style.animation = 'none'; sig.style.transform = 'none';
+      Object.assign(disque.style, { left: x + 'px', top: y + 'px', width: taille + 'px', transform: 'translate(-50%,-50%)' });
+      const ox = z.width / 2, oy = z.height * 1.05, dx = x - ox, dy = oy - y;
+      const long = Math.hypot(dx, dy), angle = Math.atan2(dx, dy) * 180 / Math.PI;
+      Object.assign(faisceau.style, { height: long + taille / 2 + 'px', width: taille * 1.25 + 'px', bottom: '-5%', transformOrigin: '50% 100%', transform: 'translateX(-50%) rotate(' + angle + 'deg)' });
+    }
+    requestAnimationFrame(image);
+  })();
   // Quand et Qui : effet machine à écrire sur le titre, rejoué toutes les minutes ; le reste du texte est gardé invisible pour que la case ne bouge pas
   document.querySelectorAll('.histo-c .titre-histo').forEach(t => {
     const texte = t.textContent; t.setAttribute('aria-label', texte); let i = 0;
