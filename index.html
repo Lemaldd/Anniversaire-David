@@ -160,6 +160,13 @@
   .projo-a .projos span:nth-child(1) { left:-12%; animation: balaye-g 2.78s ease-in-out infinite alternate; }
   .projo-a .projos span:nth-child(2) { right:-12%; animation: balaye-d 2.78s ease-in-out infinite alternate; animation-delay:-1.39s; }
   @media (prefers-reduced-motion: reduce) { .projos span { animation:none !important; } }
+  /* Épisode 3 : légers flashs blancs façon soirée */
+  .flash { position:absolute; inset:0; z-index:0; pointer-events:none; opacity:0; mix-blend-mode:screen;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.55), rgba(255,255,255,.12) 55%, transparent 80%);
+    animation: flash-soiree 3.4s linear infinite; }
+  @keyframes flash-soiree { 0%,100% { opacity:0; } 3% { opacity:.55; } 6% { opacity:0; } 10% { opacity:.35; } 13% { opacity:0; }
+    48% { opacity:0; } 51% { opacity:.45; } 54% { opacity:0; } 74% { opacity:0; } 76% { opacity:.3; } 79% { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { .flash { animation:none; } }
   /* Team Rat : photo en fond de la case */
   .case-rat { overflow:hidden; isolation:isolate; }
   .fond-rat { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:40% 30%; }
@@ -340,6 +347,7 @@
     </div>
     <div class="etape projo-a">
       <div class="projos" aria-hidden="true"><span></span><span></span></div>
+      <span class="flash" aria-hidden="true"></span>
       <span class="num">3</span>
       <div>
         <p><strong>Bar dansant ou ça flop&nbsp;?</strong><br>Grands Boulevards</p>
