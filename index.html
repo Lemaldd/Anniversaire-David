@@ -150,6 +150,8 @@
   #histoire .texte { display:contents; }
   #histoire .page h3 { order:-2; } #histoire .texte .annee { order:-1; }
   #histoire .page .photo { order:1; } #histoire .texte p, #histoire .texte .sceau { order:2; }
+  /* Téléphone : parchemin plus grand (86 % de large, 80 % de haut) */
+  @media (max-width:700px) { #histoire { --h:80vh; width:86vw; } }
   @media (min-width:701px) {
     #histoire { width:min(70vw, 760px); }
     #histoire .page { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); column-gap:1.6rem; row-gap:.6rem; align-items:center; }
