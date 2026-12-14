@@ -7,7 +7,6 @@
 <meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Fond violet nuit, dégradé or et rose.">
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
 <meta name="theme-color" content="#14101f">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cinzel+Decorative:wght@700&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -103,8 +102,8 @@
   #histoire .page.vers-droite { animation: page-tourne-d .35s ease-out; }
   @keyframes page-tourne-g { from { opacity:0; transform:translateX(28px); } }
   @keyframes page-tourne-d { from { opacity:0; transform:translateX(-28px); } }
-  #histoire .annee { font:700 clamp(1.5rem, 5.5vw, 2.1rem)/1 "Cinzel Decorative", Georgia, serif; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
-  #histoire h4 { font:700 clamp(.95rem, 3.4vw, 1.2rem)/1.25 "Cinzel Decorative", Georgia, serif; color:#8c1c13; max-width:30ch; }
+  #histoire .annee { font:700 clamp(1.5rem, 5.5vw, 2.1rem)/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+  #histoire h4 { font:700 clamp(.95rem, 3.4vw, 1.2rem)/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#8c1c13; max-width:30ch; }
   #histoire .photo { aspect-ratio:4 / 3; max-height:21vh; width:auto; height:21vh; max-width:100%; margin:.2rem 0; display:grid; place-items:center; overflow:hidden;
     border:3px double #b8862b; background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), rgba(255,250,235,.5);
     box-shadow: 0 2px 6px rgba(80,40,10,.25); color:#8a6a3a; font-style:italic; font-size:.9rem; }
@@ -112,7 +111,7 @@
   #histoire .pages-nav { flex:none; display:grid; grid-template-columns:auto auto auto; justify-content:center; justify-items:center; align-items:center; gap:.35rem .5rem; width:100%; }
   #histoire .pages-nav button { margin:0; width:2.2rem; height:2.2rem; padding:0; font-size:1.5rem; line-height:1; display:grid; place-items:center; }
   #histoire .pages-nav button:disabled { opacity:.3; cursor:default; }
-  #histoire .num { font:700 .85rem "Cinzel Decorative", Georgia, serif; color:#8c1c13; min-width:2.8em; }
+  #histoire .num { font:700 .85rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#8c1c13; min-width:2.8em; }
   #histoire .pages-nav .fermer-histoire { grid-column:1 / -1; width:auto; height:2rem; padding:0 1.1rem; font-size:.95rem; }
   /* Texte justifié */
   #histoire .page p { text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
@@ -131,19 +130,19 @@
   #histoire button { margin-top:.4rem; padding:.55rem 1.4rem; border-radius:999px; border:1px solid #7a4a1c; font:inherit; font-weight:700; cursor:pointer;
     background: rgba(122,74,28,.12); color:#5a2d0c; }
   /* Style manuscrit enluminé : cadre or et rouge, titre gothique, lettrine, sceau de cire */
-  #histoire .feuille { font-family:"IM Fell English", Georgia, serif;
+  #histoire .feuille { font-family:inherit;
     background:
       linear-gradient(#f4e4bc, #f4e4bc) padding-box,
       linear-gradient(90deg, #d9bf86, #f6e9c6 50%, #d9bf86);
     box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 0 0 10px #f4e4bc, inset 0 0 0 12px #b8862b, inset 0 0 0 15px #f4e4bc, inset 0 0 0 16px #8c1c13, inset 0 0 60px rgba(140,90,30,.35); }
   #histoire .rouleau { background: linear-gradient(180deg, #3a200c, #7a4a22 30%, #b07a3e 50%, #6a3c18 72%, #2a1608); }
-  #histoire h3 { font-family:"Cinzel Decorative", Georgia, serif; font-weight:700; font-size: clamp(1.3rem, 4.6vw, 2rem); letter-spacing:.02em; color:#8c1c13; }
-  #histoire p { text-align:left; width:100%; max-width:32ch; font-style:italic; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
-  #histoire .page[data-page="1"] p:first-of-type::first-letter { text-transform:uppercase; float:left; font:700 2.7em/0.8 "Cinzel Decorative", Georgia, serif; color:#8c1c13; margin:.08em .12em .1em 0;
+  #histoire h3 { font-family:inherit; font-weight:800; font-size: clamp(1.3rem, 4.6vw, 2rem); letter-spacing:.02em; color:#8c1c13; }
+  #histoire p { text-align:left; width:100%; max-width:32ch; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
+  #histoire .page[data-page="1"] p:first-of-type::first-letter { text-transform:uppercase; float:left; font:700 2.7em/0.8 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:#8c1c13; margin:.08em .12em .1em 0;
     text-shadow: 1px 1px 0 #b8862b; }
-  #histoire button { font-family:"IM Fell English", Georgia, serif; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
+  #histoire button { font-family:inherit; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
   #histoire .sceau { flex:none; display:grid; place-items:center; width:64px; height:64px; margin-top:.4rem; border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;
-    background: radial-gradient(circle at 38% 32%, #d4463a, #9c1a12 55%, #5e0b07); color:#f3c4a8; font:700 1.9rem "Cinzel Decorative", Georgia, serif;
+    background: radial-gradient(circle at 38% 32%, #d4463a, #9c1a12 55%, #5e0b07); color:#f3c4a8; font:700 1.9rem system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 0 8px rgba(255,190,160,.15); text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
   /* PC : photo à gauche, texte à droite, le titre du parchemin reste en haut */
   /* Téléphone : l'ordre reste année, titre, photo, texte */
