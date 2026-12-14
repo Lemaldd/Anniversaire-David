@@ -855,15 +855,18 @@
   // Roulement aléatoire des photos derrière « 25 ans David »
   (function () {
     const srcs = ['img/david.webp', 'img/david-2.webp', 'img/david-3.webp', 'img/david-4.webp', 'img/david-5.webp'];
-    srcs.forEach(s => { const i = new Image(); i.src = s; });
     const [a, b] = document.querySelectorAll('.titre .photo-david');
-    let visible = a, cache = b, actuelle = 0;
+    // Une photo au hasard à chaque ouverture, différente de la dernière fois
+    let derniere = -1; try { derniere = +localStorage.getItem('photo-david'); } catch (e) {}
+    let actuelle; do { actuelle = Math.floor(Math.random() * srcs.length); } while (actuelle === derniere);
+    const retenir = () => { try { localStorage.setItem('photo-david', actuelle); } catch (e) {} };
+    let visible = a, cache = b; a.src = srcs[actuelle]; retenir();
     setInterval(() => {
       let n; do { n = Math.floor(Math.random() * srcs.length); } while (n === actuelle);
-      actuelle = n; cache.src = srcs[n];
+      actuelle = n; retenir(); cache.src = srcs[n];
       const montrer = () => { cache.style.opacity = 1; visible.style.opacity = 0; [visible, cache] = [cache, visible]; };
       if (cache.complete) montrer(); else cache.onload = () => { cache.onload = null; montrer(); };
-    }, 3500);
+    }, 120000); // puis une nouvelle toutes les 2 minutes
   })();
   const dlgHistoire = document.getElementById('histoire');
   // Pages de l'histoire
