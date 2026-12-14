@@ -148,7 +148,7 @@
   /* PC : photo à gauche, texte à droite, le titre du parchemin reste en haut */
   /* Téléphone : l'ordre reste année, titre, photo, texte */
   #histoire .texte { display:contents; }
-  #histoire .page h3 { order:-2; } #histoire .texte .annee { order:-1; }
+  #histoire .texte .annee { order:-3; } #histoire .page h3, #histoire .page h4 { order:-2; }
   #histoire .page .photo { order:1; } #histoire .texte p, #histoire .texte .sceau { order:2; }
   /* Téléphone : parchemin plus grand (86 % de large, 80 % de haut) */
   @media (max-width:700px) { #histoire { --h:80vh; width:86vw; } #histoire .photo { height:19.5vh; max-height:19.5vh; } }
