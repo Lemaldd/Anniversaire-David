@@ -151,9 +151,10 @@
   #histoire .page h3 { order:-2; } #histoire .texte .annee { order:-1; }
   #histoire .page .photo { order:1; } #histoire .texte p, #histoire .texte .sceau { order:2; }
   /* Téléphone : parchemin plus grand (86 % de large, 80 % de haut) */
-  @media (max-width:700px) { #histoire { --h:80vh; width:86vw; } }
+  @media (max-width:700px) { #histoire { --h:80vh; width:86vw; } #histoire .photo { height:19.5vh; max-height:19.5vh; } }
   @media (min-width:701px) {
     #histoire { width:min(70vw, 760px); }
+    #histoire .saut-tel { display:none; }
     #histoire .page { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); column-gap:1.6rem; row-gap:.6rem; align-items:center; }
     #histoire .page h3, #histoire .page h4 { grid-column:1 / -1; grid-row:1; text-align:center; }
     #histoire .page h4 { font-size: clamp(1.1rem, 2.2vw, 1.5rem); max-width:none; }
@@ -566,7 +567,7 @@
         <figure class="photo" data-photo="2009"><span>Photo à venir</span></figure>
         <div class="texte">
           <span class="annee">2009</span>
-          <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire&nbsp;: montrer la voie à suivre à son peuple.</p>
+          <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar.<br class="saut-tel"> David immigrera ensuite en France avec une ambition claire&nbsp;: montrer la voie à suivre à son peuple.</p>
         </div>
       </section>
       <section class="page" data-page="3" hidden>
