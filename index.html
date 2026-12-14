@@ -108,7 +108,7 @@
   #histoire .photo { aspect-ratio:4 / 3; max-height:21vh; width:auto; height:21vh; max-width:100%; margin:.2rem 0; display:grid; place-items:center; overflow:hidden;
     border:3px double #b8862b; background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), rgba(255,250,235,.5);
     box-shadow: 0 2px 6px rgba(80,40,10,.25); color:#8a6a3a; font-style:italic; font-size:.9rem; }
-  #histoire .photo img { width:100%; height:100%; object-fit:cover; filter: sepia(.25); }
+  #histoire .photo { position:relative; } #histoire .photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter: sepia(.25); }
   #histoire .pages-nav { flex:none; display:grid; grid-template-columns:auto auto auto; justify-content:center; justify-items:center; align-items:center; gap:.35rem .5rem; width:100%; }
   #histoire .pages-nav button { margin:0; width:2.2rem; height:2.2rem; padding:0; font-size:1.5rem; line-height:1; display:grid; place-items:center; }
   #histoire .pages-nav button:disabled { opacity:.3; cursor:default; }
@@ -598,7 +598,7 @@
       </section>
       <section class="page" data-page="6" hidden>
         <h4>Panthéon Sorbonne</h4>
-        <figure class="photo" data-photo="2020"><span>Photo à venir</span></figure>
+        <figure class="photo" data-photo="2020"><img src="img/sorbonne.webp" alt="David dans le métro" loading="lazy" style="object-position:50% 45%"></figure>
         <div class="texte">
           <span class="annee">2020</span>
           <p>Découverte de Tolbiac et de sa foutue prison.</p>
