@@ -109,11 +109,13 @@
     border:3px double #b8862b; background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), rgba(255,250,235,.5);
     box-shadow: 0 2px 6px rgba(80,40,10,.25); color:#8a6a3a; font-style:italic; font-size:.9rem; }
   #histoire .photo img { width:100%; height:100%; object-fit:cover; filter: sepia(.25); }
-  #histoire .pages-nav { flex:none; display:flex; align-items:center; gap:.5rem; }
+  #histoire .pages-nav { flex:none; display:grid; grid-template-columns:auto auto auto; justify-content:center; justify-items:center; align-items:center; gap:.35rem .5rem; width:100%; }
   #histoire .pages-nav button { margin:0; width:2.2rem; height:2.2rem; padding:0; font-size:1.5rem; line-height:1; display:grid; place-items:center; }
   #histoire .pages-nav button:disabled { opacity:.3; cursor:default; }
   #histoire .num { font:700 .85rem "Cinzel Decorative", Georgia, serif; color:#8c1c13; min-width:2.8em; }
-  #histoire .pages-nav .fermer-histoire { width:auto; height:2.2rem; padding:0 .9rem; font-size:.95rem; margin-left:.3rem; }
+  #histoire .pages-nav .fermer-histoire { grid-column:1 / -1; width:auto; height:2rem; padding:0 1.1rem; font-size:.95rem; }
+  /* Texte justifié */
+  #histoire .page p { text-align:justify; hyphens:auto; -webkit-hyphens:auto; }
   #histoire .page p { font-size: clamp(.95rem, 3.3vw, 1.1rem); line-height:1.45; }
   #histoire .page .sceau { width:52px; height:52px; font-size:1.5rem; margin-top:.2rem; }
   #histoire .page h3 { font-size: clamp(1.1rem, 4vw, 1.7rem); }
@@ -553,8 +555,8 @@
         <div class="texte">
           <span class="annee">2002</span>
           <p>Descendant de la noble lignée des Andrianavelo.</p>
-          <p>Un jeune garçon Noir ? Blanc ? Asiatique ?</p>
-          <p>Mais qui est donc ce futur espoir ?</p>
+          <p>Un jeune garçon Noir&nbsp;? Blanc&nbsp;? Asiatique&nbsp;?</p>
+          <p>Mais qui est donc ce futur espoir&nbsp;?</p>
         </div>
       </section>
       <section class="page" data-page="2" hidden>
@@ -562,7 +564,7 @@
         <figure class="photo" data-photo="2009"><span>Photo à venir</span></figure>
         <div class="texte">
           <span class="annee">2009</span>
-          <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire : montrer la voie à suivre à son peuple.</p>
+          <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire&nbsp;: montrer la voie à suivre à son peuple.</p>
         </div>
       </section>
       <section class="page" data-page="3" hidden>
@@ -570,7 +572,7 @@
         <figure class="photo" data-photo="2011"><span>Photo à venir</span></figure>
         <div class="texte">
           <span class="annee">2011</span>
-          <p>« Tu peux sortir David du ghetto, mais tu ne peux pas sortir le ghetto de David. »</p>
+          <p>«&nbsp;Tu peux sortir David du ghetto, mais tu ne peux pas sortir le ghetto de David.&nbsp;»</p>
         </div>
       </section>
       <section class="page" data-page="4" hidden>
@@ -579,7 +581,7 @@
         <div class="texte">
           <span class="annee">2013</span>
           <p>Collège de cassos mais brillant dans son cœur.</p>
-          <p>« Oscar, prête moi tes crayons de couleur stp. »</p>
+          <p>«&nbsp;Oscar, prête moi tes crayons de couleur stp.&nbsp;»</p>
         </div>
       </section>
       <section class="page" data-page="5" hidden>
@@ -597,7 +599,7 @@
         <div class="texte">
           <span class="annee">2020</span>
           <p>Découverte de Tolbiac et de sa foutue prison.</p>
-          <p>Direction le CROUS ? Wouaf wouaf.</p>
+          <p>Direction le CROUS&nbsp;? Wouaf wouaf.</p>
         </div>
       </section>
       <section class="page" data-page="7" hidden>
@@ -606,7 +608,7 @@
         <div class="texte">
           <span class="annee">2023</span>
           <p>Ce Malgache s’épanouit et devient un homme bien.</p>
-          <p>Toutefois, une question demeure encore : Pourquoi Julia ? Pourquoi ?</p>
+          <p>Toutefois, une question demeure encore&nbsp;: Pourquoi Julia&nbsp;? Pourquoi&nbsp;?</p>
         </div>
       </section>
       <section class="page" data-page="8" hidden>
@@ -614,7 +616,7 @@
         <figure class="photo" data-photo="2027"><span>Photo à venir</span></figure>
         <div class="texte">
           <span class="annee">2027</span>
-          <p>Bientôt son prime ?</p>
+          <p>Bientôt son prime&nbsp;?</p>
           <p>Et encore 75 ans de bonheur (minimum).</p>
           <span class="sceau" aria-hidden="true">D</span>
         </div>
