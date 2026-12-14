@@ -91,8 +91,32 @@
       linear-gradient(90deg, #d9b97c, #f3e2b6 12%, #f8ebc6 50%, #f3e2b6 88%, #d9b97c);
     box-shadow: 0 10px 40px rgba(0,0,0,.55); clip-path: inset(0 0 0 0); }
   /* Texte long : on garde tout lisible et on fait défiler, sans écraser */
-  #histoire .feuille { justify-content:flex-start; } #histoire .feuille > * { flex-shrink:0; }
-  #histoire .feuille > :first-child { margin-top:auto; } #histoire .feuille > :last-child { margin-bottom:auto; }
+  /* Pages de l'histoire : une page par époque, on tourne avec les flèches ou en glissant */
+  #histoire .feuille { justify-content:flex-start; gap:.4rem; padding:calc(var(--r) + .3rem) 1.5rem calc(var(--r) * .8); }
+  #histoire .pages.deborde { -webkit-mask: linear-gradient(#000 85%, transparent); mask: linear-gradient(#000 85%, transparent); }
+  #histoire .pages.deborde.fin { -webkit-mask:none; mask:none; }
+  #histoire .pages { flex:1; min-height:0; width:100%; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; }
+  #histoire .page { display:flex; flex-direction:column; align-items:center; gap:.4rem; margin:auto 0; padding:.2rem 0; }
+  #histoire .page[hidden] { display:none; }
+  #histoire .page > * { flex-shrink:0; }
+  #histoire .page.vers-gauche { animation: page-tourne-g .35s ease-out; }
+  #histoire .page.vers-droite { animation: page-tourne-d .35s ease-out; }
+  @keyframes page-tourne-g { from { opacity:0; transform:translateX(28px); } }
+  @keyframes page-tourne-d { from { opacity:0; transform:translateX(-28px); } }
+  #histoire .annee { font:700 clamp(1.5rem, 5.5vw, 2.1rem)/1 "Cinzel Decorative", Georgia, serif; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+  #histoire h4 { font:700 clamp(.95rem, 3.4vw, 1.2rem)/1.25 "Cinzel Decorative", Georgia, serif; color:#8c1c13; max-width:30ch; }
+  #histoire .photo { aspect-ratio:4 / 3; max-height:21vh; width:auto; height:21vh; max-width:100%; margin:.2rem 0; display:grid; place-items:center; overflow:hidden;
+    border:3px double #b8862b; background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), rgba(255,250,235,.5);
+    box-shadow: 0 2px 6px rgba(80,40,10,.25); color:#8a6a3a; font-style:italic; font-size:.9rem; }
+  #histoire .photo img { width:100%; height:100%; object-fit:cover; filter: sepia(.25); }
+  #histoire .pages-nav { flex:none; display:flex; align-items:center; gap:.5rem; }
+  #histoire .pages-nav button { margin:0; width:2.2rem; height:2.2rem; padding:0; font-size:1.5rem; line-height:1; display:grid; place-items:center; }
+  #histoire .pages-nav button:disabled { opacity:.3; cursor:default; }
+  #histoire .num { font:700 .85rem "Cinzel Decorative", Georgia, serif; color:#8c1c13; min-width:2.8em; }
+  #histoire .pages-nav .fermer-histoire { width:auto; height:2.2rem; padding:0 .9rem; font-size:.95rem; margin-left:.3rem; }
+  #histoire .page p { font-size: clamp(.95rem, 3.3vw, 1.1rem); line-height:1.45; }
+  #histoire .page .sceau { width:52px; height:52px; font-size:1.5rem; margin-top:.2rem; }
+  #histoire .page h3 { font-size: clamp(1.1rem, 4vw, 1.7rem); }
   #histoire .rouleau { position:absolute; left:0; right:0; height:var(--r); border-radius:calc(var(--r) / 2);
     background: linear-gradient(180deg, #5a3417, #b07a3e 30%, #e2b672 50%, #9a6532 72%, #4a2a12);
     box-shadow: 0 4px 10px rgba(0,0,0,.5); z-index:2; }
@@ -112,8 +136,8 @@
     box-shadow: 0 10px 40px rgba(0,0,0,.55), inset 0 0 0 10px #f4e4bc, inset 0 0 0 12px #b8862b, inset 0 0 0 15px #f4e4bc, inset 0 0 0 16px #8c1c13, inset 0 0 60px rgba(140,90,30,.35); }
   #histoire .rouleau { background: linear-gradient(180deg, #3a200c, #7a4a22 30%, #b07a3e 50%, #6a3c18 72%, #2a1608); }
   #histoire h3 { font-family:"Cinzel Decorative", Georgia, serif; font-weight:700; font-size: clamp(1.3rem, 4.6vw, 2rem); letter-spacing:.02em; color:#8c1c13; }
-  #histoire p { text-align:left; max-width:32ch; font-style:italic; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
-  #histoire p::first-letter { text-transform:uppercase; float:left; font:700 2.6em/0.9 "Cinzel Decorative", Georgia, serif; color:#8c1c13; margin:.05em .12em 0 0;
+  #histoire p { text-align:left; width:100%; max-width:32ch; font-style:italic; font-size: clamp(1.05rem, 3.6vw, 1.25rem); }
+  #histoire .page[data-page="1"] p:first-of-type::first-letter { text-transform:uppercase; float:left; font:700 2.7em/0.8 "Cinzel Decorative", Georgia, serif; color:#8c1c13; margin:.08em .12em .1em 0;
     text-shadow: 1px 1px 0 #b8862b; }
   #histoire button { font-family:"IM Fell English", Georgia, serif; background:#8c1c13; color:#f4e4bc; border:2px solid #b8862b; }
   #histoire .sceau { flex:none; display:grid; place-items:center; width:64px; height:64px; margin-top:.4rem; border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;
@@ -498,10 +522,71 @@
 <dialog id="histoire" aria-labelledby="t-histoire">
   <div class="rouleau haut"></div>
   <div class="feuille">
-    <h3 id="t-histoire">David : Le Splendide</h3>
-    <p>voici mon histoire</p>
-    <span class="sceau" aria-hidden="true">D</span>
-    <button type="button" class="fermer-histoire">Fermer</button>
+    <div class="pages">
+      <section class="page" data-page="1">
+        <h3 id="t-histoire">David : Le Splendide</h3>
+        <span class="annee">2002</span>
+        <figure class="photo" data-photo="2002"><span>Photo à venir</span></figure>
+        <p>Le 26 janvier 2002, au sein d’un pays nommé Madagascar et dans son domicile familial (Jardin, deux étages, d’ailleurs), la naissance de David Rakotoniaina bouleversa l’équilibre du monde.</p>
+        <p>Descendant de la noble lignée des Andrianavelo.</p>
+        <p>Un jeune garçon Noir ? Blanc ? Asiatique ?</p>
+        <p>Mais qui est donc ce futur espoir ?</p>
+      </section>
+      <section class="page" data-page="2" hidden>
+        <span class="annee">2009</span>
+        <h4>Aux origines d'une révolution</h4>
+        <figure class="photo" data-photo="2009"><span>Photo à venir</span></figure>
+        <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire : montrer la voie à suivre à son peuple.</p>
+      </section>
+      <section class="page" data-page="3" hidden>
+        <span class="annee">2011</span>
+        <h4>Au sommet de la société malgache aux rixes des Scarrons</h4>
+        <figure class="photo" data-photo="2011"><span>Photo à venir</span></figure>
+        <p>« Tu peux sortir David du ghetto, mais tu ne peux pas sortir le ghetto de David. »</p>
+      </section>
+      <section class="page" data-page="4" hidden>
+        <span class="annee">2013</span>
+        <h4>David Michaël et les Ormeaux</h4>
+        <figure class="photo" data-photo="2013"><span>Photo à venir</span></figure>
+        <p>Collège de cassos mais brillant dans son cœur.</p>
+        <p>« Oscar, prête moi tes crayons de couleur stp. »</p>
+      </section>
+      <section class="page" data-page="5" hidden>
+        <span class="annee">2017</span>
+        <h4>Lycée Marie Curie</h4>
+        <figure class="photo" data-photo="2017"><span>Photo à venir</span></figure>
+        <p>Le fidèle 128 en force.</p>
+        <p>Petite pensée pour arrêt du bus, mon ex-femme surcotée actuellement.</p>
+      </section>
+      <section class="page" data-page="6" hidden>
+        <span class="annee">2020</span>
+        <h4>Panthéon Sorbonne</h4>
+        <figure class="photo" data-photo="2020"><span>Photo à venir</span></figure>
+        <p>Découverte de Tolbiac et de sa foutue prison.</p>
+        <p>Direction le CROUS ? Wouaf wouaf.</p>
+      </section>
+      <section class="page" data-page="7" hidden>
+        <span class="annee">2023</span>
+        <h4>Grenoble et ses environs</h4>
+        <figure class="photo" data-photo="2023"><span>Photo à venir</span></figure>
+        <p>Ce Malgache s’épanouit et devient un homme bien.</p>
+        <p>Toutefois, une question demeure encore : Pourquoi Julia ? Pourquoi ?</p>
+      </section>
+      <section class="page" data-page="8" hidden>
+        <span class="annee">2027</span>
+        <h4>25 ans</h4>
+        <figure class="photo" data-photo="2027"><span>Photo à venir</span></figure>
+        <p>Bientôt son prime ?</p>
+        <p>Et encore 75 ans de bonheur (minimum).</p>
+        <span class="sceau" aria-hidden="true">D</span>
+      </section>
+    </div>
+    <nav class="pages-nav" aria-label="Pages de l'histoire">
+      <button type="button" class="prec" aria-label="Page précédente">‹</button>
+      <span class="num" aria-live="polite">1 / 8</span>
+      <button type="button" class="suiv" aria-label="Page suivante">›</button>
+      <button type="button" class="fermer-histoire">Fermer</button>
+    </nav>
   </div>
   <div class="rouleau bas"></div>
 </dialog>
@@ -723,10 +808,44 @@
     confetti();
   }
   const dlgHistoire = document.getElementById('histoire');
+  // Pages de l'histoire
+  const pagesH = [...dlgHistoire.querySelectorAll('.page')], zonePages = dlgHistoire.querySelector('.pages');
+  const btnPrec = dlgHistoire.querySelector('.prec'), btnSuiv = dlgHistoire.querySelector('.suiv'), numPage = dlgHistoire.querySelector('.num');
+  let pageH = 0;
+  function allerPage(i, sens) {
+    if (i < 0 || i >= pagesH.length) return;
+    pagesH.forEach((pg, k) => { pg.hidden = k !== i; pg.classList.remove('vers-gauche', 'vers-droite'); });
+    if (sens && !sansAnim.matches) { void pagesH[i].offsetWidth; pagesH[i].classList.add(sens > 0 ? 'vers-gauche' : 'vers-droite'); }
+    pageH = i; zonePages.scrollTop = 0;
+    numPage.textContent = (i + 1) + ' / ' + pagesH.length;
+    btnPrec.disabled = i === 0; btnSuiv.disabled = i === pagesH.length - 1;
+    requestAnimationFrame(majDebord);
+  }
+  // Fondu en bas quand le texte continue plus bas (on peut faire défiler)
+  function majDebord() {
+    zonePages.classList.toggle('deborde', zonePages.scrollHeight - zonePages.clientHeight > 4);
+    zonePages.classList.toggle('fin', zonePages.scrollTop + zonePages.clientHeight >= zonePages.scrollHeight - 4);
+  }
+  zonePages.addEventListener('scroll', majDebord, { passive:true });
+  window.addEventListener('resize', majDebord);
+  btnPrec.addEventListener('click', () => allerPage(pageH - 1, -1));
+  btnSuiv.addEventListener('click', () => allerPage(pageH + 1, 1));
+  dlgHistoire.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') allerPage(pageH + 1, 1);
+    if (e.key === 'ArrowLeft') allerPage(pageH - 1, -1);
+  });
+  let toucheX = null, toucheY = null;
+  zonePages.addEventListener('touchstart', e => { toucheX = e.touches[0].clientX; toucheY = e.touches[0].clientY; }, { passive:true });
+  zonePages.addEventListener('touchend', e => {
+    if (toucheX === null) return;
+    const dx = e.changedTouches[0].clientX - toucheX, dy = e.changedTouches[0].clientY - toucheY; toucheX = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) allerPage(pageH + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
   // Le parchemin se déroule à l'ouverture et s'enroule à la fermeture
   const sansAnim = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.getElementById('ouvrir-histoire').addEventListener('click', () => {
     dlgHistoire.classList.remove('enroule');
+    allerPage(0, 0);
     dlgHistoire.showModal();
     dlgHistoire.classList.remove('deroule'); void dlgHistoire.offsetWidth; dlgHistoire.classList.add('deroule');
   });
