@@ -143,6 +143,20 @@
   #histoire .sceau { flex:none; display:grid; place-items:center; width:64px; height:64px; margin-top:.4rem; border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;
     background: radial-gradient(circle at 38% 32%, #d4463a, #9c1a12 55%, #5e0b07); color:#f3c4a8; font:700 1.9rem "Cinzel Decorative", Georgia, serif;
     box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 0 0 6px rgba(0,0,0,.18), inset 0 0 0 8px rgba(255,190,160,.15); text-shadow: 0 -1px 0 rgba(0,0,0,.4); }
+  /* PC : photo à gauche, texte à droite, le titre du parchemin reste en haut */
+  /* Téléphone : l'ordre reste année, titre, photo, texte */
+  #histoire .texte { display:contents; }
+  #histoire .page .photo { order:1; } #histoire .texte p, #histoire .texte .sceau { order:2; }
+  @media (min-width:701px) {
+    #histoire { width:min(70vw, 760px); }
+    #histoire .page { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); column-gap:1.6rem; row-gap:.6rem; align-items:center; }
+    #histoire .page h3 { grid-column:1 / -1; text-align:center; }
+    #histoire .page .photo { order:0; grid-column:1; grid-row:2; width:100%; height:auto; max-height:none; aspect-ratio:4 / 3; }
+    #histoire .page:not([data-page="1"]) .photo, #histoire .page:not([data-page="1"]) .texte { grid-row:1; }
+    #histoire .texte { grid-column:2; grid-row:2; display:flex; flex-direction:column; gap:.4rem; align-items:flex-start; text-align:left; }
+    #histoire .texte h4 { max-width:none; }
+    #histoire .texte p { max-width:none; }
+  }
   /* Déroulement : la feuille se découvre et le rouleau du bas descend */
   #histoire.deroule .feuille { animation: feuille-deroule 1.1s cubic-bezier(.3,.7,.3,1) both; }
   #histoire.deroule .rouleau.bas { animation: rouleau-descend 1.1s cubic-bezier(.3,.7,.3,1) both; }
@@ -525,64 +539,82 @@
     <div class="pages">
       <section class="page" data-page="1">
         <h3 id="t-histoire">David : Le Splendide</h3>
-        <span class="annee">2002</span>
         <figure class="photo" data-photo="2002"><span>Photo à venir</span></figure>
-        <p>Le 26 janvier 2002, au sein d’un pays nommé Madagascar et dans son domicile familial (Jardin, deux étages, d’ailleurs), la naissance de David Rakotoniaina bouleversa l’équilibre du monde.</p>
+        <div class="texte">
+          <span class="annee">2002</span>
+          <p>Le 26 janvier 2002, au sein d’un pays nommé Madagascar et dans son domicile familial (Jardin, deux étages, d’ailleurs), la naissance de David Rakotoniaina bouleversa l’équilibre du monde.</p>
+        </div>
       </section>
       <section class="page" data-page="1b" hidden>
-        <span class="annee">2002</span>
         <figure class="photo" data-photo="2002-b"><span>Photo à venir</span></figure>
-        <p>Descendant de la noble lignée des Andrianavelo.</p>
-        <p>Un jeune garçon Noir ? Blanc ? Asiatique ?</p>
-        <p>Mais qui est donc ce futur espoir ?</p>
+        <div class="texte">
+          <span class="annee">2002</span>
+          <p>Descendant de la noble lignée des Andrianavelo.</p>
+          <p>Un jeune garçon Noir ? Blanc ? Asiatique ?</p>
+          <p>Mais qui est donc ce futur espoir ?</p>
+        </div>
       </section>
       <section class="page" data-page="2" hidden>
-        <span class="annee">2009</span>
-        <h4>Aux origines d'une révolution</h4>
         <figure class="photo" data-photo="2009"><span>Photo à venir</span></figure>
-        <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire : montrer la voie à suivre à son peuple.</p>
+        <div class="texte">
+          <span class="annee">2009</span>
+          <h4>Aux origines d'une révolution</h4>
+          <p>Le 26 janvier 2009 une révolte, que l’histoire retiendra sous le nom du “Lundi noir”, éclata en son honneur à Madagascar. David immigrera ensuite en France avec une ambition claire : montrer la voie à suivre à son peuple.</p>
+        </div>
       </section>
       <section class="page" data-page="3" hidden>
-        <span class="annee">2011</span>
-        <h4>Au sommet de la société malgache aux rixes des Scarrons</h4>
         <figure class="photo" data-photo="2011"><span>Photo à venir</span></figure>
-        <p>« Tu peux sortir David du ghetto, mais tu ne peux pas sortir le ghetto de David. »</p>
+        <div class="texte">
+          <span class="annee">2011</span>
+          <h4>Au sommet de la société malgache aux rixes des Scarrons</h4>
+          <p>« Tu peux sortir David du ghetto, mais tu ne peux pas sortir le ghetto de David. »</p>
+        </div>
       </section>
       <section class="page" data-page="4" hidden>
-        <span class="annee">2013</span>
-        <h4>David Michaël et les Ormeaux</h4>
         <figure class="photo" data-photo="2013"><span>Photo à venir</span></figure>
-        <p>Collège de cassos mais brillant dans son cœur.</p>
-        <p>« Oscar, prête moi tes crayons de couleur stp. »</p>
+        <div class="texte">
+          <span class="annee">2013</span>
+          <h4>David Michaël et les Ormeaux</h4>
+          <p>Collège de cassos mais brillant dans son cœur.</p>
+          <p>« Oscar, prête moi tes crayons de couleur stp. »</p>
+        </div>
       </section>
       <section class="page" data-page="5" hidden>
-        <span class="annee">2017</span>
-        <h4>Lycée Marie Curie</h4>
         <figure class="photo" data-photo="2017"><span>Photo à venir</span></figure>
-        <p>Le fidèle 128 en force.</p>
-        <p>Petite pensée pour arrêt du bus, mon ex-femme surcotée actuellement.</p>
+        <div class="texte">
+          <span class="annee">2017</span>
+          <h4>Lycée Marie Curie</h4>
+          <p>Le fidèle 128 en force.</p>
+          <p>Petite pensée pour arrêt du bus, mon ex-femme surcotée actuellement.</p>
+        </div>
       </section>
       <section class="page" data-page="6" hidden>
-        <span class="annee">2020</span>
-        <h4>Panthéon Sorbonne</h4>
         <figure class="photo" data-photo="2020"><span>Photo à venir</span></figure>
-        <p>Découverte de Tolbiac et de sa foutue prison.</p>
-        <p>Direction le CROUS ? Wouaf wouaf.</p>
+        <div class="texte">
+          <span class="annee">2020</span>
+          <h4>Panthéon Sorbonne</h4>
+          <p>Découverte de Tolbiac et de sa foutue prison.</p>
+          <p>Direction le CROUS ? Wouaf wouaf.</p>
+        </div>
       </section>
       <section class="page" data-page="7" hidden>
-        <span class="annee">2023</span>
-        <h4>Grenoble et ses environs</h4>
         <figure class="photo" data-photo="2023"><span>Photo à venir</span></figure>
-        <p>Ce Malgache s’épanouit et devient un homme bien.</p>
-        <p>Toutefois, une question demeure encore : Pourquoi Julia ? Pourquoi ?</p>
+        <div class="texte">
+          <span class="annee">2023</span>
+          <h4>Grenoble et ses environs</h4>
+          <p>Ce Malgache s’épanouit et devient un homme bien.</p>
+          <p>Toutefois, une question demeure encore : Pourquoi Julia ? Pourquoi ?</p>
+        </div>
       </section>
       <section class="page" data-page="8" hidden>
-        <span class="annee">2027</span>
-        <h4>25 ans</h4>
         <figure class="photo" data-photo="2027"><span>Photo à venir</span></figure>
-        <p>Bientôt son prime ?</p>
-        <p>Et encore 75 ans de bonheur (minimum).</p>
-        <span class="sceau" aria-hidden="true">D</span>
+        <div class="texte">
+          <span class="annee">2027</span>
+          <h4>25 ans</h4>
+          <p>Bientôt son prime ?</p>
+          <p>Et encore 75 ans de bonheur (minimum).</p>
+          <span class="sceau" aria-hidden="true">D</span>
+        </div>
       </section>
     </div>
     <nav class="pages-nav" aria-label="Pages de l'histoire">
