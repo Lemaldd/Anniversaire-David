@@ -118,7 +118,7 @@
   #histoire .pages-nav { position:relative; }
   #histoire .pages-nav .voix { position:absolute; left:0; bottom:0; width:2.2rem; height:2.2rem; padding:0; font-size:1rem; line-height:1; display:grid; place-items:center; border-radius:50%; }
   #histoire .pages-nav .voix[hidden] { display:none; }
-  #histoire .pages-nav .voix.joue { background:#b8862b; color:#2a0d08; }
+  #histoire .pages-nav .voix.coupe { opacity:.75; }
   #histoire .pages-nav .fermer-histoire { grid-column:1 / -1; width:auto; height:2rem; padding:0 1.1rem; font-size:.95rem; }
   /* Texte justifié */
   #histoire .page p { text-align:justify; hyphens:auto; -webkit-hyphens:auto; font-size: clamp(1.05rem, 3.7vw, 1.22rem); line-height:1.4; }
@@ -858,7 +858,7 @@
   // Pages de l'histoire
   const pagesH = [...dlgHistoire.querySelectorAll('.page')], zonePages = dlgHistoire.querySelector('.pages');
   const btnVoix = dlgHistoire.querySelector('.voix'), audioVoix = dlgHistoire.querySelector('.voix-audio');
-  const iconeVoix = btnVoix.innerHTML, iconePause = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+  const iconeSon = btnVoix.innerHTML, iconeMuet = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const btnPrec = dlgHistoire.querySelector('.prec'), btnSuiv = dlgHistoire.querySelector('.suiv'), numPage = dlgHistoire.querySelector('.num');
   let pageH = 0;
   function allerPage(i, sens) {
@@ -866,7 +866,7 @@
     pagesH.forEach((pg, k) => { pg.hidden = k !== i; pg.classList.remove('vers-gauche', 'vers-droite'); });
     if (sens && !sansAnim.matches) { void pagesH[i].offsetWidth; pagesH[i].classList.add(sens > 0 ? 'vers-gauche' : 'vers-droite'); }
     pageH = i; zonePages.scrollTop = 0;
-    arreterVoix(); btnVoix.hidden = !pagesH[i].dataset.voix;
+    arreterVoix(); btnVoix.hidden = !pagesH[i].dataset.voix; programmerVoix(2000);
     numPage.textContent = (i + 1) + ' / ' + pagesH.length;
     btnPrec.disabled = i === 0; btnSuiv.disabled = i === pagesH.length - 1;
     requestAnimationFrame(majDebord);
@@ -876,16 +876,35 @@
     zonePages.classList.toggle('deborde', zonePages.scrollHeight - zonePages.clientHeight > 4);
     zonePages.classList.toggle('fin', zonePages.scrollTop + zonePages.clientHeight >= zonePages.scrollHeight - 4);
   }
-  // Voix qui lit la page (si un enregistrement existe pour cette page)
-  function arreterVoix() { audioVoix.pause(); btnVoix.classList.remove('joue'); btnVoix.innerHTML = iconeVoix; btnVoix.setAttribute('aria-label', 'Écouter la page'); }
-  btnVoix.addEventListener('click', () => {
-    if (!audioVoix.paused) { arreterVoix(); return; }
-    const src = pagesH[pageH].dataset.voix; if (!src) return;
+  // Voix qui lit la page : activée par défaut, démarre 2 s après l'affichage de la page,
+  // puis recommence 1 min après la fin. Le bouton coupe ou remet le son (lecture immédiate).
+  let sonActif = true, minuteurVoix = null;
+  function arreterVoix() { clearTimeout(minuteurVoix); minuteurVoix = null; audioVoix.pause(); }
+  function lireVoix() {
+    const src = pagesH[pageH].dataset.voix;
+    if (!src || !sonActif || !dlgHistoire.open) return;
     if (!audioVoix.src.endsWith(src)) audioVoix.src = src;
     audioVoix.currentTime = 0;
-    audioVoix.play().then(() => { btnVoix.classList.add('joue'); btnVoix.innerHTML = iconePause; btnVoix.setAttribute('aria-label', 'Arrêter la voix'); }).catch(() => {});
+    audioVoix.play().catch(() => {});
+  }
+  function programmerVoix(delai) { clearTimeout(minuteurVoix); minuteurVoix = sonActif && pagesH[pageH].dataset.voix ? setTimeout(lireVoix, delai) : null; }
+  function majBoutonVoix() {
+    btnVoix.innerHTML = sonActif ? iconeSon : iconeMuet;
+    btnVoix.classList.toggle('coupe', !sonActif);
+    btnVoix.setAttribute('aria-label', sonActif ? 'Couper la voix' : 'Remettre la voix');
+  }
+  btnVoix.addEventListener('click', () => {
+    sonActif = !sonActif; majBoutonVoix();
+    if (sonActif) { clearTimeout(minuteurVoix); lireVoix(); } else arreterVoix();
   });
-  audioVoix.addEventListener('ended', arreterVoix);
+  audioVoix.addEventListener('ended', () => programmerVoix(60000));
+  // Sur iPhone, l'audio doit être « débloqué » par un appui : on le fait à l'ouverture de l'histoire
+  function debloquerVoix() {
+    if (audioVoix.dataset.pret) return; audioVoix.dataset.pret = '1';
+    const src = pagesH.find(pg => pg.dataset.voix)?.dataset.voix; if (!src) return;
+    audioVoix.src = src; audioVoix.muted = true;
+    audioVoix.play().then(() => { audioVoix.pause(); audioVoix.muted = false; }).catch(() => { audioVoix.muted = false; });
+  }
   zonePages.addEventListener('scroll', majDebord, { passive:true });
   window.addEventListener('resize', majDebord);
   btnPrec.addEventListener('click', () => allerPage(pageH - 1, -1));
@@ -905,6 +924,7 @@
   const sansAnim = window.matchMedia('(prefers-reduced-motion: reduce)');
   document.getElementById('ouvrir-histoire').addEventListener('click', () => {
     dlgHistoire.classList.remove('enroule');
+    debloquerVoix(); majBoutonVoix();
     allerPage(0, 0);
     dlgHistoire.showModal();
     dlgHistoire.classList.remove('deroule'); void dlgHistoire.offsetWidth; dlgHistoire.classList.add('deroule');
