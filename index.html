@@ -101,11 +101,9 @@
   #histoire .page { display:flex; flex-direction:column; align-items:center; gap:.4rem; margin:auto 0; padding:.2rem 0; }
   #histoire .page[hidden] { display:none; }
   #histoire .page > * { flex-shrink:0; }
-  /* Page 10 : écran noir « To be continued » sur tout le parchemin */
-  #histoire .ecran-fin { position:absolute; inset:0; z-index:1; display:grid; place-items:center; background:#050505; box-shadow: inset 0 0 60px rgba(0,0,0,.95); }
-  #histoire .ecran-fin img { width:auto; height:auto; max-width:80%; max-height:56%; margin-bottom:4.5rem; }
-  #histoire .pages-nav { position:relative; z-index:2; }
-  #histoire .feuille:has(.page-fin:not([hidden])) .num { color:#f4e4bc; }
+  /* Page 9 : « To be continued » à la fin du texte */
+  #histoire .tbc { order:2; align-self:flex-end; width:118px; height:auto; margin-top:0; filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35)); }
+  @media (max-width:700px) { #histoire .tbc { width:70px; } }
   #histoire .page.vers-gauche, #histoire .page.vers-droite { animation: page-fondu .6s ease-in-out; }
   @keyframes page-fondu { from { opacity:0; } to { opacity:1; } }
   #histoire .annee { font:700 clamp(1.7rem, 6vw, 2.3rem)/1 "Cormorant Garamond", Georgia, serif; font-variant-numeric:lining-nums; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
@@ -627,10 +625,8 @@
           <span class="annee">2027</span>
           <p>Bientôt son prime&nbsp;?</p>
           <p>Et encore 75 ans de bonheur (minimum).</p>
+          <img class="tbc" src="img/tbc.webp" alt="To be continued">
         </div>
-      </section>
-      <section class="page page-fin" data-page="9" hidden>
-        <div class="ecran-fin"><img src="img/tbc.webp" alt="To be continued"></div>
       </section>
     </div>
     <nav class="pages-nav" aria-label="Pages de l'histoire">
