@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anniversaire David 25 ans</title>
-<meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Fond violet nuit, dégradé or et rose.">
+<meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Style disco 70's : fond prune avec rayons qui tournent, dégradé jaune, orange et rose.">
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
-<meta name="theme-color" content="#14101f">
+<meta name="theme-color" content="#1e0b1f">
 <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap">
 <script>
-  // Style festif choisi par ?style=… dans l'adresse (sinon le style actuel)
+  // Style festif : Disco 70s par défaut, ?style=gala | neon | bonbon | actuel pour essayer les autres
   (function () {
     const polices = { gala:'Playfair+Display:wght@700;900', disco:'Righteous', neon:'Bungee', bonbon:'Fredoka:wght@600;700' };
-    const st = new URLSearchParams(location.search).get('style');
+    const st = new URLSearchParams(location.search).get('style') || 'disco'; // ?style=actuel pour l'ancien style
     if (!polices[st]) return;
     document.documentElement.dataset.style = st;
     const l = document.createElement('link'); l.rel = 'stylesheet';
@@ -384,7 +384,7 @@
   .liens a .ico.wa { width:1.3rem; height:1.3rem; color:#25d366; }
   .liens a.off { opacity:.5; pointer-events:none; }
   canvas { position:fixed; inset:0; pointer-events:none; }
-  /* ===== Styles festifs : choisis avec ?style=gala | disco | neon | bonbon (sans paramètre : style actuel) ===== */
+  /* ===== Styles festifs : Disco 70s par défaut, ?style=gala | neon | bonbon | actuel pour les autres ===== */
   html[data-style] body::before { content:''; position:fixed; inset:-50%; z-index:-1; pointer-events:none; }
   html[data-style] body { isolation:isolate; }
 
