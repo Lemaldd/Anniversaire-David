@@ -16,3 +16,11 @@
 - **iPhone** : ouvrez le lien dans Safari, bouton Partager > « Sur l'écran d'accueil ».
 
 Le compte à rebours vise le samedi 30 janvier 2027 à minuit (heure de Paris).
+
+## Recevoir les réponses du formulaire dans un Google Sheet
+1. Créez un Google Sheet vide (sheets.new), par exemple « Réponses anniversaire David ».
+2. Menu Extensions > Apps Script, effacez le code et collez le contenu de `google-sheet/apps-script.gs`, puis enregistrez.
+3. Déployer > Nouveau déploiement > type « Application Web ». Exécuter en tant que : **Moi**. Qui a accès : **Tout le monde**. Autorisez l'accès quand Google le demande.
+4. Copiez l'adresse qui finit par `/exec` et collez-la dans `GOOGLE_SHEET_URL` en haut du script de `index.html`.
+
+Chaque envoi ajoute une ligne : date, prénom, mot pour David, Oui/Non à l'After.
