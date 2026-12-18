@@ -8,7 +8,7 @@
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
 <meta name="theme-color" content="#1e0b1f">
 <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&display=swap">
 <script>
   // Style festif : Disco 70s par défaut, ?style=gala | neon | bonbon | actuel pour essayer les autres
   (function () {
@@ -324,16 +324,36 @@
   @keyframes signal-pulse { from { opacity:.75; } to { opacity:1; } }
   @media (prefers-reduced-motion: reduce) { .signal, .signal .disque, .signal .disque b { animation:none; } }
   .collection-compte { text-align:center; font-weight:800; color:var(--gold); margin:-.2rem 0 .8rem; }
-  .collection { display:grid; grid-template-columns:repeat(4, 1fr); gap:.6rem; max-width:520px; margin:0 auto; }
+  .collection { display:grid; grid-template-columns:repeat(4, 1fr); gap:.9rem .6rem; max-width:520px; margin:0 auto; padding-top:8px; }
   @media (max-width:700px) { .collection { grid-template-columns:repeat(3, 1fr); } }
   .oeuf { aspect-ratio:3/4; border-radius:10px; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem;
     background:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 8px, rgba(255,255,255,.07) 8px 16px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); }
   .oeuf .cadenas { font-size:2.4rem; font-weight:900; line-height:1; color:var(--gold); text-shadow:0 0 10px rgba(242,193,78,.5); opacity:.85; }
-  .oeuf .num-oeuf { font-weight:900; font-size:.8rem; letter-spacing:.08em; }
+  .oeuf:not(.trouve) { overflow:visible; }
+  .oeuf .num-oeuf { position:absolute; left:50%; top:-8px; transform:translateX(-50%); padding:.15rem .6rem; white-space:nowrap; background:rgba(255,179,71,.9);
+    color:#2a1020; font-weight:900; font-size:.75rem; letter-spacing:.08em; box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  html[data-style] .oeuf .num-oeuf { font-family:var(--font-titre); font-weight:400; }
   .oeuf.trouve { border:2px solid var(--gold); box-shadow:0 0 12px rgba(242,193,78,.35); }
   .oeuf.trouve img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .oeuf.trouve .titre-oeuf { position:absolute; left:0; right:0; bottom:0; padding:.3rem; font-size:.7rem; font-weight:800; color:#fff; background:linear-gradient(transparent, rgba(0,0,0,.7)); text-align:center; }
   .classement-note { text-align:center; color:var(--muted); font-size:.85rem; margin-top:.8rem; }
+  /* Carte easter egg (polaroïd) : descend en haut de l'écran quand on débloque une photo secrète */
+  #confetti { z-index:45; }
+  #carte-oeuf[hidden] { display:none; }
+  #carte-oeuf { position:fixed; inset:0; z-index:40; display:flex; justify-content:center; align-items:flex-start; padding:max(22px, env(safe-area-inset-top)) 1rem 1rem;
+    background:rgba(10,4,12,.72); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); overflow-y:auto; }
+  .polaroid { position:relative; width:min(92vw, 380px); background:#fffaf2; padding:14px 14px 18px; border-radius:4px; color:#2a1020; text-align:center;
+    box-shadow:0 16px 40px rgba(0,0,0,.6); animation: polaroid-arrivee .7s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes polaroid-arrivee { from { transform:translateY(-130%); } to { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .polaroid { animation:none; } }
+  .polaroid .scotch { position:absolute; left:50%; top:-14px; transform:translateX(-50%); padding:.35rem 1.2rem; white-space:nowrap; background:rgba(255,179,71,.88);
+    font:400 1rem var(--font-titre, system-ui), sans-serif; font-weight:800; color:#2a1020; letter-spacing:.08em; box-shadow:0 2px 4px rgba(0,0,0,.2); }
+  html[data-style] .polaroid .scotch { font-weight:400; }
+  .polaroid .media-oeuf { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#ddd; }
+  .polaroid .texte-oeuf { font:italic 600 1.25rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
+  .polaroid .fermer-oeuf { display:block; margin:.9rem auto 0; border:0; border-radius:999px; padding:.6rem 1.4rem; font:inherit; font-weight:800; cursor:pointer; color:#fff; background:#2a1020; }
+  .oeuf.trouve { cursor:pointer; }
+  .oeuf.trouve video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   /* Programme : rangée de cartes qu'on fait défiler en glissant à gauche ou à droite */
   .etapes { display:flex; gap:.9rem; overflow-x:auto; scroll-snap-type:x mandatory; padding:1rem 1rem 1.2rem; margin:0 -1rem; scroll-padding:0 1rem;
@@ -475,6 +495,14 @@
   <video id="ssj-video" src="img/super-saiyan.mp4" poster="img/super-saiyan.jpg" muted playsinline preload="auto"></video>
 </div>
 <div id="flash"></div>
+<div id="carte-oeuf" role="dialog" aria-modal="true" aria-labelledby="carte-oeuf-num" hidden>
+  <div class="polaroid">
+    <span class="scotch" id="carte-oeuf-num"></span>
+    <div id="carte-oeuf-media"></div>
+    <p class="texte-oeuf" id="carte-oeuf-texte"></p>
+    <button type="button" class="fermer-oeuf" id="carte-oeuf-fermer">Ajouter à ma collection</button>
+  </div>
+</div>
 <div id="loader" role="status" aria-live="polite">
   <div id="pct">0%</div>
   <div class="bar"><span id="barfill"></span></div>
@@ -783,7 +811,9 @@
     });
   }
   // Collection : photos secrètes (easter eggs) à débloquer dans l'appli.
-  // Pour en ajouter une : { id:'nom-court', titre:'…', image:'img/oeufs/….webp' }. Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
+  // Pour en ajouter une : { id:'nom-court', titre:'…', image:'img/oeufs/….webp', texte:'…' }
+  // ou avec une vidéo : { id:'…', titre:'…', video:'img/oeufs/….mp4', image:'img/oeufs/….jpg' (vignette, facultative), texte:'…' }.
+  // Le numéro de l'easter egg est sa place dans la liste (1er = #1). Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
   const OEUFS = [];
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
@@ -798,9 +828,9 @@
       const o = OEUFS[k], c = document.createElement('div');
       if (o && mes.has(o.id)) {
         c.className = 'oeuf trouve';
-        const img = document.createElement('img'); img.src = o.image; img.alt = o.titre; img.loading = 'lazy';
         const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
-        c.append(img, t);
+        c.append(mediaOeuf(o, true), t);
+        c.addEventListener('click', () => montrerCarteOeuf(o, k + 1, false));
       } else {
         c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">?</span><span class="num-oeuf">#' + (k + 1) + '</span>';
       }
@@ -816,9 +846,40 @@
     const moi = bullesLocales()[0];
     if (PARTAGE && moi) fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
       body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id }) }).catch(() => {});
-    afficherCollection(); afficherClassement(); confetti();
+    afficherCollection(); afficherClassement();
+    montrerCarteOeuf(OEUFS.find(o => o.id === id), OEUFS.findIndex(o => o.id === id) + 1, true); confetti();
   }
   window.debloquerOeuf = debloquerOeuf;
+  // Photo ou vidéo d'un easter egg (vignette dans la collection, ou en grand sur la carte)
+  function mediaOeuf(o, vignette) {
+    let m;
+    if (o.video && !(vignette && o.image)) {
+      m = document.createElement('video'); m.src = o.video; m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
+      m.setAttribute('playsinline', ''); if (o.image) m.poster = o.image;
+      if (!vignette) { m.controls = true; m.muted = false; }
+    } else {
+      m = document.createElement('img'); m.src = o.image; m.alt = o.titre || ''; if (vignette) m.loading = 'lazy';
+    }
+    return m;
+  }
+  // Carte polaroïd : numéro sur le scotch, photo ou vidéo, puis le texte
+  function montrerCarteOeuf(o, num, nouveau) {
+    if (!o) return;
+    const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
+    document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
+    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); zone.appendChild(m);
+    document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
+    document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
+    carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
+    document.getElementById('carte-oeuf-fermer').focus({ preventScroll: true });
+  }
+  function fermerCarteOeuf() {
+    const carte = document.getElementById('carte-oeuf'); carte.hidden = true;
+    const v = carte.querySelector('video'); if (v) v.pause();
+  }
+  document.getElementById('carte-oeuf-fermer').addEventListener('click', fermerCarteOeuf);
+  document.getElementById('carte-oeuf').addEventListener('click', e => { if (e.target.id === 'carte-oeuf') fermerCarteOeuf(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('carte-oeuf').hidden) fermerCarteOeuf(); });
   // Classement : nombre de photos secrètes trouvées par membre de l'équipage
   function afficherClassement(liste) {
     if (liste) equipage = liste;
