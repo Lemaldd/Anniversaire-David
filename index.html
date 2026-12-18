@@ -725,7 +725,6 @@
   const SUPABASE_URL = 'https://mnasfqwxopykeihjwsjx.supabase.co';      // ex. 'https://abcdefgh.supabase.co' (bulles visibles par tous)
   const SUPABASE_CLE = 'sb_publishable_TABG6j0OanySnHZuOlGXpA_6SdG1MWF';      // clé « publishable » (sb_publishable_…) ou « anon »
   const LIEN_WHATSAPP = 'https://chat.whatsapp.com/GYXtuPrdedm1E3wfJgh4iI';     // ex. 'https://chat.whatsapp.com/XXXXXXXX'
-  const GOOGLE_SHEET_URL = '';  // adresse « Application Web » Apps Script (…/exec) : chaque réponse complète arrive dans le Google Sheet (voir LISEZMOI)
   // =======================
   const SITE_URL = 'https://lemaldd.github.io/Anniversaire-David/';
   if (LIEU_ETAPE_1) document.getElementById('lieu1').textContent = LIEU_ETAPE_1;
@@ -880,9 +879,11 @@
     const v = id => document.getElementById(id).value.trim();
     const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
     const after = (document.querySelector('input[name="after"]:checked') || {}).value || '';
-    // Réponse complète (prénom, mot, After) envoyée au Google Sheet si configuré
-    if (GOOGLE_SHEET_URL) fetch(GOOGLE_SHEET_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ prenom, mot, after }) })
-      .catch(err => console.warn('Envoi Google Sheet', err));
+    // Réponse complète (prénom, mot, After) gardée dans la table privée « reponses » (écriture seule, invisible des invités)
+    if (PARTAGE) fetch(SUPABASE_URL + '/rest/v1/reponses', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
+      body: JSON.stringify({ prenom: prenom.slice(0, 60), mot, after }) })
+      .then(r => { if (!r.ok) return r.text().then(t => { throw new Error('Envoi réponses : HTTP ' + r.status + ' ' + t); }); })
+      .catch(err => console.warn(err));
     // La bulle est toujours gardée sur l'appareil, et envoyée au partage si configuré
     localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
     if (PARTAGE) {
