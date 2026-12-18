@@ -273,8 +273,8 @@
   form.rsvp input[type=text]:focus { outline:none; border-color:var(--gold); }
   form.rsvp input[type=text] + input[type=text] { margin-top:.5rem; }
   form.rsvp fieldset { border:0; }
-  .choix { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
-  .choix label { margin:0; text-align:center; padding:.75rem; border-radius:12px; cursor:pointer; font-weight:700;
+  .choix { display:grid; grid-template-columns:repeat(3,1fr); gap:.6rem; }
+  form.rsvp .choix label { display:flex; align-items:center; justify-content:center; margin:0; text-align:center; padding:.75rem; border-radius:12px; cursor:pointer; font-weight:700;
     background: rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.18); }
   .choix input { position:absolute; opacity:0; pointer-events:none; }
   .choix input:checked + span { color:var(--bg); }
@@ -575,6 +575,7 @@
         <div class="choix">
           <label><input type="radio" name="after" value="Oui" required><span>Oui</span></label>
           <label><input type="radio" name="after" value="Non"><span>Non</span></label>
+          <label><input type="radio" name="after" value="Peut être"><span>Peut être</span></label>
         </div></fieldset>
       <button type="submit">Envoyer mes réponses 🎉</button>
     </form>

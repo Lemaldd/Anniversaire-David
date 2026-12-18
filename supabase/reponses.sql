@@ -5,7 +5,7 @@ create table if not exists public.reponses (
   created_at timestamptz not null default now(),
   prenom text not null check (char_length(prenom) between 1 and 60),
   mot text not null check (char_length(mot) between 1 and 40),
-  after text not null check (after in ('Oui', 'Non'))
+  after text not null check (after in ('Oui', 'Non', 'Peut être'))
 );
 alter table public.reponses enable row level security;
 revoke all on public.reponses from anon, authenticated;
