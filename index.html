@@ -815,8 +815,8 @@
   // ou avec une vidéo : { id:'…', titre:'…', video:'img/oeufs/….mp4', image:'img/oeufs/….jpg' (vignette, facultative), texte:'…' }.
   // Le numéro de l'easter egg est sa place dans la liste (1er = #1). Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
   const OEUFS = [
-    { id:'oeuf-1', titre:'Champomy', image:'img/oeufs/oeuf-1.webp', cadrage:'50% 55%',
-      texte:"Salut toi, qui rend la vie aussi pétillante qu’un Champomy. En attendant le 6 février, voici ton premier easter egg résolu ! Il t’en reste encore 7 à découvrir sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte ! Et si cela t’intéresse, tu pourras également lire le poème que j’ai écrit pour Julia ou encore une conso." },
+    { id:'oeuf-1', titre:'Mystérieux', image:'img/oeufs/oeuf-1.webp', cadrage:'50% 55%',
+      texte:"Salut toi, en attendant le 6 février, voici ton premier easter egg résolu ! Il t’en reste encore 7 à découvrir sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte !\nEt si cela t’intéresse, tu pourras lire le poème que j’ai écrit pour Julia." },
   ];
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
@@ -958,7 +958,9 @@
         .catch(err => console.warn(err));
     }
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
-    afficherBulles(); confetti();
+    afficherBulles();
+    // Easter egg #1 : se débloque en envoyant le formulaire
+    if (!oeufsTrouves().includes('oeuf-1')) debloquerOeuf('oeuf-1'); else confetti();
     const form = e.target;
     if (!bloquerSiLimite()) {
       form.reset();
