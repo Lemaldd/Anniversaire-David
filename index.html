@@ -372,7 +372,8 @@
   #flash-boom.on { animation: flash-boom .7s ease-out; }
   #carte-oeuf.eclair { animation:none; }
   #flash-boom.blanc { background:radial-gradient(circle at 50% 40%, #fff 0, #fff 35%, rgba(255,244,214,.85) 70%, rgba(255,230,170,.6) 100%); }
-  #carte-oeuf.eclair .polaroid { animation: polaroid-eclair .45s ease-out both; }
+  #carte-oeuf.eclair .polaroid { animation: polaroid-eclair .15s ease-out both; }
+  #flash-boom.on.blanc { animation-duration:.45s; }
   @keyframes polaroid-eclair { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:none; } }
   @keyframes flash-boom { 0% { opacity:0; } 12% { opacity:1; } 100% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #carte-oeuf.boom.sort .polaroid { animation:none; } #carte-oeuf.secousse { animation:none; } }
@@ -1008,7 +1009,7 @@
     function fusionner() {
       const deja = oeufsTrouves().includes('oeuf-3'), g = document.getElementById('fusion-gif'), img = g.querySelector('img');
       img.src = 'img/oeufs/fusion.gif?' + Date.now(); g.hidden = false;
-      setTimeout(() => { g.hidden = true; if (deja) { const o = OEUFS.find(o => o.id === 'oeuf-3'); montrerCarteOeuf(o, numOeuf(o), false, 'flash'); } else debloquerOeuf('oeuf-3', 'flash'); }, 2500);
+      setTimeout(() => { g.hidden = true; if (deja) { const o = OEUFS.find(o => o.id === 'oeuf-3'); montrerCarteOeuf(o, numOeuf(o), false, 'flash'); } else debloquerOeuf('oeuf-3', 'flash'); }, 2150);
     }
     // Quand la carte se ferme, les bandes reviennent en croix et on peut recommencer
     addEventListener('carte-oeuf-fermee', () => {
