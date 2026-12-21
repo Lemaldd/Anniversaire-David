@@ -239,6 +239,11 @@
   .cases .case:nth-child(4) { animation-delay:.24s; }
   @keyframes tour-case { 0%, 96.5% { transform:rotateY(0); } 100% { transform:rotateY(360deg); } }
   @media (prefers-reduced-motion: reduce) { .case { animation:none; } }
+  /* Easter egg #5 : on attrape une case (appui long sur téléphone) et on la lâche sur une autre pour les échanger */
+  .case { user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .case.attrapee { animation:none; z-index:5; cursor:grabbing; transition:none; box-shadow:0 14px 30px rgba(0,0,0,.6); scale:1.05; }
+  .case.cible { outline:3px dashed var(--gold); outline-offset:3px; }
+  .case.pret { animation:none; scale:1.04; transition:scale .15s; }
   /* Cases en rectangles aux coins nets */
   .case { border-radius:4px; aspect-ratio:4/3; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:2rem .7rem .8rem !important; }
   @media (max-width:700px) { .case p.q { font-size:.815rem; } .case { aspect-ratio:auto; min-height:46vw; padding:2.5rem .6rem 1rem !important; } }
@@ -856,6 +861,8 @@
       texte:"Respect, takapte le casse-tête. N’oublie jamais : « Parfois, tout finit par s’aligner au moment où l’on s’y attend le moins », alors fonce, on n’a qu’une vie\u00a0!" },
     { id:'oeuf-4', num:4, titre:'Photogénique', image:'img/oeufs/oeuf-4.webp', cadrage:'50% 30%',
       texte:"Pas mal, t’es bon à cache-cache\u00a0! Souviens-toi, un Bg malgache a dit : « Real eyes, realize real lies »" },
+    { id:'oeuf-5', num:5, titre:'Artiste', image:'img/oeufs/oeuf-5.webp', cadrage:'50% 25%',
+      texte:"Bien joué Sherlock, c’est plus aesthetic comme ça. J’espère que tu as compris la logique au lieu de simplement tenter au hasard. On n’est pas au casino, même si de l’argent de ta part me ferait plaisir." },
   ];
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   const NB_CASES_OEUFS = 8;
@@ -1381,6 +1388,59 @@
       Object.assign(faisceau.style, { height: long + taille / 2 + 'px', width: taille * 1.25 + 'px', bottom: '-5%', transformOrigin: '50% 100%', transform: 'translateX(-50%) rotate(' + angle + 'deg)' });
     }
     requestAnimationFrame(image);
+  })();
+  // Easter egg #5 : échanger les cases « À retenir » pour les ranger par ordre alphabétique (Combien, Comment, Quand, Qui)
+  (function casesEchangeables() {
+    const grille = document.querySelector('.cases'); if (!grille) return;
+    const nom = c => c.querySelector('.q').textContent.trim().toLowerCase();
+    let tenue = null, cible = null, x0 = 0, y0 = 0, minuteur = null, glisse = false;
+    const souris = e => e.pointerType === 'mouse';
+    function attraper(c, e) {
+      tenue = c; glisse = true; c.classList.remove('pret'); c.classList.add('attrapee');
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+    function relacher() {
+      clearTimeout(minuteur); minuteur = null;
+      if (!tenue) return;
+      const c = tenue; tenue = null;
+      c.classList.remove('attrapee', 'pret'); c.style.translate = '';
+      if (cible) { cible.classList.remove('cible'); echanger(c, cible); cible = null; }
+      setTimeout(() => { glisse = false; }, 0);
+    }
+    function echanger(a, b) {
+      const cases = [...grille.children], avant = new Map(cases.map(c => [c, c.getBoundingClientRect()]));
+      const suiv = a.nextSibling === b ? a : a.nextSibling; grille.insertBefore(a, b); grille.insertBefore(b, suiv);
+      cases.forEach(c => { const r0 = avant.get(c), r1 = c.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
+        if (dx || dy) c.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
+      const ordre = [...grille.children].map(nom).join(',');
+      if (ordre === 'combien ?,comment ?,quand ?,qui ?' && !oeufsTrouves().includes('oeuf-5')) setTimeout(() => debloquerOeuf('oeuf-5'), 350);
+    }
+    grille.querySelectorAll('.case').forEach(c => {
+      c.addEventListener('pointerdown', e => {
+        if (e.target.closest('button, a') || (souris(e) && e.button !== 0)) return;
+        x0 = e.clientX; y0 = e.clientY; glisse = false;
+        if (souris(e)) { minuteur = 'souris'; }
+        else { c.classList.add('pret'); minuteur = setTimeout(() => attraper(c, e), 350); } // appui long au doigt
+        try { c.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      c.addEventListener('pointermove', e => {
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (!tenue) {
+          if (minuteur === 'souris' && Math.hypot(dx, dy) > 6) attraper(c, e);
+          else if (minuteur && minuteur !== 'souris' && Math.hypot(dx, dy) > 10) { clearTimeout(minuteur); minuteur = null; c.classList.remove('pret'); } // on fait défiler la page
+          if (!tenue) return;
+        }
+        c.style.translate = dx + 'px ' + dy + 'px';
+        c.style.pointerEvents = 'none'; const sous = document.elementFromPoint(e.clientX, e.clientY); c.style.pointerEvents = '';
+        const autre = sous && sous.closest('.cases .case');
+        if (autre !== cible) { if (cible) cible.classList.remove('cible'); cible = autre && autre !== c ? autre : null; if (cible) cible.classList.add('cible'); }
+      });
+      c.addEventListener('pointerup', relacher); c.addEventListener('pointercancel', relacher);
+      c.addEventListener('click', e => { if (glisse) { e.stopPropagation(); e.preventDefault(); } }, true);
+      c.addEventListener('contextmenu', e => { if (tenue || minuteur) e.preventDefault(); });
+    });
+    // Pendant qu'on tient une case au doigt, la page ne défile pas
+    document.addEventListener('touchmove', e => { if (tenue) e.preventDefault(); }, { passive: false });
   })();
   // Quand et Qui : effet machine à écrire sur le titre, rejoué toutes les minutes ; le reste du texte est gardé invisible pour que la case ne bouge pas
   document.querySelectorAll('.histo-c .titre-histo').forEach(t => {
