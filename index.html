@@ -922,8 +922,8 @@
       carte.classList.add('eclair'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on', 'blanc');
     } else if (nouveau) {
       carte.classList.add('boom'); document.getElementById('flash-boom').classList.remove('blanc'); feuArtifice();
-      setTimeout(() => { confetti(); carte.classList.add('sort', 'secousse'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }, 720);
-      setTimeout(() => carte.classList.remove('secousse'), 1100);
+      setTimeout(() => { confetti(); carte.classList.add('sort', 'secousse'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }, 450);
+      setTimeout(() => carte.classList.remove('secousse'), 830);
     }
     document.getElementById('carte-oeuf-fermer').focus({ preventScroll: true });
   }
@@ -934,9 +934,9 @@
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cols = ['#ffe066', '#ffb347', '#ff6b4a', '#ff4f81', '#b06bff', '#9fe8ff', '#ffffff'];
     const tirs = [ // [départ ms, x de départ, x d'explosion, y d'explosion, taille] : salve de fusées au milieu, BOOM, la carte sort
-      [0, .5, .5, .42, 1.1], [80, .45, .38, .34, 1], [160, .55, .62, .36, 1], [240, .5, .46, .26, 1], [320, .5, .56, .5, 1],
-      [380, .5, .5, .32, 2.6], [750, .48, .3, .2, 1], [820, .52, .7, .22, 1], [950, .46, .25, .85, 1], [1050, .54, .75, .85, 1],
-      [1200, .5, .1, .55, .9], [1300, .5, .9, .55, .9], [1450, .5, .5, .9, 1.1] ];
+      [0, .5, .5, .42, 1.1], [30, .45, .38, .34, 1], [60, .55, .62, .36, 1], [90, .5, .46, .26, 1], [110, .5, .56, .5, 1],
+      [120, .5, .5, .32, 2.6], [500, .48, .3, .2, 1], [570, .52, .7, .22, 1], [700, .46, .25, .85, 1], [800, .54, .75, .85, 1],
+      [950, .5, .1, .55, .9], [1050, .5, .9, .55, .9], [1200, .5, .5, .9, 1.1] ];
     const fusees = [], etincelles = [], t0 = performance.now();
     function eclater(ex, ey, taille) {
       const n = Math.round(80 * taille), base = cols[Math.floor(Math.random() * cols.length)], v = (W < 700 ? 4.2 : 5.5) * taille;
@@ -966,7 +966,7 @@
         x.beginPath(); x.arc(p.x, p.y, p.r * (.5 + p.vie / 2), 0, 7); x.fill();
       }
       x.globalAlpha = 1;
-      if (t - t0 < 2200 || fusees.length || etincelles.length) requestAnimationFrame(frame); else x.clearRect(0, 0, W, H);
+      if (t - t0 < 1900 || fusees.length || etincelles.length) requestAnimationFrame(frame); else x.clearRect(0, 0, W, H);
     })(t0);
   }
   function fermerCarteOeuf() {
@@ -1003,7 +1003,7 @@
           p.removeEventListener('pointermove', bouge); p.removeEventListener('pointerup', lache); p.removeEventListener('pointercancel', lache);
           if (!verifier()) return;
           fini = true; bandes.forEach(x => { x.classList.add('retour'); x.style.setProperty('--angle', '0deg'); });
-          croix.classList.add('alignee'); setTimeout(fusionner, 650);
+          croix.classList.add('alignee'); setTimeout(fusionner, 350);
         };
         p.addEventListener('pointermove', bouge); p.addEventListener('pointerup', lache); p.addEventListener('pointercancel', lache);
       });
@@ -1327,7 +1327,7 @@
       // Easter egg #4 « Photogénique » : le GIF et la citation visibles en même temps
       clearTimeout(window.__minuteurOeuf4);
       if (o && [...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert')))
-        window.__minuteurOeuf4 = setTimeout(() => { if ([...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert'))) debloquerOeuf('oeuf-4'); }, 1200);
+        window.__minuteurOeuf4 = setTimeout(() => { if ([...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert'))) debloquerOeuf('oeuf-4'); }, 300);
     };
     g.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); g.setPointerCapture(e.pointerId); });
     g.addEventListener('pointermove', e => {
