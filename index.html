@@ -854,6 +854,8 @@
       texte:"Salut toi, en attendant le 6 février, voici ton premier easter egg résolu ! Il t’en reste encore 7 à découvrir sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte !\nEt si cela t’intéresse, tu pourras lire le poème que j’ai écrit pour Julia." },
     { id:'oeuf-3', num:3, titre:'Plan Bourbier', image:'img/oeufs/oeuf-3.webp', cadrage:'50% 38%',
       texte:"Respect, takapte le casse-tête. N’oublie jamais : « Parfois, tout finit par s’aligner au moment où l’on s’y attend le moins », alors fonce, on n’a qu’une vie\u00a0!" },
+    { id:'oeuf-4', num:4, titre:'Photogénique', image:'img/oeufs/oeuf-4.webp', cadrage:'50% 30%',
+      texte:"Pas mal, t’es bon à cache-cache\u00a0! Souviens-toi, un Bg malgache a dit : « Real eyes, realize real lies »" },
   ];
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   const NB_CASES_OEUFS = 8;
@@ -1322,6 +1324,10 @@
     const ouvrir = o => {
       g.classList.toggle('ouvert', o); devant.style.transform = '';
       if (video) { if (o) { const pr = video.play(); if (pr) pr.catch(() => {}); } else video.pause(); }
+      // Easter egg #4 « Photogénique » : le GIF et la citation visibles en même temps
+      clearTimeout(window.__minuteurOeuf4);
+      if (o && [...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert')))
+        window.__minuteurOeuf4 = setTimeout(() => { if ([...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert'))) debloquerOeuf('oeuf-4'); }, 1200);
     };
     g.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); g.setPointerCapture(e.pointerId); });
     g.addEventListener('pointermove', e => {
