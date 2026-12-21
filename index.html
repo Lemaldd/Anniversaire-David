@@ -899,7 +899,7 @@
     carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
     if (nouveau) {
       carte.classList.add('boom'); feuArtifice();
-      setTimeout(() => { carte.classList.add('sort', 'secousse'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }, 720);
+      setTimeout(() => { confetti(); carte.classList.add('sort', 'secousse'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }, 720);
       setTimeout(() => carte.classList.remove('secousse'), 1100);
     }
     document.getElementById('carte-oeuf-fermer').focus({ preventScroll: true });
