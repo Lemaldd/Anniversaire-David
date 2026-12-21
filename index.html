@@ -350,7 +350,7 @@
     font:400 1rem var(--font-titre, system-ui), sans-serif; font-weight:800; color:#2a1020; letter-spacing:.08em; box-shadow:0 2px 4px rgba(0,0,0,.2); }
   html[data-style] .polaroid .scotch { font-weight:400; }
   .polaroid .media-oeuf { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#ddd; }
-  .polaroid .texte-oeuf { font:italic 600 1.25rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
+  .polaroid .texte-oeuf { font:italic 600 1.15rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
   .polaroid .fermer-oeuf { display:block; margin:.9rem auto 0; border:0; border-radius:999px; padding:.6rem 1.4rem; font:inherit; font-weight:800; cursor:pointer; color:#fff; background:#2a1020; }
   .oeuf.trouve { cursor:pointer; }
   .oeuf.trouve video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -814,7 +814,10 @@
   // Pour en ajouter une : { id:'nom-court', titre:'…', image:'img/oeufs/….webp', texte:'…' }
   // ou avec une vidéo : { id:'…', titre:'…', video:'img/oeufs/….mp4', image:'img/oeufs/….jpg' (vignette, facultative), texte:'…' }.
   // Le numéro de l'easter egg est sa place dans la liste (1er = #1). Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
-  const OEUFS = [];
+  const OEUFS = [
+    { id:'oeuf-1', titre:'Champomy', image:'img/oeufs/oeuf-1.webp', cadrage:'50% 55%',
+      texte:"Salut toi, qui rend la vie aussi pétillante qu’un Champomy. En attendant le 6 février, voici ton premier easter egg résolu ! Il t’en reste encore 7 à découvrir sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte ! Et si cela t’intéresse, tu pourras également lire le poème que j’ai écrit pour Julia ou encore une conso." },
+  ];
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
   const oeufsTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE_OEUFS) || '[]'); } catch (e) { return []; } };
@@ -867,7 +870,7 @@
     if (!o) return;
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
     document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
-    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); zone.appendChild(m);
+    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
     carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
