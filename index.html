@@ -370,6 +370,10 @@
   #flash-boom { position:fixed; inset:0; z-index:42; pointer-events:none; opacity:0;
     background:radial-gradient(circle at 50% 28%, #fff 0, rgba(255,236,170,.9) 18%, rgba(255,120,90,.35) 45%, transparent 70%); }
   #flash-boom.on { animation: flash-boom .7s ease-out; }
+  #carte-oeuf.eclair { animation:none; }
+  #flash-boom.blanc { background:radial-gradient(circle at 50% 40%, #fff 0, #fff 35%, rgba(255,244,214,.85) 70%, rgba(255,230,170,.6) 100%); }
+  #carte-oeuf.eclair .polaroid { animation: polaroid-eclair .45s ease-out both; }
+  @keyframes polaroid-eclair { from { opacity:0; transform:scale(.92); } to { opacity:1; transform:none; } }
   @keyframes flash-boom { 0% { opacity:0; } 12% { opacity:1; } 100% { opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #carte-oeuf.boom.sort .polaroid { animation:none; } #carte-oeuf.secousse { animation:none; } }
   @media (prefers-reduced-motion: reduce) { .polaroid { animation:none; } }
@@ -878,14 +882,14 @@
     document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées';
   }
   // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
-  function debloquerOeuf(id) {
+  function debloquerOeuf(id, anim) {
     const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id)) return;
     localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
     const moi = bullesLocales()[0];
     if (PARTAGE && moi) fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
       body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id }) }).catch(() => {});
     afficherCollection(); afficherClassement();
-    const o = OEUFS.find(o => o.id === id); montrerCarteOeuf(o, numOeuf(o), true);
+    const o = OEUFS.find(o => o.id === id); montrerCarteOeuf(o, numOeuf(o), true, anim);
   }
   window.debloquerOeuf = debloquerOeuf;
   // Photo ou vidéo d'un easter egg (vignette dans la collection, ou en grand sur la carte)
@@ -901,17 +905,20 @@
     return m;
   }
   // Carte polaroïd : numéro sur le scotch, photo ou vidéo, puis le texte
-  function montrerCarteOeuf(o, num, nouveau) {
+  // anim : 'flash' = juste un flash lumineux et la carte apparaît (sinon boom + feu d'artifice pour un nouvel easter egg)
+  function montrerCarteOeuf(o, num, nouveau, anim) {
     if (!o) return;
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
     document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
     zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
-    carte.classList.remove('boom', 'sort', 'secousse');
+    carte.classList.remove('boom', 'sort', 'secousse', 'eclair');
     carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
-    if (nouveau) {
-      carte.classList.add('boom'); feuArtifice();
+    if (anim === 'flash') {
+      carte.classList.add('eclair'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on', 'blanc');
+    } else if (nouveau) {
+      carte.classList.add('boom'); document.getElementById('flash-boom').classList.remove('blanc'); feuArtifice();
       setTimeout(() => { confetti(); carte.classList.add('sort', 'secousse'); const f = document.getElementById('flash-boom'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); }, 720);
       setTimeout(() => carte.classList.remove('secousse'), 1100);
     }
@@ -1001,7 +1008,7 @@
     function fusionner() {
       const deja = oeufsTrouves().includes('oeuf-3'), g = document.getElementById('fusion-gif'), img = g.querySelector('img');
       img.src = 'img/oeufs/fusion.gif?' + Date.now(); g.hidden = false;
-      setTimeout(() => { g.hidden = true; if (deja) { const o = OEUFS.find(o => o.id === 'oeuf-3'); montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-3'); }, 2300);
+      setTimeout(() => { g.hidden = true; if (deja) { const o = OEUFS.find(o => o.id === 'oeuf-3'); montrerCarteOeuf(o, numOeuf(o), false, 'flash'); } else debloquerOeuf('oeuf-3', 'flash'); }, 2500);
     }
     // Quand la carte se ferme, les bandes reviennent en croix et on peut recommencer
     addEventListener('carte-oeuf-fermee', () => {
