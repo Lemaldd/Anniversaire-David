@@ -115,6 +115,13 @@
   @media (max-width:700px) { #histoire .tbc { width:70px; } }
   #histoire .page.vers-gauche, #histoire .page.vers-droite { animation: page-fondu .6s ease-in-out; }
   @keyframes page-fondu { from { opacity:0; } to { opacity:1; } }
+  /* Easter egg #6 : la moitié gauche de la photo du lycée se gomme au doigt */
+  #histoire .photo .papier-gomme { position:absolute; top:0; bottom:0; left:0; z-index:1; pointer-events:none;
+    background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), #f4e8cc; transition:opacity .5s; }
+  #histoire .photo[data-photo="2017"]:not(.gommee) { touch-action:none; }
+  #histoire .photo canvas.gomme { position:absolute; inset:0; z-index:2; pointer-events:auto; width:100%; height:100%; touch-action:none; cursor:cell; transition:opacity .5s; }
+  #histoire .photo.gommee img { transition:transform .8s cubic-bezier(.3,1,.4,1); transform-origin:100% 40%; transform:scale(2.01); }
+  #histoire .photo.gommee .papier-gomme, #histoire .photo.gommee canvas.gomme { opacity:0; pointer-events:none; }
   #histoire .annee { font:700 clamp(1.7rem, 6vw, 2.3rem)/1 "Cormorant Garamond", Georgia, serif; font-variant-numeric:lining-nums; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
   #histoire h4 { font:700 clamp(1.05rem, 3.8vw, 1.35rem)/1.2 "Cormorant Garamond", Georgia, serif; color:#8c1c13; max-width:30ch; }
   #histoire .photo { aspect-ratio:4 / 3; max-height:21vh; width:auto; height:21vh; max-width:100%; margin:.2rem 0; display:grid; place-items:center; overflow:hidden;
@@ -863,6 +870,8 @@
       texte:"Pas mal, t’es bon à cache-cache\u00a0! Souviens-toi, un Bg malgache a dit : « Real eyes, realize real lies »" },
     { id:'oeuf-5', num:5, titre:'Artiste', image:'img/oeufs/oeuf-5.webp', cadrage:'50% 25%',
       texte:"Bien joué Sherlock, c’est plus aesthetic comme ça. J’espère que tu as compris la logique au lieu de simplement tenter au hasard.\nOn n’est pas au casino même si de l’argent de ta part me ferait plaisir." },
+    { id:'oeuf-6', num:6, titre:'Charmeur', image:'img/oeufs/oeuf-6.webp', cadrage:'50% 35%',
+      texte:"Merci de m’aider à l’oublier. En plus elle est guez maintenant. Mais bon tu connais les bails :\n« Hasta la Vista Baby »" },
   ];
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   const NB_CASES_OEUFS = 8;
@@ -1249,6 +1258,65 @@
   dlgHistoire.querySelector('.fermer-histoire').addEventListener('click', fermerHistoire);
   dlgHistoire.addEventListener('cancel', e => { e.preventDefault(); fermerHistoire(); });
   dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) fermerHistoire(); });
+  // Easter egg #6 « Charmeur » : gommer entièrement la photo de gauche (page « Lycée Marie Curie ») ; celle de droite prend alors toute la place
+  (function gommeLycee() {
+    const fig = dlgHistoire.querySelector('.photo[data-photo="2017"]'); if (!fig) return;
+    const img = fig.querySelector('img'), page = fig.closest('.page');
+    const papier = document.createElement('div'); papier.className = 'papier-gomme';
+    const cv = document.createElement('canvas'); cv.className = 'gomme'; cv.setAttribute('aria-hidden', 'true');
+    fig.append(papier, cv);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const SEP = 608; // dans l'image source, la photo de gauche (et le trait doré) s'arrête à x = 608 px
+    let W = 0, H = 0, limite = 0, fini = false, gommage = false, dernier = null, verif = 0;
+    function dessiner() {
+      if (fini || !img.complete || !img.naturalWidth) return;
+      const r = fig.getBoundingClientRect(); if (!r.width) return;
+      const dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const k = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw = img.naturalWidth * k, dh = img.naturalHeight * k;
+      const ox = (W - dw) * .5, oy = (H - dh) * .4; limite = Math.min(W, ox + SEP * k);
+      papier.style.width = limite + 'px';
+      ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, limite, H); ctx.clip();
+      ctx.filter = 'sepia(.25)'; ctx.drawImage(img, ox, oy, dw, dh); ctx.restore();
+    }
+    new ResizeObserver(dessiner).observe(fig); img.addEventListener('load', dessiner);
+    const point = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
+    function gommer(a, b) {
+      ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(18, W * .13);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x + .01, b.y); ctx.stroke();
+    }
+    function reste() { // part de la photo de gauche encore visible
+      const dpr = cv.width / W, lw = Math.floor(limite * dpr); if (lw < 4) return 0;
+      const d = ctx.getImageData(0, 0, lw, cv.height).data; let plein = 0, n = 0;
+      for (let i = 3; i < d.length; i += 16) { n++; if (d[i] > 40) plein++; }
+      return plein / n;
+    }
+    fig.addEventListener('pointerdown', e => { if (fini) return; e.stopPropagation(); gommage = true; dernier = point(e); fig.setPointerCapture(e.pointerId); gommer(dernier, dernier); });
+    fig.addEventListener('pointermove', e => {
+      if (!gommage) return; const p = point(e); gommer(dernier, p); dernier = p;
+      if (++verif % 6 === 0 && reste() < .04) resolu();
+    });
+    const lacher = () => { if (!gommage) return; gommage = false; if (!fini && reste() < .04) resolu(); };
+    fig.addEventListener('pointerup', lacher); fig.addEventListener('pointercancel', lacher);
+    ['touchstart', 'touchend'].forEach(t => fig.addEventListener(t, e => { if (!fini) e.stopPropagation(); }, { passive: true })); // pas de changement de page en gommant
+    let rouvrir = false;
+    function resolu() {
+      if (fini) return; fini = true; gommage = false; fig.classList.add('gommee');
+      setTimeout(() => {
+        rouvrir = true; fermerHistoire();
+        setTimeout(() => {
+          const o = OEUFS.find(o => o.id === 'oeuf-6');
+          if (oeufsTrouves().includes('oeuf-6')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-6');
+        }, sansAnim.matches ? 0 : 650);
+      }, 1100);
+    }
+    // Carte fermée : on rouvre l'histoire sur cette page ; en rouvrant l'histoire depuis le bouton, la photo de gauche revient
+    addEventListener('carte-oeuf-fermee', () => {
+      if (!rouvrir) return; rouvrir = false;
+      dlgHistoire.showModal(); allerPage(pagesH.indexOf(page), 0);
+    });
+    document.getElementById('ouvrir-histoire').addEventListener('click', () => { fini = false; fig.classList.remove('gommee'); requestAnimationFrame(dessiner); });
+  })();
   // Étincelles façon bougie magique sur le programme
   (function () {
     const sec = document.querySelector('.programme'), cv = sec.querySelector('.etincelles'), ctx = cv.getContext('2d');
