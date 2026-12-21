@@ -120,8 +120,8 @@
     background: repeating-linear-gradient(45deg, rgba(140,90,30,.08) 0 8px, transparent 8px 16px), #f4e8cc; transition:opacity .5s; }
   #histoire .photo[data-photo="2017"]:not(.gommee) { touch-action:none; }
   #histoire .photo canvas.gomme { position:absolute; inset:0; z-index:2; pointer-events:auto; width:100%; height:100%; touch-action:none; cursor:cell; transition:opacity .5s; }
-  #histoire .photo.gommee img { transition:transform .8s cubic-bezier(.3,1,.4,1); transform-origin:100% 40%; transform:scale(2.01); }
-  #histoire .photo.gommee .papier-gomme, #histoire .photo.gommee canvas.gomme { opacity:0; pointer-events:none; }
+  #histoire .photo.gommee img { transform-origin:100% 40%; transform:scale(2.01); } /* seule la photo de droite reste, sans effet */
+  #histoire .photo.gommee .papier-gomme, #histoire .photo.gommee canvas.gomme { display:none; }
   #histoire .annee { font:700 clamp(1.7rem, 6vw, 2.3rem)/1 "Cormorant Garamond", Georgia, serif; font-variant-numeric:lining-nums; color:#b8862b; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
   #histoire h4 { font:700 clamp(1.05rem, 3.8vw, 1.35rem)/1.2 "Cormorant Garamond", Georgia, serif; color:#8c1c13; max-width:30ch; }
   #histoire .photo { aspect-ratio:4 / 3; max-height:21vh; width:auto; height:21vh; max-width:100%; margin:.2rem 0; display:grid; place-items:center; overflow:hidden;
@@ -1308,14 +1308,13 @@
           const o = OEUFS.find(o => o.id === 'oeuf-6');
           if (oeufsTrouves().includes('oeuf-6')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-6');
         }, sansAnim.matches ? 0 : 650);
-      }, 1100);
+      }, 900);
     }
-    // Carte fermée : on rouvre l'histoire sur cette page ; en rouvrant l'histoire depuis le bouton, la photo de gauche revient
+    // Carte fermée : on rouvre l'histoire sur cette page. La photo de gauche reste gommée jusqu'à ce que le site soit fermé ou actualisé
     addEventListener('carte-oeuf-fermee', () => {
       if (!rouvrir) return; rouvrir = false;
       dlgHistoire.showModal(); allerPage(pagesH.indexOf(page), 0);
     });
-    document.getElementById('ouvrir-histoire').addEventListener('click', () => { fini = false; fig.classList.remove('gommee'); requestAnimationFrame(dessiner); });
   })();
   // Étincelles façon bougie magique sur le programme
   (function () {
