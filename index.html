@@ -329,7 +329,10 @@
   .oeuf { aspect-ratio:3/4; border-radius:10px; overflow:hidden; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.3rem;
     background:repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 8px, rgba(255,255,255,.07) 8px 16px); border:1px dashed rgba(255,255,255,.22); color:var(--muted); }
   .oeuf .cadenas { font-size:2.4rem; font-weight:900; line-height:1; color:var(--gold); text-shadow:0 0 10px rgba(242,193,78,.5); opacity:.85; }
-  .oeuf:not(.trouve) { overflow:visible; }
+  .oeuf { overflow:visible !important; }
+  .oeuf.trouve img, .oeuf.trouve video { border-radius:8px; }
+  .oeuf.trouve .titre-oeuf { border-radius:0 0 8px 8px; }
+  .oeuf.trouve .num-oeuf { z-index:2; }
   .oeuf .num-oeuf { position:absolute; left:50%; top:-8px; transform:translateX(-50%); padding:.15rem .6rem; white-space:nowrap; background:rgba(255,179,71,.9);
     color:#2a1020; font-weight:900; font-size:.75rem; letter-spacing:.08em; box-shadow:0 2px 4px rgba(0,0,0,.3); }
   html[data-style] .oeuf .num-oeuf { font-family:var(--font-titre); font-weight:400; }
@@ -350,7 +353,7 @@
     font:400 1rem var(--font-titre, system-ui), sans-serif; font-weight:800; color:#2a1020; letter-spacing:.08em; box-shadow:0 2px 4px rgba(0,0,0,.2); }
   html[data-style] .polaroid .scotch { font-weight:400; }
   .polaroid .media-oeuf { display:block; width:100%; aspect-ratio:1/1; object-fit:cover; background:#ddd; }
-  .polaroid .texte-oeuf { font:italic 600 1.25rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
+  .polaroid .texte-oeuf { font:italic 600 1.15rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
   .polaroid .fermer-oeuf { display:block; margin:.9rem auto 0; border:0; border-radius:999px; padding:.6rem 1.4rem; font:inherit; font-weight:800; cursor:pointer; color:#fff; background:#2a1020; }
   .oeuf.trouve { cursor:pointer; }
   .oeuf.trouve video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
@@ -814,7 +817,10 @@
   // Pour en ajouter une : { id:'nom-court', titre:'…', image:'img/oeufs/….webp', texte:'…' }
   // ou avec une vidéo : { id:'…', titre:'…', video:'img/oeufs/….mp4', image:'img/oeufs/….jpg' (vignette, facultative), texte:'…' }.
   // Le numéro de l'easter egg est sa place dans la liste (1er = #1). Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
-  const OEUFS = [];
+  const OEUFS = [
+    { id:'oeuf-1', titre:'Mystérieux', image:'img/oeufs/oeuf-1.webp', cadrage:'50% 55%',
+      texte:"Salut toi, en attendant le 6 février, voici ton premier easter egg résolu ! Il t’en reste encore 7 à découvrir sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte !\nEt si cela t’intéresse, tu pourras lire le poème que j’ai écrit pour Julia." },
+  ];
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
   const oeufsTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE_OEUFS) || '[]'); } catch (e) { return []; } };
@@ -829,7 +835,9 @@
       if (o && mes.has(o.id)) {
         c.className = 'oeuf trouve';
         const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
-        c.append(mediaOeuf(o, true), t);
+        const m = mediaOeuf(o, true); if (o.cadrage) m.style.objectPosition = o.cadrage;
+        const num = document.createElement('span'); num.className = 'num-oeuf'; num.textContent = '#' + (k + 1);
+        c.append(m, t, num);
         c.addEventListener('click', () => montrerCarteOeuf(o, k + 1, false));
       } else {
         c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">?</span><span class="num-oeuf">#' + (k + 1) + '</span>';
@@ -867,7 +875,7 @@
     if (!o) return;
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
     document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
-    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); zone.appendChild(m);
+    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
     carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
@@ -955,7 +963,9 @@
         .catch(err => console.warn(err));
     }
     localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
-    afficherBulles(); confetti();
+    afficherBulles();
+    // Easter egg #1 : se débloque en envoyant le formulaire
+    if (!oeufsTrouves().includes('oeuf-1')) debloquerOeuf('oeuf-1'); else confetti();
     const form = e.target;
     if (!bloquerSiLimite()) {
       form.reset();
