@@ -349,13 +349,30 @@
   .onglets button { border:0; border-radius:999px; padding:.5rem 1.1rem; font:inherit; font-weight:800; font-size:.9rem; cursor:pointer;
     color:var(--muted); background:transparent; }
   .onglets button[aria-selected="true"] { color:var(--bg); background: linear-gradient(90deg, var(--gold), var(--pink)); }
-  .classement { list-style:none; margin:0 auto; padding:0; max-width:460px; display:grid; gap:.5rem; }
-  .classement li { display:grid; grid-template-columns:2.2rem 1fr auto; align-items:center; gap:.7rem; padding:.6rem .9rem; border-radius:12px;
+  .classement { list-style:none; margin:0 auto; padding:0; max-width:560px; display:grid; gap:.5rem; }
+  .classement li, .classement-tete { display:grid; grid-template-columns:2.2rem minmax(0, 1fr) 4.4rem 8.6rem; align-items:center; gap:.7rem; }
+  .classement li { padding:.6rem .9rem; border-radius:12px;
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
   .classement .rang { font-weight:900; font-size:1.1rem; text-align:center; color:var(--muted); }
   .classement .mot { font-weight:800; text-transform:uppercase; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .classement .nb { font-weight:800; font-size:.85rem; color:var(--muted); white-space:nowrap; }
-  .classement .barre { grid-column:2 / 4; height:4px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .classement .temps { font-weight:800; font-size:.85rem; color:var(--gold); white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
+  .classement .temps.vide { color:var(--muted); opacity:.6; }
+  .classement .nb { text-align:center; }
+  .classement-tete { max-width:560px; margin:0 auto .4rem; padding:0 calc(.9rem + 1px); color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+  .classement-tete[hidden] { display:none; }
+  .classement-tete :nth-child(3) { text-align:center; } .classement-tete :nth-child(4) { text-align:right; }
+  @media (max-width:700px) {
+    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 6.7rem; gap:.5rem; }
+    .classement li { padding:.6rem .7rem; } .classement-tete { padding:0 calc(.7rem + 1px); font-size:.66rem; letter-spacing:.02em; }
+    .classement .mot { white-space:normal; overflow-wrap:anywhere; font-size:.88rem; line-height:1.15; letter-spacing:.02em; }
+    .classement .temps { font-size:.76rem; }
+  }
+  @media (max-width:359px) { /* petits téléphones : le temps passe sur 2 lignes pour laisser la place au nom */
+    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 4.2rem; }
+    .classement .temps { white-space:normal; }
+  }
+  .classement .barre { grid-column:2 / -1; height:4px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
   .classement .barre i { display:block; height:100%; background: linear-gradient(90deg, var(--gold), var(--pink)); }
   .classement li:nth-child(1) { border-color:rgba(255,215,106,.6); box-shadow:0 0 12px rgba(255,215,106,.25); }
   .classement li:nth-child(1) .mot { color:#ffd76a; } .classement li:nth-child(2) .mot { color:#e6e6f0; } .classement li:nth-child(3) .mot { color:#f0a868; }
@@ -710,8 +727,9 @@
       <p class="classement-note">Des photos secrètes se cachent dans l'appli. Trouve-les pour les collectionner&nbsp;!</p>
     </div>
     <div id="classement-zone" role="tabpanel" aria-labelledby="tab-classement" hidden>
+      <div class="classement-tete" id="classement-tete" aria-hidden="true"><span></span><span>Membre</span><span>Photos</span><span>Temps</span></div>
       <ol class="classement" id="classement"></ol>
-      <p class="classement-note">Nombre de photos secrètes trouvées par membre</p>
+      <p class="classement-note">Le temps s'affiche quand les 8 photos secrètes sont trouvées&nbsp;: de l'envoi du formulaire au dernier easter egg.</p>
     </div>
   </section>
 
@@ -915,7 +933,10 @@
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
   const oeufsTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE_OEUFS) || '[]'); } catch (e) { return []; } };
-  let trouvaillesPartagees = []; // [{ initiale, mot, oeuf }]
+  // Date de chaque trouvaille : { 'oeuf-1': '2027-01-02T20:15:00.000Z', … }. Celle de l'oeuf-1 est aussi l'heure d'envoi du formulaire.
+  const CLE_DATES_OEUFS = 'anniv-david-oeufs-dates';
+  const datesOeufs = () => { try { return JSON.parse(localStorage.getItem(CLE_DATES_OEUFS) || '{}') || {}; } catch (e) { return {}; } };
+  let trouvaillesPartagees = []; // [{ initiale, mot, oeuf, trouve_le }]
   let equipage = [];
   function afficherCollection() {
     const zone = document.getElementById('collection'), mes = new Set(oeufsTrouves());
@@ -938,13 +959,18 @@
     const n = OEUFS.filter(o => mes.has(o.id)).length;
     document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées';
   }
+  function envoyerTrouvaille(id) {
+    const moi = bullesLocales()[0]; if (!PARTAGE || !moi) return;
+    fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
+      body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id, trouve_le: datesOeufs()[id] || null }) }).catch(() => {});
+  }
   // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
   function debloquerOeuf(id, anim) {
     const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id)) return;
     localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
-    const moi = bullesLocales()[0];
-    if (PARTAGE && moi) fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
-      body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id }) }).catch(() => {});
+    localStorage.setItem(CLE_DATES_OEUFS, JSON.stringify(Object.assign(datesOeufs(), { [id]: new Date().toISOString() })));
+    // À l'envoi du formulaire (oeuf-1), on partage aussi les easter eggs trouvés avant
+    (id === 'oeuf-1' ? mes.concat(id) : [id]).forEach(envoyerTrouvaille);
     afficherCollection(); afficherClassement();
     const o = OEUFS.find(o => o.id === id); montrerCarteOeuf(o, numOeuf(o), true, anim);
   }
@@ -1088,33 +1114,53 @@
         setTimeout(() => b.classList.remove('tourne', 'retour'), 650); });
     });
   })();
-  // Classement : nombre de photos secrètes trouvées par membre de l'équipage
+  // Temps d'un membre (ms) : de l'envoi du formulaire (oeuf-1) au dernier easter egg, seulement s'il les a tous trouvés
+  function tempsMembre(oeufs) {
+    const dates = OEUFS.map(o => oeufs.get(o.id));
+    return dates.every(Boolean) ? Math.max(...dates) - oeufs.get('oeuf-1') : null;
+  }
+  function formatTemps(ms) {
+    const s = Math.floor(ms / 1000), d = n => String(n).padStart(2, '0');
+    return Math.floor(s / 86400) + 'j/' + d(Math.floor(s / 3600) % 24) + 'h/' + d(Math.floor(s / 60) % 60) + 'm/' + d(s % 60) + 's';
+  }
+  const cleMembre = m => String(m.i || m.initiale || '').toUpperCase() + '|' + String(m.mot || '').trim().toLowerCase();
+  // Classement : nombre de photos secrètes trouvées par membre de l'équipage, puis le plus rapide en cas d'égalité
   function afficherClassement(liste) {
     if (liste) equipage = liste;
-    const ol = document.getElementById('classement'), cle = m => String(m.i || m.initiale || '').toUpperCase() + '|' + String(m.mot || '').trim().toLowerCase();
+    const ol = document.getElementById('classement'), cle = cleMembre;
     const score = new Map();
-    equipage.forEach(m => { const k = cle(m); if (!score.has(k)) score.set(k, { nom: String(m.i || '').charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim(), oeufs: new Set() }); });
-    const moi = bullesLocales()[0];
-    const toutes = trouvaillesPartagees.concat(moi ? oeufsTrouves().map(o => ({ initiale: String(moi.prenom || '').trim().charAt(0), mot: moi.mot, oeuf: o })) : []);
-    toutes.forEach(t => { const e = score.get(cle(t)); if (e) e.oeufs.add(t.oeuf); });
-    const tri = [...score.values()].sort((a, b) => b.oeufs.size - a.oeufs.size || a.nom.localeCompare(b.nom)).slice(0, 10);
-    ol.innerHTML = '';
+    equipage.forEach(m => { const k = cle(m); if (!score.has(k)) score.set(k, { nom: String(m.i || '').charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim(), oeufs: new Map() }); });
+    const moi = bullesLocales()[0], mesDates = datesOeufs();
+    const toutes = trouvaillesPartagees.concat(moi ? oeufsTrouves().map(o => ({ initiale: String(moi.prenom || '').trim().charAt(0), mot: moi.mot, oeuf: o, trouve_le: mesDates[o] })) : []);
+    // oeufs : id -> date de la première trouvaille (0 si inconnue)
+    toutes.forEach(t => { const e = score.get(cle(t)); if (!e) return;
+      const d = Date.parse(t.trouve_le) || 0, avant = e.oeufs.get(t.oeuf); e.oeufs.set(t.oeuf, avant && d ? Math.min(avant, d) : avant || d); });
+    score.forEach(e => { e.temps = tempsMembre(e.oeufs); });
+    const duree = e => e.temps === null ? Number.MAX_VALUE : e.temps;
+    const tri = [...score.values()].sort((a, b) => b.oeufs.size - a.oeufs.size || duree(a) - duree(b) || a.nom.localeCompare(b.nom)).slice(0, 10);
+    ol.innerHTML = ''; document.getElementById('classement-tete').hidden = !tri.length;
     if (!tri.length) { ol.innerHTML = '<p class="bulles-vide">Pas encore de membres… sois le premier !</p>'; return; }
     const max = Math.max(1, tri[0].oeufs.size), medailles = ['🥇', '🥈', '🥉'];
     tri.forEach((e, k) => {
       const n = e.oeufs.size, li = document.createElement('li');
       const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = n ? (medailles[k] || (k + 1)) : (k + 1);
       const nom = document.createElement('span'); nom.className = 'mot'; nom.textContent = e.nom;
-      const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = n + (n > 1 ? ' photos' : ' photo');
+      const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = n;
+      const temps = document.createElement('span'); temps.className = 'temps' + (e.temps === null ? ' vide' : ''); temps.textContent = e.temps === null ? '–' : formatTemps(e.temps).replace('h/', 'h/\u200b');
       const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (n / max * 100) + '%'; barre.appendChild(i);
-      li.append(rang, nom, nb, barre); ol.appendChild(li);
+      li.append(rang, nom, nb, temps, barre); ol.appendChild(li);
     });
   }
   function chargerTrouvailles() {
     if (!PARTAGE) return;
-    fetch(SUPABASE_URL + '/rest/v1/trouvailles?select=initiale,mot,oeuf', { headers: enTetes() })
-      .then(r => r.ok ? r.json() : [])
-      .then(l => { if (Array.isArray(l)) { trouvaillesPartagees = l; afficherClassement(); } })
+    fetch(SUPABASE_URL + '/rest/v1/trouvailles?select=initiale,mot,oeuf,trouve_le', { headers: enTetes() })
+      .then(r => r.ok ? r.json() : null)
+      .then(l => { if (!Array.isArray(l)) return;
+        trouvaillesPartagees = l; afficherClassement();
+        // Rattrapage : envoie les trouvailles de cet appareil absentes du partage (hors connexion, table créée après…)
+        const moi = bullesLocales()[0]; if (!moi) return;
+        const k = cleMembre({ i: String(moi.prenom || '').trim().charAt(0), mot: moi.mot }), deja = new Set(l.filter(t => cleMembre(t) === k).map(t => t.oeuf));
+        oeufsTrouves().filter(o => !deja.has(o)).forEach(envoyerTrouvaille); })
       .catch(() => {});
   }
   // Onglets Équipage / Collection / Classement
