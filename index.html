@@ -1363,7 +1363,7 @@
   }
   dlgHistoire.querySelector('.fermer-histoire').addEventListener('click', fermerHistoire);
   dlgHistoire.addEventListener('cancel', e => { e.preventDefault(); fermerHistoire(); });
-  dlgHistoire.addEventListener('click', e => { if (e.target === dlgHistoire) fermerHistoire(); });
+  // Toucher à côté du parchemin ne le ferme pas
   // Easter egg #6 « Charmeur » : gommer entièrement la photo de gauche (page « Lycée Marie Curie ») ; celle de droite prend alors toute la place
   (function gommeLycee() {
     const fig = dlgHistoire.querySelector('.photo[data-photo="2017"]'); if (!fig) return;
