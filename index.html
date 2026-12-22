@@ -334,6 +334,11 @@
   .choix label:has(input:checked) { background: linear-gradient(135deg, var(--gold), var(--pink)); color:var(--bg); border-color:transparent; }
   form.rsvp button { padding:.95rem; border:0; border-radius:14px; font-size:1.05rem; font-weight:800; cursor:pointer; color:var(--bg);
     background: linear-gradient(90deg, var(--gold), var(--pink)); font-family:inherit; }
+  .retrouver-lien { display:block; margin:.9rem auto 0; padding:.6rem .8rem; border:0; background:none; color:var(--gold); font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+  .retrouver-lien[hidden], form.rsvp[hidden] { display:none; }
+  .rsvp-info { font-weight:600; text-align:center; line-height:1.4; }
+  .rsvp-info:empty { display:none; }
+  form.rsvp button:disabled { opacity:.6; cursor:default; }
   .bulles { display:flex; flex-wrap:wrap; justify-content:center; gap:1rem .8rem; padding:.4rem 0 .6rem; }
   /* Stickers néon : jaune, rose, bleu en alternance, légèrement penchés */
   .bulle { padding:.5rem .9rem; border-radius:10px; font-weight:800; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em;
@@ -696,7 +701,7 @@
     <h2 id="t-rsvp"><span class="lettre-oeuf" data-l="C">C</span>haud pour les bêtises ?</h2>
     <form class="rsvp" id="rsvp">
       <div><label for="f-prenom">Ton prénom</label>
-        <input type="text" id="f-prenom" required autocomplete="given-name"></div>
+        <input type="text" id="f-prenom" required maxlength="60" autocomplete="given-name"></div>
       <div><label for="f-mot">Un mot pour décrire David ?</label>
         <input type="text" id="f-mot" required maxlength="40"></div>
       <fieldset><legend>Chaud pour l'After Soirée ?</legend>
@@ -705,8 +710,19 @@
           <label><input type="radio" name="after" value="Peut être"><span>Peut être</span></label>
           <label><input type="radio" name="after" value="Non"><span>Non</span></label>
         </div></fieldset>
+      <p class="rsvp-info" id="rsvp-info" role="status"></p>
       <button type="submit">Envoyer mes réponses 🎉</button>
     </form>
+    <form class="rsvp" id="retrouver" hidden>
+      <p class="rsvp-info">Retape ton prénom et le mot que tu avais choisi pour David.</p>
+      <div><label for="r-prenom">Ton prénom</label>
+        <input type="text" id="r-prenom" required maxlength="60" autocomplete="given-name"></div>
+      <div><label for="r-mot">Ton mot pour décrire David</label>
+        <input type="text" id="r-mot" required maxlength="40" autocomplete="off"></div>
+      <p class="rsvp-info" id="retrouver-info" role="status"></p>
+      <button type="submit">Retrouver mon profil</button>
+    </form>
+    <button type="button" class="retrouver-lien" id="retrouver-lien">Déjà inscrit ? Retrouver mon profil</button>
   </section>
 
   <section class="bloc" aria-labelledby="t-membres">
@@ -874,6 +890,14 @@
   const PARTAGE = !!(SUPABASE_URL && SUPABASE_CLE);
   const enTetes = () => Object.assign({ apikey: SUPABASE_CLE, 'Content-Type': 'application/json' },
     SUPABASE_CLE.startsWith('eyJ') ? { Authorization: 'Bearer ' + SUPABASE_CLE } : {});
+  // Appel d'une fonction de la base (voir supabase/profils-1-tables.sql)
+  const appeler = (nom, corps) => fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, { method: 'POST', headers: enTetes(), body: JSON.stringify(corps) })
+    .then(r => { if (!r.ok) throw new Error(nom + ' : HTTP ' + r.status); return r.json(); });
+  // Profil de l'invité : gardé en ligne, avec une copie sur le téléphone (stickers, nombre d'envois, easter eggs)
+  const CLE_PROFIL = 'anniv-david-profil', CLE_ENVOIS = 'anniv-david-envois', MAX_ENVOIS = 2;
+  const monProfil = () => localStorage.getItem(CLE_PROFIL);
+  function oublierProfil() { [CLE_PROFIL, CLE_BULLES, CLE_ENVOIS].forEach(c => localStorage.removeItem(c)); }
+  if (!monProfil()) oublierProfil(); // envois faits avant l'arrivée des profils
   let bullesPartagees = [];
   // Bande « keep out » : David / 30/01/2027 / un mot différent du formulaire à chaque fois
   function majBande(liste) {
@@ -902,7 +926,7 @@
     const cle = m => String(m.i).toUpperCase() + '|' + String(m.mot).trim().toLowerCase();
     const vues = new Set(bullesPartagees.map(cle));
     const liste = bullesPartagees.concat(locales.filter(m => !vues.has(cle(m))));
-    majBande(liste); afficherClassement(liste);
+    majBande(liste);
     bulles.innerHTML = '';
     if (!liste.length) { bulles.innerHTML = '<p class="bulles-vide">Personne pour l\'instant… sois le premier !</p>'; return; }
     liste.forEach(m => {
@@ -940,8 +964,7 @@
   // Date de chaque trouvaille : { 'oeuf-1': '2027-01-02T20:15:00.000Z', … }. Celle de l'oeuf-1 est aussi l'heure d'envoi du formulaire.
   const CLE_DATES_OEUFS = 'anniv-david-oeufs-dates';
   const datesOeufs = () => { try { return JSON.parse(localStorage.getItem(CLE_DATES_OEUFS) || '{}') || {}; } catch (e) { return {}; } };
-  let trouvaillesPartagees = []; // [{ initiale, mot, oeuf, trouve_le }]
-  let equipage = [];
+  let equipage = []; // classement en ligne : [{ i, mot, moi, oeufs: { 'oeuf-1': date } }], une ligne par profil
   function afficherCollection() {
     const zone = document.getElementById('collection'), mes = new Set(oeufsTrouves());
     const total = Math.max(NB_CASES_OEUFS, ...OEUFS.map(numOeuf));
@@ -963,18 +986,33 @@
     const n = OEUFS.filter(o => mes.has(o.id)).length;
     document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées';
   }
-  function envoyerTrouvaille(id) {
-    const moi = bullesLocales()[0]; if (!PARTAGE || !moi) return;
-    fetch(SUPABASE_URL + '/rest/v1/trouvailles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
-      body: JSON.stringify({ initiale: String(moi.prenom || '').trim().charAt(0).toUpperCase(), mot: String(moi.mot || '').trim(), oeuf: id, trouve_le: datesOeufs()[id] || null }) }).catch(() => {});
+  // Copie le profil en ligne sur le téléphone. Les easter eggs des deux côtés sont réunis, avec la date la plus ancienne.
+  function recevoirProfil(p) {
+    localStorage.setItem(CLE_PROFIL, p.id);
+    localStorage.setItem(CLE_BULLES, JSON.stringify(p.envois));
+    localStorage.setItem(CLE_ENVOIS, String(p.envois.length));
+    const dates = datesOeufs(), ids = Object.keys(p.oeufs);
+    ids.forEach(id => { const d = p.oeufs[id]; if (d && !(Date.parse(dates[id]) <= Date.parse(d))) dates[id] = d; });
+    localStorage.setItem(CLE_DATES_OEUFS, JSON.stringify(dates));
+    localStorage.setItem(CLE_OEUFS, JSON.stringify([...new Set(oeufsTrouves().concat(ids))]));
+    afficherBulles(); afficherCollection(); afficherClassement();
+  }
+  // Envoie tous les easter eggs du téléphone (aussi ceux trouvés hors connexion) et récupère ceux du profil
+  function synchroniser() {
+    const profil = monProfil(); if (!PARTAGE || !profil) return Promise.resolve();
+    const dates = datesOeufs();
+    return appeler('ajouter_trouvailles', { p_profil: profil, p_oeufs: Object.fromEntries(oeufsTrouves().map(id => [id, dates[id] || null])) })
+      .then(p => { if (monProfil() !== profil) return;
+        if (p) recevoirProfil(p); else { oublierProfil(); afficherBulles(); afficherClassement(); } // profil supprimé de la base
+        majFormulaire(); })
+      .catch(err => console.warn(err));
   }
   // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
   function debloquerOeuf(id, anim) {
     const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id)) return;
     localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
     localStorage.setItem(CLE_DATES_OEUFS, JSON.stringify(Object.assign(datesOeufs(), { [id]: new Date().toISOString() })));
-    // À l'envoi du formulaire (oeuf-1), on partage aussi les easter eggs trouvés avant
-    (id === 'oeuf-1' ? mes.concat(id) : [id]).forEach(envoyerTrouvaille);
+    synchroniser();
     afficherCollection(); afficherClassement();
     const o = OEUFS.find(o => o.id === id); montrerCarteOeuf(o, numOeuf(o), true, anim);
   }
@@ -1127,21 +1165,20 @@
     const s = Math.floor(ms / 1000), d = n => String(n).padStart(2, '0');
     return Math.floor(s / 86400) + 'j/' + d(Math.floor(s / 3600) % 24) + 'h/' + d(Math.floor(s / 60) % 60) + 'm/' + d(s % 60) + 's';
   }
-  const cleMembre = m => String(m.i || m.initiale || '').toUpperCase() + '|' + String(m.mot || '').trim().toLowerCase();
   // Classement : nombre de photos secrètes trouvées par membre de l'équipage, puis le plus rapide en cas d'égalité
   function afficherClassement(liste) {
     if (liste) equipage = liste;
-    const ol = document.getElementById('classement'), cle = cleMembre;
-    const score = new Map();
-    equipage.forEach(m => { const k = cle(m); if (!score.has(k)) score.set(k, { nom: String(m.i || '').charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim(), oeufs: new Map() }); });
+    // Ma ligne : ce qui est en ligne + ce qui est sur ce téléphone
     const moi = bullesLocales()[0], mesDates = datesOeufs();
-    const toutes = trouvaillesPartagees.concat(moi ? oeufsTrouves().map(o => ({ initiale: String(moi.prenom || '').trim().charAt(0), mot: moi.mot, oeuf: o, trouve_le: mesDates[o] })) : []);
-    // oeufs : id -> date de la première trouvaille (0 si inconnue)
-    toutes.forEach(t => { const e = score.get(cle(t)); if (!e) return;
-      const d = Date.parse(t.trouve_le) || 0, avant = e.oeufs.get(t.oeuf); e.oeufs.set(t.oeuf, avant && d ? Math.min(avant, d) : avant || d); });
-    score.forEach(e => { e.temps = tempsMembre(e.oeufs); });
+    const lignes = moi && !equipage.some(m => m.moi) ? equipage.concat({ i: moi.prenom, mot: moi.mot, moi: true, oeufs: {} }) : equipage;
+    const ol = document.getElementById('classement');
+    const scores = lignes.map(m => {
+      const oeufs = new Map(Object.entries(m.oeufs).map(([id, d]) => [id, Date.parse(d) || 0])); // id -> date de la trouvaille (0 si inconnue)
+      if (m.moi && moi) oeufsTrouves().forEach(id => { const d = Date.parse(mesDates[id]) || 0, avant = oeufs.get(id); oeufs.set(id, avant && d ? Math.min(avant, d) : avant || d); });
+      return { nom: String(m.i || '').trim().charAt(0).toUpperCase() + '. ' + String(m.mot || '').trim(), oeufs, temps: tempsMembre(oeufs) };
+    });
     const duree = e => e.temps === null ? Number.MAX_VALUE : e.temps;
-    const tri = [...score.values()].sort((a, b) => b.oeufs.size - a.oeufs.size || duree(a) - duree(b) || a.nom.localeCompare(b.nom)).slice(0, 10);
+    const tri = scores.sort((a, b) => b.oeufs.size - a.oeufs.size || duree(a) - duree(b) || a.nom.localeCompare(b.nom)).slice(0, 10);
     // La colonne Temps n'apparaît qu'à partir du moment où un membre a tout trouvé
     const unFini = tri.some(e => e.temps !== null);
     document.getElementById('classement-zone').classList.toggle('sans-temps', !unFini);
@@ -1159,17 +1196,9 @@
       li.append(rang, nom, nb, temps, barre); ol.appendChild(li);
     });
   }
-  function chargerTrouvailles() {
+  function chargerClassement() {
     if (!PARTAGE) return;
-    fetch(SUPABASE_URL + '/rest/v1/trouvailles?select=initiale,mot,oeuf,trouve_le', { headers: enTetes() })
-      .then(r => r.ok ? r.json() : null)
-      .then(l => { if (!Array.isArray(l)) return;
-        trouvaillesPartagees = l; afficherClassement();
-        // Rattrapage : envoie les trouvailles de cet appareil absentes du partage (hors connexion, table créée après…)
-        const moi = bullesLocales()[0]; if (!moi) return;
-        const k = cleMembre({ i: String(moi.prenom || '').trim().charAt(0), mot: moi.mot }), deja = new Set(l.filter(t => cleMembre(t) === k).map(t => t.oeuf));
-        oeufsTrouves().filter(o => !deja.has(o)).forEach(envoyerTrouvaille); })
-      .catch(() => {});
+    appeler('classement', { p_profil: monProfil() }).then(afficherClassement).catch(err => console.warn(err));
   }
   // Onglets Équipage / Collection / Classement
   document.querySelectorAll('.onglets [role="tab"]').forEach(t => t.addEventListener('click', () => {
@@ -1183,11 +1212,10 @@
       .then(l => { if (Array.isArray(l)) { bullesPartagees = l.map(x => ({ i: x.initiale, mot: x.mot })); afficherBulles(); } })
       .catch(err => console.warn(err));
   }
-  afficherBulles(); chargerBulles(); afficherCollection(); chargerTrouvailles();
+  afficherBulles(); chargerBulles(); afficherCollection(); afficherClassement();
 
   // Formulaire invité : crée la bulle du participant (aucun message envoyé)
-  // Limite : 2 envois maximum par appareil
-  const MAX_ENVOIS = 2, CLE_ENVOIS = 'anniv-david-envois';
+  // Limite : 2 envois maximum par profil, vérifiée aussi par la base
   const nbEnvois = () => parseInt(localStorage.getItem(CLE_ENVOIS) || '0', 10) || 0;
   function bloquerSiLimite() {
     if (nbEnvois() < MAX_ENVOIS) return false;
@@ -1196,38 +1224,59 @@
     document.getElementById('rsvp').replaceChildren(fin);
     return true;
   }
-  bloquerSiLimite();
+  const formRsvp = document.getElementById('rsvp'), formRetrouver = document.getElementById('retrouver'), lienRetrouver = document.getElementById('retrouver-lien');
+  // Le lien « Retrouver mon profil » n'est utile que si ce téléphone n'a pas encore de profil
+  function majFormulaire() { bloquerSiLimite(); if (monProfil()) montrerRetrouver(false); lienRetrouver.hidden = !!monProfil(); }
+  function montrerRetrouver(oui) {
+    formRsvp.hidden = oui; formRetrouver.hidden = !oui;
+    lienRetrouver.textContent = oui ? 'Retour au formulaire' : 'Déjà inscrit ? Retrouver mon profil';
+  }
+  function direMerci(texte) {
+    if (nbEnvois() >= MAX_ENVOIS) return;
+    const ok = document.createElement('p'); ok.className = 'merci'; ok.textContent = texte;
+    formRsvp.prepend(ok); setTimeout(() => ok.remove(), 4000);
+  }
+  const PAS_DE_RESEAU = 'Ça n’a pas marché. Vérifie ta connexion et réessaie.';
+  lienRetrouver.addEventListener('click', () => {
+    const oui = formRetrouver.hidden;
+    if (oui) ['prenom', 'mot'].forEach(c => { document.getElementById('r-' + c).value = document.getElementById('f-' + c).value; });
+    document.getElementById('retrouver-info').textContent = ''; montrerRetrouver(oui);
+  });
+  formRetrouver.addEventListener('submit', e => {
+    e.preventDefault();
+    const info = document.getElementById('retrouver-info'), bouton = formRetrouver.querySelector('button');
+    info.textContent = ''; bouton.disabled = true;
+    appeler('retrouver_profil', { p_prenom: document.getElementById('r-prenom').value, p_mot: document.getElementById('r-mot').value }).then(p => {
+      if (!p) { info.textContent = 'Aucun profil avec ce prénom et ce mot. Vérifie l’orthographe.'; return; }
+      recevoirProfil(p); majFormulaire(); synchroniser().then(chargerClassement);
+      direMerci('Content de te revoir ' + p.envois[0].prenom + ' ! 🎉'); confetti();
+      document.getElementById('tab-collection').click();
+      document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(err => { console.warn(err); info.textContent = PAS_DE_RESEAU; }).finally(() => { bouton.disabled = false; });
+  });
+  majFormulaire(); synchroniser().then(chargerClassement);
   document.getElementById('rsvp').addEventListener('submit', e => {
     e.preventDefault();
     if (bloquerSiLimite()) return;
     const v = id => document.getElementById(id).value.trim();
     const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
     const after = (document.querySelector('input[name="after"]:checked') || {}).value || '';
-    // Réponse complète (prénom, mot, After) gardée dans la table privée « reponses » (écriture seule, invisible des invités)
-    if (PARTAGE) fetch(SUPABASE_URL + '/rest/v1/reponses', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
-      body: JSON.stringify({ prenom: prenom.slice(0, 60), mot, after }) })
-      .then(r => { if (!r.ok) return r.text().then(t => { throw new Error('Envoi réponses : HTTP ' + r.status + ' ' + t); }); })
-      .catch(err => console.warn(err));
-    // La bulle est toujours gardée sur l'appareil, et envoyée au partage si configuré
-    localStorage.setItem(CLE_BULLES, JSON.stringify(bullesLocales().concat({ prenom, mot })));
-    if (PARTAGE) {
-      fetch(SUPABASE_URL + '/rest/v1/bulles', { method: 'POST', headers: Object.assign(enTetes(), { Prefer: 'return=minimal' }),
-        body: JSON.stringify({ initiale: prenom.charAt(0).toUpperCase(), mot }) })
-        .then(r => { if (!r.ok) return r.text().then(t => { throw new Error('Envoi Supabase : HTTP ' + r.status + ' ' + t); }); chargerBulles(); })
-        .catch(err => console.warn(err));
-    }
-    localStorage.setItem(CLE_ENVOIS, String(nbEnvois() + 1));
-    afficherBulles();
-    // Easter egg #1 : se débloque en envoyant le formulaire
-    if (!oeufsTrouves().includes('oeuf-1')) debloquerOeuf('oeuf-1'); else confetti();
-    const form = e.target;
-    if (!bloquerSiLimite()) {
-      form.reset();
-      const ok = document.createElement('p'); ok.className = 'merci';
-      ok.textContent = 'Merci ' + prenom + ' ! Ton sticker est dans « Membre des bêtises » 🎉';
-      form.prepend(ok); setTimeout(() => ok.remove(), 4000);
-    }
-    document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const info = document.getElementById('rsvp-info'), bouton = formRsvp.querySelector('button[type=submit]');
+    info.textContent = ''; bouton.disabled = true;
+    // Rien n'est compté sur le téléphone tant que la base n'a pas confirmé : si le réseau coupe, l'invité peut réessayer
+    appeler('envoyer_formulaire', { p_profil: monProfil(), p_prenom: prenom, p_mot: mot, p_after: after }).then(rep => {
+      if (rep.etat === 'existe') { info.textContent = monProfil() ? 'Ce prénom et ce mot sont déjà pris. Choisis un autre mot.'
+        : 'Un profil existe déjà avec ce prénom et ce mot. Si c’est toi, touche « Retrouver mon profil » juste en dessous. Sinon, choisis un autre mot.'; return; }
+      recevoirProfil(rep.profil);
+      if (rep.etat === 'ok') {
+        formRsvp.reset();
+        // Easter egg #1 : se débloque en envoyant le formulaire
+        if (!oeufsTrouves().includes('oeuf-1')) debloquerOeuf('oeuf-1'); else confetti();
+        direMerci('Merci ' + prenom + ' ! Ton sticker est dans « Membre des bêtises » 🎉');
+      }
+      majFormulaire(); chargerBulles(); synchroniser().then(chargerClassement);
+      document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(err => { console.warn(err); info.textContent = PAS_DE_RESEAU; }).finally(() => { bouton.disabled = false; });
   });
 
 
