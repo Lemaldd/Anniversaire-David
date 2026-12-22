@@ -876,6 +876,8 @@
       texte:"Bien joué Sherlock, c’est plus aesthetic comme ça. J’espère que tu as compris la logique au lieu de simplement tenter au hasard.\nOn n’est pas au casino même si de l’argent de ta part me ferait plaisir." },
     { id:'oeuf-6', num:6, titre:'Charmeur', image:'img/oeufs/oeuf-6.webp', cadrage:'50% 35%',
       texte:"Merci de m’aider à l’oublier. En plus elle est guez maintenant. Mais bon tu connais les bails :\n« Hasta la Vista Baby »" },
+    { id:'oeuf-7', num:7, titre:'Danseur', video:'img/oeufs/oeuf-7.mp4', image:'img/oeufs/oeuf-7.webp', musique:'img/oeufs/oeuf-7.mp3', cadrage:'50% 25%',
+      texte:"En vrai on est tellement bien en étant complètement ravagé.\nHakuna Matata !" },
   ];
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   const NB_CASES_OEUFS = 8;
@@ -921,7 +923,7 @@
     if (o.video && !(vignette && o.image)) {
       m = document.createElement('video'); m.src = o.video; m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = true;
       m.setAttribute('playsinline', ''); if (o.image) m.poster = o.image;
-      if (!vignette) { m.controls = true; m.muted = false; }
+      if (!vignette && !o.musique) { m.controls = true; m.muted = false; }
     } else {
       m = document.createElement('img'); m.src = o.image; m.alt = o.titre || ''; if (vignette) m.loading = 'lazy';
     }
@@ -934,6 +936,7 @@
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
     document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
     zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
+    if (o.musique) jouerMusiqueOeuf(o.musique, m);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
     carte.classList.remove('boom', 'sort', 'secousse', 'eclair');
@@ -989,8 +992,21 @@
       if (t - t0 < 1900 || fusees.length || etincelles.length) requestAnimationFrame(frame); else x.clearRect(0, 0, W, H);
     })(t0);
   }
+  // Musique de fond d'une carte (à la place du son de la vidéo) ; toucher la vidéo met en pause ou relance
+  let musiqueOeuf = null;
+  function jouerMusiqueOeuf(src, media) {
+    arreterMusiqueOeuf();
+    const a = musiqueOeuf = new Audio(src); a.loop = true; a.volume = .85;
+    const lancer = () => { if (musiqueOeuf === a) { const p = a.play(); if (p) p.catch(() => {}); } };
+    const p = a.play();
+    // navigateur qui bloque le son sans geste (iPhone) : il démarre dès que le doigt se lève ou au premier toucher
+    if (p) p.catch(() => { const g = () => { removeEventListener('pointerup', g, true); lancer(); }; addEventListener('pointerup', g, true); });
+    media.style.cursor = 'pointer';
+    media.addEventListener('click', () => { if (musiqueOeuf !== a) return; if (a.paused) lancer(); else a.pause(); });
+  }
+  function arreterMusiqueOeuf() { if (musiqueOeuf) { musiqueOeuf.pause(); musiqueOeuf = null; } }
   function fermerCarteOeuf() {
-    const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; dispatchEvent(new Event('carte-oeuf-fermee'));
+    const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
     const v = carte.querySelector('video'); if (v) v.pause();
   }
   document.getElementById('carte-oeuf-fermer').addEventListener('click', fermerCarteOeuf);
@@ -1383,9 +1399,30 @@
   function rendreSecouable(carte) {
     carte.classList.add('secouable');
     let x0 = null, y0 = 0, px = 0, vx = 0;
-    carte.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; px = e.clientX; vx = 0; carte.classList.add('tenue'); carte.setPointerCapture(e.pointerId); e.preventDefault(); });
+    // Easter egg #7 « Danseur » : secouer la case (des allers-retours) pendant 3 secondes
+    let ax = 0, ay = 0, sx = 0, sy = 0, rx = 0, ry = 0, tRetour = 0, tPrec = 0, secoue = 0;
+    const retourne = (d, s, r, axe) => { // changement de sens après au moins 12 px dans le même sens
+      if (!d) return [s, r, false];
+      const sg = Math.sign(d);
+      if (sg === s) return [s, r + Math.abs(d), false];
+      return [sg, Math.abs(d), r >= 12];
+    };
+    carte.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; px = e.clientX; vx = 0; carte.classList.add('tenue'); carte.setPointerCapture(e.pointerId); e.preventDefault();
+      ax = e.clientX; ay = e.clientY; sx = sy = rx = ry = 0; tRetour = 0; tPrec = performance.now(); secoue = 0; });
     carte.addEventListener('pointermove', e => {
       if (x0 === null) return;
+      const t = performance.now(); let okx, oky;
+      [sx, rx, okx] = retourne(e.clientX - ax, sx, rx); [sy, ry, oky] = retourne(e.clientY - ay, sy, ry); ax = e.clientX; ay = e.clientY;
+      if (okx || oky) tRetour = t;
+      if (tRetour && t - tRetour < 450) secoue += t - tPrec; else if (t - tRetour > 900) secoue = 0; // ça secoue encore ? sinon on recommence
+      tPrec = t;
+      if (secoue >= 3000) {
+        secoue = -1e9; x0 = null; carte.classList.remove('tenue'); carte.style.transform = '';
+        dlgEpisode.close(); // la carte doit passer devant : on referme la case agrandie
+        const o = OEUFS.find(o => o.id === 'oeuf-7');
+        if (oeufsTrouves().includes('oeuf-7')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-7');
+        return;
+      }
       vx = vx * .6 + (e.clientX - px) * .4; px = e.clientX;
       const dx = e.clientX - x0, dy = e.clientY - y0;
       const rot = Math.max(-25, Math.min(25, dx * .08 + vx * .9));
