@@ -70,9 +70,7 @@
   .prenom-david .note-prenom { display:block; font-size:.4em; font-weight:600; letter-spacing:.04em; opacity:.85; margin-top:-.15em; text-transform:none; }
   .prenom-david.long { font-size:.85em; line-height:1.1; }
   .ajout-david { position:absolute; left:100%; top:50%; transform:translateY(-50%); display:flex; align-items:center; padding-left:.08em; }
-  .curseur-david { all:unset; cursor:text; display:block; padding:.15em .25em; }
-  .curseur-david::before { content:''; display:block; width:.06em; min-width:2px; height:.8em; background:currentColor; border-radius:2px; opacity:.85; animation:curseur-clignote 1.05s steps(1) infinite; }
-  @keyframes curseur-clignote { 50% { opacity:0; } }
+  .curseur-david { all:unset; display:block; width:1.3em; height:.95em; -webkit-tap-highlight-color:transparent; } /* zone invisible : rien ne se voit avant de toucher */
   .curseur-david[hidden] { display:none; }
   .nom-david.alterne .curseur-david { visibility:hidden; }
   .champ-david { position:relative; }
@@ -81,7 +79,6 @@
   .champ-david.raté input { animation: champ-secoue .4s; border-color:#ff6b6b; }
   @keyframes champ-secoue { 20%, 60% { transform:translateX(-6px); } 40%, 80% { transform:translateX(6px); } }
   .erreur-david { position:absolute; left:0; top:100%; margin-top:.35rem; white-space:nowrap; font-size:max(15px, .24em); font-weight:700; letter-spacing:0; color:#ffd2c4; text-shadow:0 2px 6px rgba(0,0,0,.8); }
-  @media (prefers-reduced-motion: reduce) { .curseur-david::before { animation:none; } }
   #countdown { display:flex; gap: clamp(.6rem, 3vw, 1.5rem); }
   /* Jours+heures et minutes+secondes regroupés ; glisser une case à gauche révèle ce qu'il y a derrière */
   .groupe { position:relative; border-radius:18px; overflow:hidden; }
