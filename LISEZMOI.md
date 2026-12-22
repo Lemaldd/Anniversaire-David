@@ -15,4 +15,4 @@
 - **Android** : ouvrez le lien dans Chrome, menu ⋮ > « Ajouter à l'écran d'accueil » > « Installer ».
 - **iPhone** : ouvrez le lien dans Safari, bouton Partager > « Sur l'écran d'accueil ».
 
-Le compte à rebours vise le samedi 30 janvier 2027 à minuit (heure de Paris).
+Le compte à rebours vise le samedi 6 février 2027 à minuit (heure de Paris).

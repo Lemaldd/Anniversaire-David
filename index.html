@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Anniversaire David 25 ans</title>
-<meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 30 janvier 2027. Style disco 70's : fond prune avec rayons qui tournent, dégradé jaune, orange et rose.">
-<meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 30 janvier 2027">
+<meta name="claude:search" content="Invitation d'anniversaire animée : un pourcentage de chargement monte jusqu'à 100 %, puis le titre Anniversaire David 25 ans apparaît avec des confettis et un compte à rebours jusqu'au 6 février 2027. Style disco 70's : fond prune avec rayons qui tournent, dégradé jaune, orange et rose.">
+<meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 6 février 2027">
 <meta name="theme-color" content="#1e0b1f">
 <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&display=swap">
@@ -614,7 +614,7 @@
 </div>
 <main id="main">
   <div class="titre"><img class="photo-david" src="img/david.webp" alt=""><img class="photo-david" src="img/david.webp" alt="" style="opacity:0"><h1><span class="age">25 <span class="lettre-oeuf" data-l="A">A</span>NS</span><span class="nom-david"><span class="prenom-david">DAVID</span><span class="ajout-david"><button type="button" class="curseur-david" aria-label="Ajouter un texte à côté de David"></button><form class="champ-david" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Texte à ajouter après David" enterkeyhint="done"><span class="erreur-david" aria-live="polite"></span></form></span></span></h1></div>
-  <div class="croix" aria-label="Samedi 30 janvier 2027">
+  <div class="croix" aria-label="Samedi 6 février 2027">
     <div class="bande"><div class="bande-int"><div class="bande-piste" id="bande"></div></div><i class="poignee" aria-hidden="true"></i></div>
     <div class="bande bande-2" aria-hidden="true"><div class="bande-int"><div class="bande-piste" id="bande2"></div></div><i class="poignee"></i></div>
   </div>
@@ -643,7 +643,7 @@
       <div class="case case-quand histo-c">
         <p class="q">Quand ?</p>
         <h3 class="titre-histo">Fête d'anniversaire</h3>
-        <p><strong>Le 30 Janvier 2027</strong></p>
+        <p><strong>Le 6 Février 2027</strong></p>
       </div>
       <div class="case case-rat">
         <img class="fond-rat" src="img/fond-rat.webp" alt="" aria-hidden="true">
@@ -877,8 +877,8 @@
   const wa = document.getElementById('lien-whatsapp');
   if (LIEN_WHATSAPP) wa.href = LIEN_WHATSAPP; else { wa.classList.add('off'); wa.lastChild.textContent = 'Groupe WhatsApp (bientôt)'; }
 
-  // Ajout agenda : samedi 30 janvier 2027, 21h (Paris) = 20h UTC, jusqu'à 4h du matin
-  const EV = { titre: 'Anniversaire David 25 ans', debut: '20270130T200000Z', fin: '20270131T030000Z',
+  // Ajout agenda : samedi 6 février 2027, 21h (Paris) = 20h UTC, jusqu'à 4h du matin
+  const EV = { titre: 'Anniversaire David 25 ans', debut: '20270206T200000Z', fin: '20270207T030000Z',
     lieu: LIEU_ETAPE_1 || 'Paris', details: 'Étape 1 : RDV 21h. Étape 2 : Carnage au bar (activité surprise). Étape 3 : Bar dansant ou ça flop ? (Grands Boulevards) ' + SITE_URL };
   document.getElementById('lien-gcal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
     + '&text=' + encodeURIComponent(EV.titre) + '&dates=' + EV.debut + '/' + EV.fin
@@ -899,14 +899,14 @@
   function oublierProfil() { [CLE_PROFIL, CLE_BULLES, CLE_ENVOIS].forEach(c => localStorage.removeItem(c)); }
   if (!monProfil()) oublierProfil(); // envois faits avant l'arrivée des profils
   let bullesPartagees = [];
-  // Bande « keep out » : David / 30/01/2027 / un mot différent du formulaire à chaque fois
+  // Bande « keep out » : David / 06/02/2027 / un mot différent du formulaire à chaque fois
   function majBande(liste) {
     const piste = document.getElementById('bande');
     let mots = liste.map(m => String(m.mot || '').trim()).filter(Boolean);
     if (!mots.length) mots = ['Le Splendide'];
     while (mots.length < 4) mots = mots.concat(mots);
     const morceaux = [];
-    mots.forEach(mot => morceaux.push('David', '30/01/2027', mot));
+    mots.forEach(mot => morceaux.push('David', '06/02/2027', mot));
     piste.innerHTML = '';
     [0, 1].forEach(() => morceaux.forEach(t => { const sp = document.createElement('span'); sp.textContent = t; piste.appendChild(sp); }));
     piste.style.setProperty('--duree', Math.max(18, mots.length * 6) + 's');
@@ -914,7 +914,7 @@
     const piste2 = document.getElementById('bande2');
     const mots2 = mots.slice(Math.ceil(mots.length / 2)).concat(mots.slice(0, Math.ceil(mots.length / 2)));
     const morceaux2 = [];
-    mots2.forEach(mot => morceaux2.push('David', '30/01/2027', mot));
+    mots2.forEach(mot => morceaux2.push('David', '06/02/2027', mot));
     piste2.innerHTML = '';
     [0, 1].forEach(() => morceaux2.forEach(t => { const sp = document.createElement('span'); sp.textContent = t; piste2.appendChild(sp); }));
     piste2.style.setProperty('--duree', Math.max(18, mots.length * 6) + 's');
@@ -1280,8 +1280,8 @@
   });
 
 
-  // Cible : 30 janvier 2027 à 00:00, heure de Paris (UTC+1 en hiver)
-  const TARGET = new Date('2027-01-30T00:00:00+01:00').getTime();
+  // Cible : 6 février 2027 à 00:00, heure de Paris (UTC+1 en hiver)
+  const TARGET = new Date('2027-02-06T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
   const DURATION = 1300; let start = null;
   function load(t) {
