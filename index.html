@@ -1551,36 +1551,25 @@
   function rendreSecouable(carte) {
     carte.classList.add('secouable');
     let x0 = null, y0 = 0, px = 0, vx = 0;
-    // Easter egg #7 « Danseur » : secouer la case (des allers-retours) pendant 3 secondes
-    let ax = 0, ay = 0, sx = 0, sy = 0, rx = 0, ry = 0, tRetour = 0, tPrec = 0, secoue = 0;
-    const retourne = (d, s, r, axe) => { // changement de sens après au moins 12 px dans le même sens
-      if (!d) return [s, r, false];
-      const sg = Math.sign(d);
-      if (sg === s) return [s, r + Math.abs(d), false];
-      return [sg, Math.abs(d), r >= 12];
-    };
+    // Easter egg #7 « Danseur » : garder la case saisie pendant 3 secondes (qu'on la bouge ou non)
+    let tenue3s = 0;
     carte.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; px = e.clientX; vx = 0; carte.classList.add('tenue'); carte.setPointerCapture(e.pointerId); e.preventDefault();
-      ax = e.clientX; ay = e.clientY; sx = sy = rx = ry = 0; tRetour = 0; tPrec = performance.now(); secoue = 0; });
-    carte.addEventListener('pointermove', e => {
-      if (x0 === null) return;
-      const t = performance.now(); let okx, oky;
-      [sx, rx, okx] = retourne(e.clientX - ax, sx, rx); [sy, ry, oky] = retourne(e.clientY - ay, sy, ry); ax = e.clientX; ay = e.clientY;
-      if (okx || oky) tRetour = t;
-      if (tRetour && t - tRetour < 450) secoue += t - tPrec; else if (t - tRetour > 900) secoue = 0; // ça secoue encore ? sinon on recommence
-      tPrec = t;
-      if (secoue >= 3000) {
-        secoue = -1e9; x0 = null; carte.classList.remove('tenue'); carte.style.transform = '';
+      clearTimeout(tenue3s);
+      tenue3s = setTimeout(() => {
+        if (x0 === null) return;
+        x0 = null; carte.classList.remove('tenue'); carte.style.transform = '';
         dlgEpisode.close(); // la carte doit passer devant : on referme la case agrandie
         const o = OEUFS.find(o => o.id === 'oeuf-7');
         if (oeufsTrouves().includes('oeuf-7')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-7');
-        return;
-      }
+      }, 3000); });
+    carte.addEventListener('pointermove', e => {
+      if (x0 === null) return;
       vx = vx * .6 + (e.clientX - px) * .4; px = e.clientX;
       const dx = e.clientX - x0, dy = e.clientY - y0;
       const rot = Math.max(-25, Math.min(25, dx * .08 + vx * .9));
       carte.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot + 'deg)';
     });
-    const lacher = () => { if (x0 === null) return; x0 = null; carte.classList.remove('tenue'); carte.style.transform = ''; };
+    const lacher = () => { clearTimeout(tenue3s); if (x0 === null) return; x0 = null; carte.classList.remove('tenue'); carte.style.transform = ''; };
     carte.addEventListener('pointerup', lacher); carte.addEventListener('pointercancel', lacher);
   }
   // Cases du compte à rebours : jours/heures se glisse vers la gauche (GIF), minutes/secondes vers la droite (citation).
