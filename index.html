@@ -350,26 +350,26 @@
     color:var(--muted); background:transparent; }
   .onglets button[aria-selected="true"] { color:var(--bg); background: linear-gradient(90deg, var(--gold), var(--pink)); }
   .classement { list-style:none; margin:0 auto; padding:0; max-width:560px; display:grid; gap:.5rem; }
-  .classement li, .classement-tete { display:grid; grid-template-columns:2.2rem minmax(0, 1fr) 8.6rem 4.4rem; align-items:center; gap:.7rem; }
+  .classement li, .classement-tete { display:grid; grid-template-columns:2.2rem minmax(0, 1fr) 4.4rem 8.6rem; align-items:center; gap:.7rem; }
   .classement li { padding:.6rem .9rem; border-radius:12px;
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); }
   .classement .rang { font-weight:900; font-size:1.1rem; text-align:center; color:var(--muted); }
   .classement .mot { font-weight:800; text-transform:uppercase; letter-spacing:.04em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .classement .nb { font-weight:800; font-size:.85rem; color:var(--muted); white-space:nowrap; }
-  .classement .temps { font-weight:800; font-size:.85rem; color:var(--gold); white-space:nowrap; text-align:center; font-variant-numeric:tabular-nums; }
+  .classement .temps { font-weight:800; font-size:.85rem; color:var(--gold); white-space:nowrap; text-align:right; font-variant-numeric:tabular-nums; }
   .classement .temps.vide { color:var(--muted); opacity:.6; }
-  .classement .nb { text-align:right; }
+  .classement .nb { text-align:center; }
   .classement-tete { max-width:560px; margin:0 auto .4rem; padding:0 calc(.9rem + 1px); color:var(--muted); font-size:.75rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
   .classement-tete[hidden] { display:none; }
   .classement-tete :nth-child(3) { text-align:center; } .classement-tete :nth-child(4) { text-align:right; }
   @media (max-width:700px) {
-    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 6.7rem 2.9rem; gap:.5rem; }
+    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 6.7rem; gap:.5rem; }
     .classement li { padding:.6rem .7rem; } .classement-tete { padding:0 calc(.7rem + 1px); font-size:.66rem; letter-spacing:.02em; }
     .classement .mot { white-space:normal; overflow-wrap:anywhere; font-size:.88rem; line-height:1.15; letter-spacing:.02em; }
     .classement .temps { font-size:.76rem; } .classement .nb .unite { display:none; }
   }
   @media (max-width:359px) { /* petits téléphones : le temps passe sur 2 lignes pour laisser la place au nom */
-    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 4.2rem 2.9rem; }
+    .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 4.2rem; }
     .classement .temps { white-space:normal; }
   }
   .classement .barre { grid-column:2 / -1; height:4px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
@@ -727,7 +727,7 @@
       <p class="classement-note">Des photos secrètes se cachent dans l'appli. Trouve-les pour les collectionner&nbsp;!</p>
     </div>
     <div id="classement-zone" role="tabpanel" aria-labelledby="tab-classement" hidden>
-      <div class="classement-tete" id="classement-tete" aria-hidden="true"><span></span><span>Membre</span><span>Temps</span><span>Photos</span></div>
+      <div class="classement-tete" id="classement-tete" aria-hidden="true"><span></span><span>Membre</span><span>Photos</span><span>Temps</span></div>
       <ol class="classement" id="classement"></ol>
       <p class="classement-note">Le temps s'affiche quand les 8 photos secrètes sont trouvées&nbsp;: de l'envoi du formulaire au dernier easter egg.</p>
     </div>
@@ -1149,7 +1149,7 @@
       const unite = document.createElement('span'); unite.className = 'unite'; unite.textContent = n > 1 ? ' photos' : ' photo'; nb.appendChild(unite);
       const temps = document.createElement('span'); temps.className = 'temps' + (e.temps === null ? ' vide' : ''); temps.textContent = e.temps === null ? '–' : formatTemps(e.temps).replace('h/', 'h/\u200b');
       const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (n / max * 100) + '%'; barre.appendChild(i);
-      li.append(rang, nom, temps, nb, barre); ol.appendChild(li);
+      li.append(rang, nom, nb, temps, barre); ol.appendChild(li);
     });
   }
   function chargerTrouvailles() {
