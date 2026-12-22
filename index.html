@@ -372,6 +372,10 @@
     .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 4.2rem; }
     .classement .temps { white-space:normal; }
   }
+  /* Personne n'a encore trouvé les 8 : pas de colonne Temps */
+  .sans-temps .classement li, .sans-temps .classement-tete { grid-template-columns:2.2rem minmax(0, 1fr) 4.4rem; }
+  .sans-temps .temps, .sans-temps .classement-tete :nth-child(4) { display:none; }
+  .sans-temps .classement .nb, .sans-temps .classement-tete :nth-child(3) { text-align:right; }
   .classement .barre { grid-column:2 / -1; height:4px; border-radius:4px; background:rgba(255,255,255,.08); overflow:hidden; }
   .classement .barre i { display:block; height:100%; background: linear-gradient(90deg, var(--gold), var(--pink)); }
   .classement li:nth-child(1) { border-color:rgba(255,215,106,.6); box-shadow:0 0 12px rgba(255,215,106,.25); }
@@ -729,7 +733,7 @@
     <div id="classement-zone" role="tabpanel" aria-labelledby="tab-classement" hidden>
       <div class="classement-tete" id="classement-tete" aria-hidden="true"><span></span><span>Membre</span><span>Photos</span><span>Temps</span></div>
       <ol class="classement" id="classement"></ol>
-      <p class="classement-note">Le temps s'affiche quand les 8 photos secrètes sont trouvées&nbsp;: de l'envoi du formulaire au dernier easter egg.</p>
+      <p class="classement-note" id="classement-note">Le temps s'affiche quand les 8 photos secrètes sont trouvées&nbsp;: de l'envoi du formulaire au dernier easter egg.</p>
     </div>
   </section>
 
@@ -1138,6 +1142,12 @@
     score.forEach(e => { e.temps = tempsMembre(e.oeufs); });
     const duree = e => e.temps === null ? Number.MAX_VALUE : e.temps;
     const tri = [...score.values()].sort((a, b) => b.oeufs.size - a.oeufs.size || duree(a) - duree(b) || a.nom.localeCompare(b.nom)).slice(0, 10);
+    // La colonne Temps n'apparaît qu'à partir du moment où un membre a tout trouvé
+    const unFini = tri.some(e => e.temps !== null);
+    document.getElementById('classement-zone').classList.toggle('sans-temps', !unFini);
+    document.getElementById('classement-note').textContent = unFini
+      ? "Le temps s'affiche quand les 8 photos secrètes sont trouvées\u00a0: de l'envoi du formulaire au dernier easter egg."
+      : 'Nombre de photos secrètes trouvées par membre';
     ol.innerHTML = ''; document.getElementById('classement-tete').hidden = !tri.length;
     if (!tri.length) { ol.innerHTML = '<p class="bulles-vide">Pas encore de membres… sois le premier !</p>'; return; }
     const max = Math.max(1, tri[0].oeufs.size), medailles = ['🥇', '🥈', '🥉'];
