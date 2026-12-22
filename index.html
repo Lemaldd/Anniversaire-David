@@ -366,7 +366,7 @@
     .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 6.7rem; gap:.5rem; }
     .classement li { padding:.6rem .7rem; } .classement-tete { padding:0 calc(.7rem + 1px); font-size:.66rem; letter-spacing:.02em; }
     .classement .mot { white-space:normal; overflow-wrap:anywhere; font-size:.88rem; line-height:1.15; letter-spacing:.02em; }
-    .classement .temps { font-size:.76rem; } .classement .nb .unite { display:none; }
+    .classement .temps { font-size:.76rem; }
   }
   @media (max-width:359px) { /* petits téléphones : le temps passe sur 2 lignes pour laisser la place au nom */
     .classement li, .classement-tete { grid-template-columns:1.7rem minmax(0, 1fr) 2.9rem 4.2rem; }
@@ -1146,7 +1146,6 @@
       const rang = document.createElement('span'); rang.className = 'rang'; rang.textContent = n ? (medailles[k] || (k + 1)) : (k + 1);
       const nom = document.createElement('span'); nom.className = 'mot'; nom.textContent = e.nom;
       const nb = document.createElement('span'); nb.className = 'nb'; nb.textContent = n;
-      const unite = document.createElement('span'); unite.className = 'unite'; unite.textContent = n > 1 ? ' photos' : ' photo'; nb.appendChild(unite);
       const temps = document.createElement('span'); temps.className = 'temps' + (e.temps === null ? ' vide' : ''); temps.textContent = e.temps === null ? '–' : formatTemps(e.temps).replace('h/', 'h/\u200b');
       const barre = document.createElement('span'); barre.className = 'barre'; const i = document.createElement('i'); i.style.width = (n / max * 100) + '%'; barre.appendChild(i);
       li.append(rang, nom, nb, temps, barre); ol.appendChild(li);
