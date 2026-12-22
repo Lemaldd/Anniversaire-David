@@ -1392,12 +1392,12 @@
       if (el.dataset.l === attendue && !pris.includes(el)) {
         pris.push(el);
         if (pris.length < MOT.length) return montrer(cases(), 850);
-        montrer(cases(), 1200); pris = [];
+        montrer(cases(), 1000); pris = [];
         setTimeout(() => {
           pendu.classList.remove('on');
           const o = OEUFS.find(o => o.id === 'oeuf-8');
           if (oeufsTrouves().includes('oeuf-8')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-8');
-        }, 1000);
+        }, 700);
       } else if (pris.length) { // raté en cours de mot : on recommence depuis le M au chapeau
         pris = []; montrer('<p class="rate">Try again, tqt tu passes pas le bac</p>', 2600);
       }
