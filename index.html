@@ -1124,7 +1124,6 @@
     const v = carte.querySelector('video'); if (v) v.pause();
   }
   document.getElementById('carte-oeuf-fermer').addEventListener('click', fermerCarteOeuf);
-  document.getElementById('carte-oeuf').addEventListener('click', e => { if (e.target.id === 'carte-oeuf') fermerCarteOeuf(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('carte-oeuf').hidden) fermerCarteOeuf(); });
   // Easter egg #3 « Plan Bourbier » : remettre les deux bandes jaunes à plat, l'une sur l'autre (marge : 10 % de l’inclinaison de départ, au moins 3° pour rester faisable au doigt)
   (function bandesAlignables() {
