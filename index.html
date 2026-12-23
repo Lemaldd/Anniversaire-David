@@ -1458,13 +1458,11 @@
     let rouvrir = false;
     function resolu() {
       if (fini) return; fini = true; gommage = false; fig.classList.add('gommee');
-      setTimeout(() => {
-        rouvrir = true; fermerHistoire();
-        setTimeout(() => {
-          const o = OEUFS.find(o => o.id === 'oeuf-6');
-          if (oeufsTrouves().includes('oeuf-6')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-6');
-        }, sansAnim.matches ? 0 : 650);
-      }, 900);
+      setTimeout(() => { // la photo de David seule un court instant, puis la carte tout de suite (sans enrouler l'histoire)
+        rouvrir = true; arreterVoix(); dlgHistoire.close();
+        const o = OEUFS.find(o => o.id === 'oeuf-6');
+        if (oeufsTrouves().includes('oeuf-6')) { montrerCarteOeuf(o, numOeuf(o), false); confetti(); } else debloquerOeuf('oeuf-6');
+      }, 450);
     }
     // Carte fermée : on rouvre l'histoire sur cette page. La photo de gauche reste gommée jusqu'à ce que le site soit fermé ou actualisé
     addEventListener('carte-oeuf-fermee', () => {
