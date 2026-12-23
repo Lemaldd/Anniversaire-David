@@ -952,7 +952,7 @@
       texte:"Pas mal, t’es bon à cache-cache\u00a0! Souviens-toi, un Bg malgache a dit : « Real eyes, realize real lies »" },
     { id:'oeuf-5', num:5, titre:'Aesthetic', image:'img/oeufs/oeuf-5.webp', cadrage:'50% 25%',
       texte:"Bien joué Sherlock, c’est plus aesthetic comme ça. J’espère que tu as compris la logique au lieu de simplement tenter au hasard.\nOn n’est pas au casino même si de l’argent de ta part me ferait plaisir." },
-    { id:'oeuf-6', num:6, titre:'Charmeur', image:'img/oeufs/oeuf-6.webp', cadrage:'50% 35%',
+    { id:'oeuf-6', num:6, titre:'Charmeur', image:'img/oeufs/oeuf-6.webp', voix:'img/oeufs/oeuf-6-voix.mp3', cadrage:'50% 35%',
       texte:"« Hasta la Vista Baby »\nMerci de m’aider à l’oublier. En plus elle est guez maintenant. Mais bon takapte !" },
     { id:'oeuf-7', num:7, titre:'Danseur', video:'img/oeufs/oeuf-7.mp4', image:'img/oeufs/oeuf-7.webp', musique:'img/oeufs/oeuf-7.mp3', cadrage:'50% 55%',
       texte:"En vrai on est tellement bien en étant complètement ravagé.\nHakuna Matata !" },
@@ -1039,6 +1039,7 @@
     document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
     zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     if (o.musique) jouerMusiqueOeuf(o.musique, m);
+    if (o.voix) jouerVoixOeuf(o.voix);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
     carte.classList.remove('boom', 'sort', 'secousse', 'eclair');
@@ -1106,7 +1107,18 @@
     media.style.cursor = 'pointer';
     media.addEventListener('click', () => { if (musiqueOeuf !== a) return; if (a.paused) lancer(); else a.pause(); });
   }
-  function arreterMusiqueOeuf() { if (musiqueOeuf) { musiqueOeuf.pause(); musiqueOeuf = null; } }
+  function arreterMusiqueOeuf() { if (musiqueOeuf) { musiqueOeuf.pause(); musiqueOeuf = null; } arreterVoixOeuf(); }
+  // Voix d'une carte : démarre 0,6 s après l'apparition de la carte, puis repart toutes les 30 s tant que la carte est ouverte
+  let voixOeuf = null, minuteursVoixOeuf = [];
+  function jouerVoixOeuf(src) {
+    arreterVoixOeuf(); if (typeof arreterVoix === 'function') arreterVoix(); // pas en même temps que la voix d'une page de l'histoire
+    const a = voixOeuf = new Audio(src);
+    const dire = () => { if (voixOeuf !== a) return; a.currentTime = 0; const p = a.play();
+      // navigateur qui bloque le son sans geste (iPhone) : elle part au premier toucher
+      if (p) p.catch(() => { const g = () => { removeEventListener('pointerup', g, true); if (voixOeuf === a) { const q = a.play(); if (q) q.catch(() => {}); } }; addEventListener('pointerup', g, true); }); };
+    minuteursVoixOeuf = [setTimeout(() => { dire(); minuteursVoixOeuf.push(setInterval(dire, 30000)); }, 600)];
+  }
+  function arreterVoixOeuf() { minuteursVoixOeuf.forEach(t => { clearTimeout(t); clearInterval(t); }); minuteursVoixOeuf = []; if (voixOeuf) { voixOeuf.pause(); voixOeuf = null; } }
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
     const v = carte.querySelector('video'); if (v) v.pause();
