@@ -898,6 +898,8 @@
   // Profil de l'invité : gardé en ligne, avec une copie sur le téléphone (stickers, nombre d'envois, easter eggs)
   const CLE_PROFIL = 'anniv-david-profil', CLE_ENVOIS = 'anniv-david-envois', MAX_ENVOIS = 2;
   const monProfil = () => localStorage.getItem(CLE_PROFIL);
+  // Les easter eggs (et leurs conditions) ne marchent qu'une fois le formulaire envoyé ou le profil retrouvé
+  const oeufsActifs = () => !!monProfil();
   function oublierProfil() { [CLE_PROFIL, CLE_BULLES, CLE_ENVOIS].forEach(c => localStorage.removeItem(c)); }
   if (!monProfil()) oublierProfil(); // envois faits avant l'arrivée des profils
   let bullesPartagees = [];
@@ -1011,7 +1013,7 @@
   }
   // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
   function debloquerOeuf(id, anim) {
-    const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id)) return;
+    const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id) || !oeufsActifs()) return;
     localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
     localStorage.setItem(CLE_DATES_OEUFS, JSON.stringify(Object.assign(datesOeufs(), { [id]: new Date().toISOString() })));
     synchroniser();
@@ -1150,7 +1152,7 @@
         };
         const lache = () => {
           p.removeEventListener('pointermove', bouge); p.removeEventListener('pointerup', lache); p.removeEventListener('pointercancel', lache);
-          if (!verifier()) return;
+          if (!oeufsActifs() || !verifier()) return;
           fini = true; bandes.forEach(x => { x.classList.add('retour'); x.style.setProperty('--angle', '0deg'); });
           croix.classList.add('alignee'); setTimeout(fusionner, 350);
         };
@@ -1460,14 +1462,14 @@
       for (let i = 3; i < d.length; i += 16) { n++; if (d[i] > 40) plein++; }
       return plein / n;
     }
-    fig.addEventListener('pointerdown', e => { if (fini) return; e.stopPropagation(); gommage = true; dernier = point(e); fig.setPointerCapture(e.pointerId); gommer(dernier, dernier); });
+    fig.addEventListener('pointerdown', e => { if (fini || !oeufsActifs()) return; e.stopPropagation(); gommage = true; dernier = point(e); fig.setPointerCapture(e.pointerId); gommer(dernier, dernier); });
     fig.addEventListener('pointermove', e => {
       if (!gommage) return; const p = point(e); gommer(dernier, p); dernier = p;
       if (++verif % 6 === 0 && reste() < .04) resolu();
     });
     const lacher = () => { if (!gommage) return; gommage = false; if (!fini && reste() < .04) resolu(); };
     fig.addEventListener('pointerup', lacher); fig.addEventListener('pointercancel', lacher);
-    ['touchstart', 'touchend'].forEach(t => fig.addEventListener(t, e => { if (!fini) e.stopPropagation(); }, { passive: true })); // pas de changement de page en gommant
+    ['touchstart', 'touchend'].forEach(t => fig.addEventListener(t, e => { if (!fini && oeufsActifs()) e.stopPropagation(); }, { passive: true })); // pas de changement de page en gommant
     let rouvrir = false;
     function resolu() {
       if (fini) return; fini = true; gommage = false; fig.classList.add('gommee');
@@ -1501,6 +1503,7 @@
     };
     document.addEventListener('click', e => {
       if (document.querySelector('dialog[open]') || !document.getElementById('carte-oeuf').hidden) return;
+      if (!oeufsActifs()) return;
       const el = lettreSous(e.clientX, e.clientY); if (!el) return;
       const attendue = MOT[pris.length];
       if (el.dataset.l === attendue && !pris.includes(el)) {
@@ -1525,7 +1528,7 @@
     let minuteurErreur = 0, alternance = 0, fin = 0;
     const ouvrir = () => { curseur.hidden = true; champ.hidden = false; entree.value = ''; entree.focus(); };
     const fermer = () => { champ.hidden = true; curseur.hidden = false; erreur.textContent = ''; champ.classList.remove('raté'); };
-    curseur.addEventListener('click', ouvrir);
+    curseur.addEventListener('click', () => { if (oeufsActifs()) ouvrir(); });
     entree.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== entree && !entree.value.trim()) fermer(); }, 150));
     entree.addEventListener('keydown', e => { if (e.key === 'Escape') { entree.value = ''; entree.blur(); fermer(); } });
     const afficher = long => {
@@ -1623,7 +1626,7 @@
     let tenue3s = 0;
     carte.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; px = e.clientX; vx = 0; carte.classList.add('tenue'); carte.setPointerCapture(e.pointerId); e.preventDefault();
       clearTimeout(tenue3s);
-      tenue3s = setTimeout(() => {
+      if (oeufsActifs()) tenue3s = setTimeout(() => {
         if (x0 === null) return;
         x0 = null; carte.classList.remove('tenue'); carte.style.transform = '';
         dlgEpisode.close(); // la carte doit passer devant : on referme la case agrandie
@@ -1652,7 +1655,7 @@
       // Easter egg #4 « Photogénique » : le GIF et la citation visibles en même temps
       clearTimeout(window.__minuteurOeuf4);
       if (o && [...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert')))
-        window.__minuteurOeuf4 = setTimeout(() => { if ([...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert'))) debloquerOeuf('oeuf-4'); }, 300);
+        if (oeufsActifs()) window.__minuteurOeuf4 = setTimeout(() => { if ([...document.querySelectorAll('.groupe')].every(x => x.classList.contains('ouvert'))) debloquerOeuf('oeuf-4'); }, 300);
     };
     g.addEventListener('pointerdown', e => { x0 = e.clientX; dx = 0; devant.classList.add('glisse'); g.setPointerCapture(e.pointerId); });
     g.addEventListener('pointermove', e => {
@@ -1731,7 +1734,7 @@
       cases.forEach(c => { const r0 = avant.get(c), r1 = c.getBoundingClientRect(), dx = r0.left - r1.left, dy = r0.top - r1.top;
         if (dx || dy) c.animate([{ translate: dx + 'px ' + dy + 'px' }, { translate: '0 0' }], { duration: 280, easing: 'cubic-bezier(.2,.9,.3,1)' }); });
       const ordre = [...grille.children].map(nom).join(',');
-      if (ordre === 'combien ?,comment ?,quand ?,qui ?' && !oeufsTrouves().includes('oeuf-5')) setTimeout(() => debloquerOeuf('oeuf-5'), 350);
+      if (ordre === 'combien ?,comment ?,quand ?,qui ?' && oeufsActifs() && !oeufsTrouves().includes('oeuf-5')) setTimeout(() => debloquerOeuf('oeuf-5'), 350);
     }
     grille.querySelectorAll('.case').forEach(c => {
       c.addEventListener('pointerdown', e => {
