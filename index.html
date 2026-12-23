@@ -128,7 +128,7 @@
   #histoire .page > * { flex-shrink:0; }
   /* Page 9 : « To be continued » à la fin du texte */
   #histoire .tbc { order:2; align-self:flex-end; width:118px; height:auto; margin-top:0; filter:drop-shadow(1px 1px 0 rgba(0,0,0,.35)); }
-  @media (max-width:700px) { #histoire .tbc { width:70px; } }
+  @media (max-width:700px) { #histoire .tbc { width:62px; margin-top:-7px; } }
   #histoire .page.vers-gauche, #histoire .page.vers-droite { animation: page-fondu .6s ease-in-out; }
   @keyframes page-fondu { from { opacity:0; } to { opacity:1; } }
   /* Easter egg #6 : la moitié gauche de la photo du lycée se gomme au doigt */
@@ -844,13 +844,13 @@
           <p>Toutefois, une question demeure encore&nbsp;: Pourquoi Julia&nbsp;? Pourquoi&nbsp;?</p>
         </div>
       </section>
-      <section class="page" data-page="8" hidden>
+      <section class="page" data-page="8" data-voix="audio/page-9.mp3" hidden>
         <h4>25 ans</h4>
         <figure class="photo" data-photo="2027"><img src="img/prime.webp" alt="David en méditation dans la montagne" loading="lazy" style="object-position:50% 52%"></figure>
         <div class="texte">
           <span class="annee">2027</span>
-          <p>Bientôt son prime&nbsp;?</p>
-          <p>Et encore 75 ans de bonheur (minimum).</p>
+          <p>David Rakotoniaina est-il bientôt à son prime&nbsp;?</p>
+          <p>Une chose est sûre&nbsp;: 75 ans de bonheur (minimum) l’attendent encore.</p>
           <img class="tbc" src="img/tbc.webp" alt="To be continued">
         </div>
       </section>
