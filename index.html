@@ -21,6 +21,11 @@
   })();
 </script>
 <link rel="manifest" href="manifest.json">
+<script>
+  // Android : Chrome prévient que le site est installable, parfois très tôt. On garde sa fenêtre pour le bouton « Installer l'appli »
+  let fenetreInstall = null;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); fenetreInstall = e; });
+</script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
@@ -508,6 +513,25 @@
   .liens a .ico { font-size:1.1rem; }
   .liens a .ico.wa { width:1.3rem; height:1.3rem; color:#25d366; }
   .liens a.off { opacity:.5; pointer-events:none; }
+  /* Bouton « Installer l'appli » (téléphone seulement) et sa fenêtre d'étapes */
+  .btn-installer { grid-column:1 / -1; display:flex; align-items:center; justify-content:center; gap:.5rem; padding:.85rem .5rem; border:0; border-radius:14px;
+    font:inherit; font-weight:800; cursor:pointer; color:#1a1426; background:linear-gradient(90deg, var(--gold), var(--pink)); }
+  .btn-installer[hidden] { display:none; }
+  .btn-installer:focus-visible { outline:3px solid var(--text); outline-offset:2px; }
+  #installation { margin:auto; padding:1.5rem 1.25rem; width:min(88vw, 380px); max-height:88vh; overflow:auto; border-radius:20px; color:var(--text); text-align:left;
+    background:var(--surface, #1d1630); border:1px solid color-mix(in srgb, var(--gold) 45%, transparent); }
+  #installation::backdrop { background:rgba(10,8,18,.75); backdrop-filter: blur(4px); }
+  #installation h3 { font-size:1.35rem; text-align:center; color:var(--gold); }
+  html[data-style] #installation h3 { font-family:var(--font-titre); font-weight:400; }
+  #installation ol { list-style:none; margin:1.1rem 0; display:grid; gap:.8rem; counter-reset:pas; }
+  #installation li { counter-increment:pas; display:grid; grid-template-columns:2rem 1fr; gap:.7rem; align-items:center; line-height:1.35; }
+  #installation li::before { content:counter(pas); display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; font-weight:800; color:#1a1426; background:var(--gold); }
+  #installation li svg { width:1.25em; height:1.25em; vertical-align:-.25em; }
+  #installation .note { font-size:.9rem; line-height:1.4; color:var(--muted); margin-top:.7rem; }
+  #installation .note strong { color:var(--text); }
+  #installation .copier { border:0; padding:.3rem 0; background:none; color:var(--gold); font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+  #installation .fermer { display:block; margin:1.1rem auto 0; padding:.6rem 1.4rem; border-radius:999px; border:0; font:inherit; font-weight:700; cursor:pointer;
+    background:linear-gradient(90deg, var(--gold), var(--pink)); color:#1a1426; }
   canvas { position:fixed; inset:0; pointer-events:none; }
   /* ===== Styles festifs : Disco 70s par défaut, ?style=gala | neon | bonbon | actuel pour les autres ===== */
   html[data-style] body::before { content:''; position:fixed; inset:-50%; z-index:-1; pointer-events:none; }
@@ -761,6 +785,7 @@
     <div class="liens">
       <a id="lien-whatsapp" href="#" target="_blank" rel="noopener"><svg class="ico wa" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Groupe WhatsApp</a>
       <a id="lien-gcal" href="#" target="_blank" rel="noopener"><span class="ico">📅</span>Ajouter à mon Agenda</a>
+      <button type="button" class="btn-installer" id="installer" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>Installer l'appli</button>
     </div>
   </section>
 
@@ -771,6 +796,14 @@
 </main>
 <dialog id="episode" aria-label="Épisode de la soirée">
   <div class="zone-episode"></div>
+  <form method="dialog"><button class="fermer">Fermer</button></form>
+</dialog>
+<dialog id="installation" aria-labelledby="t-installation">
+  <h3 id="t-installation">Installer l'appli</h3>
+  <ol id="etapes-install"></ol>
+  <p class="note" id="note-navigateur"></p>
+  <button type="button" class="copier" id="copier-lien">Copier le lien du site</button>
+  <p class="note" id="note-profil"></p>
   <form method="dialog"><button class="fermer">Fermer</button></form>
 </dialog>
 <dialog id="histoire" aria-labelledby="t-histoire">
@@ -1820,6 +1853,47 @@
       if (alive || ps.some(p => p.y < c.height + 20)) requestAnimationFrame(frame); else x.clearRect(0, 0, c.width, c.height);
     })(t0);
   }
+  // Bouton « Installer l'appli » : sur téléphone, et seulement si le site n'est pas déjà ouvert comme une appli
+  (function installation() {
+    const bouton = document.getElementById('installer'), dlg = document.getElementById('installation');
+    const ua = navigator.userAgent, android = /Android/i.test(ua);
+    const iphone = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1); // un iPad se présente comme un Mac
+    const dansAppli = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (dansAppli || !(android || iphone)) return;
+    bouton.hidden = false;
+    addEventListener('appinstalled', () => { bouton.hidden = true; if (dlg.open) dlg.close(); });
+    const PARTAGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg>';
+    const copier = document.getElementById('copier-lien');
+    function montrerEtapes() {
+      const etapes = iphone
+        ? ['Touche <strong>Partager</strong> ' + PARTAGER + ' dans la barre du navigateur. Si tu ne le vois pas, il est dans le menu <strong>•••</strong>.',
+          'Fais défiler et choisis <strong>Sur l’écran d’accueil</strong> (parfois caché sous <strong>En voir plus</strong>).',
+          'Touche <strong>Ajouter</strong>. L’icône «&nbsp;25&nbsp;» apparaît avec tes applis.']
+        : ['Ouvre le menu <strong>⋮</strong> du navigateur.',
+          'Choisis <strong>Ajouter à l’écran d’accueil</strong> ou <strong>Installer l’application</strong>.',
+          'Touche <strong>Installer</strong>. L’icône «&nbsp;25&nbsp;» apparaît avec tes applis.'];
+      document.getElementById('etapes-install').innerHTML = etapes.map(t => '<li><span>' + t + '</span></li>').join('');
+      document.getElementById('note-navigateur').innerHTML = 'Tu ne trouves pas ? Copie le lien et ouvre-le dans <strong>' + (iphone ? 'Safari' : 'Chrome') + '</strong>.';
+      // Sur iPhone, l'appli ne voit pas ce qui a été enregistré dans Safari : l'invité doit y retrouver son profil
+      const note = document.getElementById('note-profil'); note.hidden = !iphone;
+      note.innerHTML = monProfil()
+        ? 'À la première ouverture de l’appli, touche <strong>Retrouver mon profil</strong> sous le formulaire, avec ton prénom et ton mot pour David. Tes photos trouvées reviendront.'
+        : 'Pas encore inscrit ? Installe l’appli d’abord, puis remplis le formulaire dedans.';
+      copier.textContent = 'Copier le lien du site';
+      dlg.showModal();
+    }
+    bouton.addEventListener('click', () => {
+      if (!fenetreInstall) return montrerEtapes();
+      const f = fenetreInstall; fenetreInstall = null; // Chrome ne permet de l'ouvrir qu'une fois
+      f.prompt().catch(montrerEtapes);
+    });
+    copier.addEventListener('click', () => {
+      const lien = location.origin + location.pathname;
+      const echec = () => { copier.textContent = lien; };
+      try { navigator.clipboard.writeText(lien).then(() => { copier.textContent = 'Lien copié ✓'; }, echec); } catch (e) { echec(); }
+    });
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  })();
   if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 </script>
 </body>

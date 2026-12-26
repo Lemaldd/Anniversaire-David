@@ -10,6 +10,8 @@
 (Netlify Drop, app.netlify.com/drop, marche aussi : glissez simplement le dossier.)
 
 ## Installer l'appli depuis Chrome
+- **Sur téléphone, le plus simple** : bouton « Installer l'appli » dans la rubrique « Garde ça sous la main ».
+  Android ouvre la fenêtre d'installation, l'iPhone affiche les étapes (Apple ne permet pas de la lancer depuis un site).
 - **Ordinateur** : ouvrez le lien dans Chrome, puis cliquez sur l'icône « Installer » à droite de la barre d'adresse
   (ou menu ⋮ > « Caster, enregistrer et partager » > « Installer la page en tant qu'appli »).
 - **Android** : ouvrez le lien dans Chrome, menu ⋮ > « Ajouter à l'écran d'accueil » > « Installer ».
