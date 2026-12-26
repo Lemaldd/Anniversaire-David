@@ -560,6 +560,8 @@
   @keyframes rayons { to { transform: rotate(360deg); } }
   html[data-style="disco"] h1 .age, html[data-style="disco"] #pct, html[data-style="disco"] section.bloc h2, html[data-style="disco"] .hate {
     background: linear-gradient(180deg, #ffe066 0%, #ffb347 35%, #ff6b4a 65%, #ff4f81 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  /* Titre sur deux lignes (petits téléphones) : le dégradé recommence à chaque ligne, sinon la 1re est jaune et la 2e rose */
+  html[data-style="disco"] section.bloc h2 { line-height:1.25; background-size:100% 1.25em; }
   html[data-style="disco"] h1 { letter-spacing:.03em; }
   html[data-style="disco"] section.bloc h2::before { content:'✦ '; } html[data-style="disco"] section.bloc h2::after { content:' ✦'; }
 
