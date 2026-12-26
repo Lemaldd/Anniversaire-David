@@ -1107,7 +1107,7 @@
   function montrerCarteOeuf(o, num, nouveau, anim) {
     if (!o) return;
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
-    document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG ' + (typeof num === 'number' ? '#' + num : num);
+    document.getElementById('carte-oeuf-num').textContent = typeof num === 'number' ? 'EASTER EGG #' + num : num; // carte bonus : juste « BONUS »
     carteNouvelle = !!nouveau;
     zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     if (o.musique) jouerMusiqueOeuf(o.musique, m);
