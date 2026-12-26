@@ -1213,7 +1213,12 @@
     // Si la page est rechargée pendant l'attente, la carte est quand même dans Ma Collection (elle se déduit des 8 autres).
     // Rythme : 0,45 s d'assombrissement, 0,5 s d'attente, WAIT... affiché 1 s, puis 0,2 s plus tard la carte (le voile reste jusque-là)
     bonusOuvert = true; const w = document.getElementById('attente-bonus'); w.classList.remove('texte'); w.hidden = false;
-    setTimeout(() => w.classList.add('texte'), 950);
+    // Voix « Wait » avec le texte. Elle est préparée pendant le geste qui ferme la carte, pour que l'iPhone accepte de la jouer
+    // 0,95 s plus tard ; si le son reste bloqué, l'animation continue sans elle. Aucune autre voix ne joue à ce moment.
+    arreterMusiqueOeuf(); if (typeof arreterVoix === 'function') arreterVoix();
+    const voix = new Audio('img/oeufs/oeuf-bonus-wait.mp3'); voix.preload = 'auto';
+    voix.muted = true; const essai = voix.play(); if (essai) essai.then(() => voix.pause()).catch(() => {});
+    setTimeout(() => { w.classList.add('texte'); voix.pause(); voix.currentTime = 0; voix.muted = false; const p = voix.play(); if (p) p.catch(() => {}); }, 950);
     setTimeout(() => w.classList.remove('texte'), 1950);
     setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2150);
   });
