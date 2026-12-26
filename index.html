@@ -563,7 +563,11 @@
   /* Titre sur deux lignes (petits téléphones) : le dégradé recommence à chaque ligne, sinon la 1re est jaune et la 2e rose */
   html[data-style="disco"] section.bloc h2 { line-height:1.25; background-size:100% 1.25em; }
   html[data-style="disco"] h1 { letter-spacing:.03em; }
-  html[data-style="disco"] section.bloc h2::before { content:'✦ '; } html[data-style="disco"] section.bloc h2::after { content:' ✦'; }
+  /* Petites étoiles, toutes de la même taille, pour que chaque titre tienne sur une ligne */
+  html[data-style="disco"] section.bloc h2 { white-space:nowrap; }
+  html[data-style="disco"] section.bloc h2::before, html[data-style="disco"] section.bloc h2::after { content:'✦'; font-size:.55em; line-height:1; letter-spacing:0; vertical-align:.25em; }
+  html[data-style="disco"] section.bloc h2::before { margin-right:.45em; } html[data-style="disco"] section.bloc h2::after { margin-left:.45em; }
+  @media (max-width:374px) { html[data-style="disco"] section.bloc h2 { font-size:5.1vw; } } /* petits téléphones : texte à peine réduit, le même pour tous */
 
   /* Néon club : nuit bleue, cyan et magenta qui brillent */
   html[data-style="neon"] { --bg:#05060f; --gold:#22f2ff; --pink:#ff2bd6; --text:#eafcff; --muted:#8fa7c9; --surface:#0b0f22; --font-titre:"Bungee", system-ui, sans-serif; }
