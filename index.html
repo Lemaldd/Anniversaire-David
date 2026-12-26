@@ -463,6 +463,7 @@
   .polaroid .texte-oeuf { font:italic 600 1.15rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
   .polaroid .fermer-oeuf { display:block; margin:.9rem auto 0; border:0; border-radius:999px; padding:.6rem 1.4rem; font:inherit; font-weight:800; cursor:pointer; color:#fff; background:#2a1020; }
   .oeuf.trouve { cursor:pointer; }
+  .oeuf.trouve.bonus { border-color:#fff3c4; box-shadow:0 0 18px rgba(255,224,102,.85); }
   .oeuf.trouve video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
   /* Programme : rangée de cartes qu'on fait défiler en glissant à gauche ou à droite */
@@ -1014,6 +1015,14 @@
       texte:"Et ouai je suis Pure sang africain Malgache faut jamais oublier ça.\nD’ailleurs voilà mes dog du bled, il y a Trixy et Yuki devant et derrière la timide Sichyen !" },
   ];
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
+  // Carte bonus cachée : elle n'existe pas tant que les 8 easter eggs ne sont pas tous trouvés (ni case « ? », ni compteur).
+  // Hors classement et hors base : elle se déduit des 8 autres, donc un profil retrouvé qui les a tous l'a aussi.
+  const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/garcon.webp', cadrage:'50% 40%',
+    texte:"Félicitations tu as réussi toutes les petites énigmes ! On rigole bien dans ces petits détours mdr" };
+  const NUM_BONUS = 'BONUS';
+  const bonusGagne = () => { const mes = new Set(oeufsTrouves()); return OEUFS.every(o => mes.has(o.id)); };
+  const CLE_BONUS_VU = 'anniv-david-oeuf-bonus-vu';
+
   const NB_CASES_OEUFS = 8;
   const CLE_OEUFS = 'anniv-david-oeufs';
   const oeufsTrouves = () => { try { return JSON.parse(localStorage.getItem(CLE_OEUFS) || '[]'); } catch (e) { return []; } };
@@ -1040,7 +1049,15 @@
       zone.appendChild(c);
     }
     const n = OEUFS.filter(o => mes.has(o.id)).length;
-    document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées';
+    if (bonusGagne()) {
+      const o = OEUF_BONUS, c = document.createElement('div'); c.className = 'oeuf trouve bonus';
+      const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
+      const m = mediaOeuf(o, true); m.style.objectPosition = o.cadrage;
+      const num = document.createElement('span'); num.className = 'num-oeuf'; num.textContent = '★';
+      c.append(m, t, num); c.addEventListener('click', () => montrerCarteOeuf(o, NUM_BONUS, false));
+      zone.appendChild(c);
+    }
+    document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées' + (bonusGagne() ? ' + 1 bonus' : '');
   }
   // Copie le profil en ligne sur le téléphone. Les easter eggs des deux côtés sont réunis, avec la date la plus ancienne.
   function recevoirProfil(p) {
@@ -1090,7 +1107,8 @@
   function montrerCarteOeuf(o, num, nouveau, anim) {
     if (!o) return;
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
-    document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG #' + num;
+    document.getElementById('carte-oeuf-num').textContent = 'EASTER EGG ' + (typeof num === 'number' ? '#' + num : num);
+    carteNouvelle = !!nouveau;
     zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
     if (o.musique) jouerMusiqueOeuf(o.musique, m);
     if (o.voix) jouerVoixOeuf(o.voix);
@@ -1173,6 +1191,16 @@
     minuteursVoixOeuf = [setTimeout(() => { dire(); minuteursVoixOeuf.push(setInterval(dire, 30000)); }, 600)];
   }
   function arreterVoixOeuf() { minuteursVoixOeuf.forEach(t => { clearTimeout(t); clearInterval(t); }); minuteursVoixOeuf = []; if (voixOeuf) { voixOeuf.pause(); voixOeuf = null; } }
+  // Carte bonus : quand la carte du 8e easter egg trouvé se ferme (dans n'importe quel ordre), la carte Félicitations sort à son tour.
+  // Une seule fois : ensuite elle reste dans Ma Collection.
+  let carteNouvelle = false, bonusOuvert = false;
+  window.bonusEnCours = () => bonusOuvert;
+  addEventListener('carte-oeuf-fermee', () => {
+    if (bonusOuvert) { bonusOuvert = false; return; }
+    if (!carteNouvelle || !bonusGagne() || localStorage.getItem(CLE_BONUS_VU)) return;
+    localStorage.setItem(CLE_BONUS_VU, '1'); bonusOuvert = true;
+    setTimeout(() => montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true), 350);
+  });
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
     const v = carte.querySelector('video'); if (v) v.pause();
@@ -1533,7 +1561,7 @@
     }
     // Carte fermée : on rouvre l'histoire sur cette page. La photo de gauche reste gommée jusqu'à ce que le site soit fermé ou actualisé
     addEventListener('carte-oeuf-fermee', () => {
-      if (!rouvrir) return; rouvrir = false;
+      if (!rouvrir || (window.bonusEnCours && window.bonusEnCours())) return; rouvrir = false; // la carte bonus passe d'abord
       dlgHistoire.showModal(); allerPage(pagesH.indexOf(page), 0);
     });
   })();
