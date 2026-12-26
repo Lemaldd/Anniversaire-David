@@ -568,6 +568,14 @@
   html[data-style="disco"] section.bloc h2::before, html[data-style="disco"] section.bloc h2::after { content:'✦'; font-size:.55em; line-height:1; letter-spacing:0; vertical-align:.25em; }
   html[data-style="disco"] section.bloc h2::before { margin-right:.45em; } html[data-style="disco"] section.bloc h2::after { margin-left:.45em; }
   @media (max-width:374px) { html[data-style="disco"] section.bloc h2 { font-size:5.1vw; } } /* petits téléphones : texte à peine réduit, le même pour tous */
+  /* Mêmes étoiles autour de « 25 ans » et « Let's fucking do it » : --t est la taille du titre, --e celle des étoiles des rubriques */
+  html[data-style="disco"] { --e:calc(.55 * clamp(1.2rem, 4.5vw, 1.6rem)); }
+  @media (max-width:374px) { html[data-style="disco"] { --e:calc(.55 * 5.1vw); } }
+  html[data-style="disco"] h1 .age { --t:calc(1.3 * clamp(2.2rem, 8vw, 5rem)); white-space:nowrap; }
+  html[data-style="disco"] .hate { --t:clamp(1.4rem, 6vw, 2.2rem); white-space:nowrap; }
+  html[data-style="disco"] h1 .age::before, html[data-style="disco"] h1 .age::after, html[data-style="disco"] .hate::before, html[data-style="disco"] .hate::after {
+    content:'✦'; font-size:var(--e); line-height:1; letter-spacing:0; vertical-align:calc(.36 * var(--t) - .4 * var(--e)); }
+  html[data-style="disco"] h1 .age::before, html[data-style="disco"] .hate::before { margin-right:.45em; } html[data-style="disco"] h1 .age::after, html[data-style="disco"] .hate::after { margin-left:.45em; }
 
   /* Néon club : nuit bleue, cyan et magenta qui brillent */
   html[data-style="neon"] { --bg:#05060f; --gold:#22f2ff; --pink:#ff2bd6; --text:#eafcff; --muted:#8fa7c9; --surface:#0b0f22; --font-titre:"Bungee", system-ui, sans-serif; }
