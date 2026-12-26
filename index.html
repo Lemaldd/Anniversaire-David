@@ -257,6 +257,14 @@
     padding:1.1rem 1.4rem 1.2rem; border-radius:18px; background:rgba(14,6,18,.95); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); box-shadow:0 10px 30px rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.12);
     opacity:0; transition:opacity .25s; max-width:92vw; }
   #pendu.on { opacity:1; }
+  /* « Wait... » entre la carte du 8e easter egg et la carte bonus : plein écran, bloque les touches */
+  #attente-bonus { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(10,4,16,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); touch-action:none; }
+  #attente-bonus[hidden] { display:none; }
+  #attente-bonus span { font-family:var(--font-titre, inherit); font-weight:900; font-size:clamp(3rem, 14vw, 6.5rem); color:var(--gold); text-shadow:0 0 18px rgba(242,193,78,.6), 0 4px 0 rgba(0,0,0,.35); display:inline-block; animation: attente-zoom .7s cubic-bezier(.2,1.5,.4,1) both; }
+  #attente-bonus i { font-style:normal; display:inline-block; animation: attente-point 1s ease-in-out infinite; }
+  #attente-bonus i:nth-child(2) { animation-delay:.18s; } #attente-bonus i:nth-child(3) { animation-delay:.36s; }
+  @keyframes attente-zoom { from { transform:scale(.3) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
+  @keyframes attente-point { 0%, 100% { transform:translateY(0); opacity:.35; } 40% { transform:translateY(-.25em); opacity:1; } }
   #pendu .trous { display:flex; gap:.45rem; justify-content:center; }
   #pendu .trou { position:relative; width:2.3rem; height:3rem; font-weight:900; font-size:2.2rem; line-height:2.6rem; color:var(--gold); }
   #pendu .trou::after { content:''; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:2px; background:rgba(255,255,255,.85); }
@@ -641,6 +649,7 @@
 <div id="flash"></div>
 <div id="flash-boom" aria-hidden="true"></div>
 <div id="fusion-gif" hidden><img alt=""></div>
+<div id="attente-bonus" hidden aria-live="polite"><span>Wait<i>.</i><i>.</i><i>.</i></span></div>
 <div id="carte-oeuf" role="dialog" aria-modal="true" aria-labelledby="carte-oeuf-num" hidden>
   <canvas id="feu-artifice" aria-hidden="true"></canvas>
   <div class="polaroid">
@@ -1198,8 +1207,10 @@
   addEventListener('carte-oeuf-fermee', () => {
     if (bonusOuvert) { bonusOuvert = false; return; }
     if (!carteNouvelle || !bonusGagne() || localStorage.getItem(CLE_BONUS_VU)) return;
-    localStorage.setItem(CLE_BONUS_VU, '1'); bonusOuvert = true;
-    setTimeout(() => montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true), 350);
+    // « Wait... » pendant 2 s (rien d'autre ne peut être touché), puis la carte bonus avec le feu d'artifice habituel.
+    // Si la page est rechargée pendant l'attente, la carte est quand même dans Ma Collection (elle se déduit des 8 autres).
+    bonusOuvert = true; const w = document.getElementById('attente-bonus'); w.hidden = false;
+    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2000);
   });
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
