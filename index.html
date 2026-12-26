@@ -258,9 +258,10 @@
     opacity:0; transition:opacity .25s; max-width:92vw; }
   #pendu.on { opacity:1; }
   /* « Wait... » entre la carte du 8e easter egg et la carte bonus : plein écran, bloque les touches */
-  #attente-bonus { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(10,4,16,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); touch-action:none; }
+  #attente-bonus { position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.7); touch-action:none; animation: attente-sombre .45s ease-out both; }
+  @keyframes attente-sombre { from { background:rgba(0,0,0,0); } }
   #attente-bonus[hidden] { display:none; }
-  #attente-bonus span { font-family:var(--font-titre, inherit); font-weight:900; font-size:clamp(3rem, 14vw, 6.5rem); color:var(--gold); text-shadow:0 0 18px rgba(242,193,78,.6), 0 4px 0 rgba(0,0,0,.35); display:inline-block; animation: attente-zoom .7s cubic-bezier(.2,1.5,.4,1) both; }
+  #attente-bonus span { font-family:var(--font-titre, inherit); font-weight:900; font-size:clamp(3rem, 14vw, 6.5rem); color:var(--gold); text-shadow:0 0 18px rgba(242,193,78,.6), 0 4px 0 rgba(0,0,0,.35); display:inline-block; text-transform:uppercase; animation: attente-zoom .7s cubic-bezier(.2,1.5,.4,1) .45s both; } /* le texte vient une fois l'écran assombri */
   #attente-bonus i { font-style:normal; display:inline-block; animation: attente-point 1s ease-in-out infinite; }
   #attente-bonus i:nth-child(2) { animation-delay:.18s; } #attente-bonus i:nth-child(3) { animation-delay:.36s; }
   @keyframes attente-zoom { from { transform:scale(.3) rotate(-8deg); opacity:0; } to { transform:none; opacity:1; } }
@@ -1207,10 +1208,10 @@
   addEventListener('carte-oeuf-fermee', () => {
     if (bonusOuvert) { bonusOuvert = false; return; }
     if (!carteNouvelle || !bonusGagne() || localStorage.getItem(CLE_BONUS_VU)) return;
-    // « Wait... » pendant 2 s (rien d'autre ne peut être touché), puis la carte bonus avec le feu d'artifice habituel.
+    // Écran assombri à 70 %, puis « WAIT... » pendant 2 s (rien d'autre ne peut être touché), puis la carte bonus avec le feu d'artifice habituel.
     // Si la page est rechargée pendant l'attente, la carte est quand même dans Ma Collection (elle se déduit des 8 autres).
     bonusOuvert = true; const w = document.getElementById('attente-bonus'); w.hidden = false;
-    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2000);
+    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 450 + 2000); // 0,45 s d'assombrissement, puis WAIT... pendant 2 s
   });
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
