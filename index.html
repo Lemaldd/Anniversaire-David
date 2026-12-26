@@ -1018,7 +1018,7 @@
   // Carte bonus cachée : elle n'existe pas tant que les 8 easter eggs ne sont pas tous trouvés (ni case « ? », ni compteur).
   // Hors classement et hors base : elle se déduit des 8 autres, donc un profil retrouvé qui les a tous l'a aussi.
   const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/garcon.webp', cadrage:'50% 40%',
-    texte:"Félicitations tu as réussi toutes les petites énigmes ! On rigole bien dans ces petits détours mdr" };
+    texte:"Félicitations tu as réussi toutes les énigmes\u00a0!\nOn rigole bien dans ces petits détours." };
   const NUM_BONUS = 'BONUS';
   const bonusGagne = () => { const mes = new Set(oeufsTrouves()); return OEUFS.every(o => mes.has(o.id)); };
   const CLE_BONUS_VU = 'anniv-david-oeuf-bonus-vu';
