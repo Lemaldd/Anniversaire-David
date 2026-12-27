@@ -1211,7 +1211,7 @@
     if (!carteNouvelle || !bonusGagne() || localStorage.getItem(CLE_BONUS_VU)) return;
     // Écran assombri à 70 %, puis « WAIT... » (rien d'autre ne peut être touché), puis la carte bonus avec le feu d'artifice habituel.
     // Si la page est rechargée pendant l'attente, la carte est quand même dans Ma Collection (elle se déduit des 8 autres).
-    // Rythme : 0,45 s d'assombrissement, 0,5 s d'attente, WAIT... affiché 1 s, puis 0,2 s plus tard la carte (le voile reste jusque-là)
+    // Rythme : 0,45 s d'assombrissement, 0,5 s d'attente, WAIT... avec la voix, puis la carte (le voile reste jusque-là)
     bonusOuvert = true; const w = document.getElementById('attente-bonus'); w.classList.remove('texte'); w.hidden = false;
     // Voix « Wait » avec le texte. Elle est préparée pendant le geste qui ferme la carte, pour que l'iPhone accepte de la jouer
     // 0,95 s plus tard ; si le son reste bloqué, l'animation continue sans elle. Aucune autre voix ne joue à ce moment.
@@ -1219,8 +1219,9 @@
     const voix = new Audio('img/oeufs/oeuf-bonus-wait.mp3'); voix.preload = 'auto';
     voix.muted = true; const essai = voix.play(); if (essai) essai.then(() => voix.pause()).catch(() => {});
     setTimeout(() => { w.classList.add('texte'); voix.pause(); voix.currentTime = 0; voix.muted = false; const p = voix.play(); if (p) p.catch(() => {}); }, 950);
-    setTimeout(() => w.classList.remove('texte'), 1950);
-    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2150);
+    // La voix s'entend 0,61 s : la carte arrive 1 s après (même délai si le son est bloqué), le texte part 0,2 s avant elle
+    setTimeout(() => w.classList.remove('texte'), 2360);
+    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2560);
   });
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
