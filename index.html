@@ -1400,7 +1400,7 @@
   // Cible : 6 février 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-02-06T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
-  const DURATION = 1300; let start = null;
+  const DURATION = 1100; let start = null;
   function load(t) {
     if (!start) start = t;
     const p = Math.min(1, (t - start) / DURATION);
@@ -1411,7 +1411,7 @@
     pctEl.style.textShadow = '0 0 ' + Math.round(v / 3) + 'px rgba(255,215,0,' + (v / 120).toFixed(2) + ')';
     if (p < 1) { document.getElementById('loader').classList.toggle('tremble', v > 70); requestAnimationFrame(load); } else superSaiyan();
   }
-  // Le chargement (0 → 100 % en 2 s) démarre en même temps que la vidéo
+  // Le chargement (0 → 100 % en 1,1 s) démarre en même temps que la vidéo
   const vid = document.getElementById('ssj-video');
   let lance = false;
   const lancer = () => { if (lance) return; lance = true; requestAnimationFrame(load); };
