@@ -1028,7 +1028,7 @@
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   // Carte bonus cachée : elle n'existe pas tant que les 8 easter eggs ne sont pas tous trouvés (ni case « ? », ni compteur).
   // Hors classement et hors base : elle se déduit des 8 autres, donc un profil retrouvé qui les a tous l'a aussi.
-  const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/garcon.webp', cadrage:'50% 40%',
+  const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/garcon.webp', cadrage:'50% 40%', format:'3/4', // format : photo plus haute que le carré habituel (ici entière)
     texte:"Félicitations tu as réussi toutes les énigmes\u00a0!\nOn rigole bien dans ces petits détours." };
   const NUM_BONUS = 'BONUS';
   const bonusGagne = () => { const mes = new Set(oeufsTrouves()); return OEUFS.every(o => mes.has(o.id)); };
@@ -1120,7 +1120,7 @@
     const carte = document.getElementById('carte-oeuf'), zone = document.getElementById('carte-oeuf-media');
     document.getElementById('carte-oeuf-num').textContent = typeof num === 'number' ? 'EASTER EGG #' + num : num; // carte bonus : juste « BONUS »
     carteNouvelle = !!nouveau;
-    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; zone.appendChild(m);
+    zone.innerHTML = ''; const m = mediaOeuf(o, false); m.classList.add('media-oeuf'); if (o.cadrage) m.style.objectPosition = o.cadrage; if (o.format) m.style.aspectRatio = o.format; zone.appendChild(m);
     if (o.musique) jouerMusiqueOeuf(o.musique, m);
     if (o.voix) jouerVoixOeuf(o.voix);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
