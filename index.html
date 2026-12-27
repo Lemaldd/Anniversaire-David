@@ -1379,11 +1379,17 @@
     const prenom = v('f-prenom'), mot = v('f-mot').slice(0, 40);
     const after = (document.querySelector('input[name="after"]:checked') || {}).value || '';
     const info = document.getElementById('rsvp-info'), bouton = formRsvp.querySelector('button[type=submit]');
+    if (!prenom || !mot) { info.textContent = !prenom ? 'Écris ton prénom pour envoyer tes réponses.' : 'Écris un mot pour décrire David.';
+      document.getElementById(!prenom ? 'f-prenom' : 'f-mot').focus(); return; } // seulement des espaces
     info.textContent = ''; bouton.disabled = true;
     // Rien n'est compté sur le téléphone tant que la base n'a pas confirmé : si le réseau coupe, l'invité peut réessayer
     appeler('envoyer_formulaire', { p_profil: monProfil(), p_prenom: prenom, p_mot: mot, p_after: after }).then(rep => {
-      if (rep.etat === 'existe') { info.textContent = monProfil() ? 'Ce prénom et ce mot sont déjà pris. Choisis un autre mot.'
-        : 'Un profil existe déjà avec ce prénom et ce mot. Si c’est toi, touche « Retrouver mon profil » juste en dessous. Sinon, choisis un autre mot.'; return; }
+      // Un mot ne sert qu'une fois, tous invités confondus. 'existe' : même prénom et même mot, c'est peut-être le même invité
+      if (rep.etat === 'mot_pris' || rep.etat === 'existe') {
+        info.textContent = 'Ce mot est déjà pris, trouves-en un autre !'
+          + (rep.etat === 'existe' && !monProfil() ? ' Si c’est toi qui l’avais choisi, touche « Retrouver mon profil » juste en dessous.' : '');
+        document.getElementById('f-mot').focus(); return;
+      }
       recevoirProfil(rep.profil);
       if (rep.etat === 'ok') {
         formRsvp.reset();

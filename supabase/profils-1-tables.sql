@@ -1,5 +1,5 @@
 -- Profils des invités : réponses, easter eggs et temps gardés en ligne et récupérables avec « prénom + mot ».
--- PAS ENCORE EXÉCUTÉ dans Supabase. Ordre : 1) ce fichier, 2) mise en ligne du site, 3) profils-2-fermeture.sql.
+-- Exécuté dans Supabase le 22/12/2026. Ordre : 1) ce fichier, 2) mise en ligne du site, 3) profils-2-fermeture.sql.
 -- N'efface rien : les réponses et stickers déjà envoyés restent, sans profil.
 
 -- Un profil = un invité. Son numéro (id) est secret : seul son téléphone le connaît.
@@ -42,7 +42,7 @@ create or replace function public.profil_json(p_profil uuid) returns jsonb langu
   from public.profils p where p.id = p_profil
 $$;
 
--- Envoi du formulaire, 2 fois maximum par profil. etat : 'ok', 'existe' (prénom + mot déjà pris) ou 'limite'
+-- Envoi du formulaire, 2 fois maximum par profil. etat : 'ok', 'existe' (prénom + mot déjà pris) ou 'limite' — remplacée par profils-3-mot-unique.sql
 create or replace function public.envoyer_formulaire(p_profil uuid, p_prenom text, p_mot text, p_after text)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_id uuid; v_prenom text := btrim(p_prenom); v_mot text := btrim(p_mot);
