@@ -1413,6 +1413,7 @@
   }
   // Le chargement (0 → 100 % en 1,1 s) démarre en même temps que la vidéo
   const vid = document.getElementById('ssj-video');
+  vid.defaultPlaybackRate = vid.playbackRate = 1300 / DURATION; // vidéo accélérée d'autant, pour garder la transformation en entier
   let lance = false;
   const lancer = () => { if (lance) return; lance = true; requestAnimationFrame(load); };
   vid.addEventListener('playing', lancer);
