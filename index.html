@@ -489,6 +489,10 @@
   @keyframes carte-tourne-2 { from { transform:perspective(900px) rotateY(-90deg); } to { transform:perspective(900px) rotateY(0); } }
   .polaroid.dos .media-dos { display:block; width:100%; max-height:calc(100dvh - 9rem); object-fit:contain; background:#000; }
   .polaroid.dos .texte-oeuf { display:none; }
+  .polaroid .couverture-dos { position:relative; display:block; width:100%; padding:0; border:0; cursor:pointer; background:#000; }
+  .polaroid .couverture-dos img { display:block; width:100%; height:auto; }
+  .polaroid .lecture-dos { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:4.2rem; height:4.2rem; border-radius:50%; display:grid; place-items:center;
+    padding-left:.3rem; font-size:1.9rem; color:#2a1020; background:rgba(255,250,242,.92); box-shadow:0 4px 16px rgba(0,0,0,.45); }
   .oeuf.trouve .dos-oeuf { position:absolute; top:6px; right:6px; z-index:2; width:1.5rem; height:1.5rem; border-radius:50%; display:grid; place-items:center;
     font-size:.85rem; font-weight:900; color:#2a1020; background:rgba(255,250,242,.9); box-shadow:0 1px 4px rgba(0,0,0,.4); }
   .oeuf.trouve.bonus { border-color:#fff3c4; box-shadow:0 0 18px rgba(255,224,102,.85); }
@@ -1270,9 +1274,18 @@
   document.getElementById('carte-oeuf-retourner').addEventListener('click', () => {
     if (!carteFace) return;
     const pol = document.querySelector('#carte-oeuf .polaroid'), zone = document.getElementById('carte-oeuf-media'), { o, m } = carteFace;
-    const versDos = !pol.classList.contains('dos'), v = versDos ? document.createElement('video') : null;
-    if (v) { v.className = 'media-dos'; v.src = o.dos; if (o.dosImage) v.poster = o.dosImage; v.playsInline = true; v.setAttribute('playsinline', ''); v.controls = true; v.loop = true;
-      const p = v.play(); if (p) p.catch(() => {}); } // lancée pendant le toucher, avec le son
+    const versDos = !pol.classList.contains('dos');
+    // Au dos : la photo de couverture avec un bouton lecture ; un toucher la remplace par la vidéo, avec le son
+    let v = null;
+    if (versDos) {
+      v = document.createElement('button'); v.type = 'button'; v.className = 'media-dos couverture-dos'; v.setAttribute('aria-label', 'Lancer la vidéo');
+      const im = document.createElement('img'); im.src = o.dosImage || ''; im.alt = ''; const pl = document.createElement('span'); pl.className = 'lecture-dos'; pl.textContent = '▶';
+      v.append(im, pl);
+      v.addEventListener('click', () => {
+        const vid = document.createElement('video'); vid.className = 'media-dos'; vid.src = o.dos; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.controls = true; vid.loop = true;
+        v.replaceWith(vid); const p = vid.play(); if (p) p.catch(() => {});
+      });
+    }
     const ancienne = zone.querySelector('video'); if (ancienne && !versDos) ancienne.pause();
     pol.classList.remove('tourne-2'); void pol.offsetWidth; pol.classList.add('tourne-1');
     setTimeout(() => {
