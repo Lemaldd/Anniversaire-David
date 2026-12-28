@@ -477,6 +477,9 @@
   #video-formulaire { position:fixed; inset:0; z-index:46; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:1rem;
     background:rgba(0,0,0,.85); animation: attente-sombre .35s ease-out both; }
   #video-formulaire[hidden] { display:none; }
+  .video-barre { position:relative; display:block; line-height:0; }
+  .barre-video { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); width:40%; height:4px; border-radius:2px; background:rgba(255,255,255,.35); overflow:hidden; pointer-events:none; }
+  .barre-video i { display:block; height:100%; width:0; border-radius:2px; background:#fffaf2; }
   #video-formulaire video { max-width:min(92vw, 420px); max-height:calc(100dvh - 7rem); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.6); background:#000; }
   #video-formulaire .fermer-oeuf { border:0; border-radius:999px; padding:.7rem 1.8rem; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; color:#2a1020; background:#fffaf2; box-shadow:0 4px 14px rgba(0,0,0,.4); }
   /* Carte 1 dans Ma Collection : se retourne pour montrer la vidéo au dos */
@@ -679,7 +682,7 @@
 <div id="fusion-gif" hidden><img alt=""></div>
 <div id="attente-bonus" hidden aria-live="polite"><span>Wait<i>.</i><i>.</i><i>.</i></span></div>
 <div id="video-formulaire" role="dialog" aria-modal="true" aria-label="Message de David" hidden>
-  <video playsinline preload="none" poster="img/oeufs/oeuf-1-video.webp"></video>
+  <div class="video-barre"><video playsinline preload="none" poster="img/oeufs/oeuf-1-video.webp"></video><span class="barre-video"><i></i></span></div>
   <button type="button" class="fermer-oeuf">Fermer</button>
 </div>
 <div id="carte-oeuf" role="dialog" aria-modal="true" aria-labelledby="carte-oeuf-num" hidden>
@@ -1282,8 +1285,11 @@
       const im = document.createElement('img'); im.src = o.dosImage || ''; im.alt = ''; const pl = document.createElement('span'); pl.className = 'lecture-dos'; pl.textContent = '▶';
       v.append(im, pl);
       v.addEventListener('click', () => {
-        const vid = document.createElement('video'); vid.className = 'media-dos'; vid.src = o.dos; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.controls = true; vid.loop = true;
-        v.replaceWith(vid); const p = vid.play(); if (p) p.catch(() => {});
+        const vid = document.createElement('video'); vid.className = 'media-dos'; vid.src = o.dos; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.loop = true;
+        vid.addEventListener('click', () => { if (vid.paused) vid.play().catch(() => {}); else vid.pause(); }); // toucher : pause / reprise
+        const cadre = document.createElement('div'); cadre.className = 'video-barre'; const b = document.createElement('span'); b.className = 'barre-video'; b.appendChild(document.createElement('i'));
+        cadre.append(vid, b); suivreBarre(vid, b.firstChild);
+        v.replaceWith(cadre); const p = vid.play(); if (p) p.catch(() => {});
       });
     }
     const ancienne = zone.querySelector('video'); if (ancienne && !versDos) ancienne.pause();
@@ -1294,8 +1300,15 @@
       pol.classList.remove('tourne-1'); void pol.offsetWidth; pol.classList.add('tourne-2');
     }, 220);
   });
+  // Petite barre de progression en bas au milieu d'une vidéo : se remplit sur la durée, repart de zéro à chaque lecture
+  function suivreBarre(video, remplissage) {
+    const maj = () => { if (!video.isConnected) return; const d = video.duration;
+      remplissage.style.width = (d ? Math.min(100, video.currentTime / d * 100) : 0) + '%'; if (!video.paused) requestAnimationFrame(maj); };
+    video.addEventListener('play', () => requestAnimationFrame(maj)); video.addEventListener('seeked', maj); video.addEventListener('timeupdate', maj);
+  }
   // Vidéo de David après l'envoi du formulaire : jusqu'à 4 lectures, « Fermer » l'arrête ; ensuite la carte 1
   const vf = document.getElementById('video-formulaire'), vfVideo = vf.querySelector('video');
+  suivreBarre(vfVideo, vf.querySelector('.barre-video i'));
   let vfSuite = null, vfLectures = 0;
   function preparerVideoFormulaire() {
     // iPhone : une vidéo lancée pendant le toucher garde le droit au son pour plus tard
