@@ -473,6 +473,24 @@
   .polaroid .texte-oeuf { font:italic 600 1.15rem/1.3 "Cormorant Garamond", Georgia, serif; margin-top:.8rem; white-space:pre-line; }
   .polaroid .fermer-oeuf { display:block; margin:.9rem auto 0; border:0; border-radius:999px; padding:.6rem 1.4rem; font:inherit; font-weight:800; cursor:pointer; color:#fff; background:#2a1020; }
   .oeuf.trouve { cursor:pointer; }
+  /* Vidéo de David après le formulaire (avant la carte 1) */
+  #video-formulaire { position:fixed; inset:0; z-index:46; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1rem; padding:1rem;
+    background:rgba(0,0,0,.85); animation: attente-sombre .35s ease-out both; }
+  #video-formulaire[hidden] { display:none; }
+  #video-formulaire video { max-width:min(92vw, 420px); max-height:calc(100dvh - 7rem); border-radius:14px; box-shadow:0 12px 40px rgba(0,0,0,.6); background:#000; }
+  #video-formulaire .fermer-oeuf { border:0; border-radius:999px; padding:.7rem 1.8rem; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; color:#2a1020; background:#fffaf2; box-shadow:0 4px 14px rgba(0,0,0,.4); }
+  /* Carte 1 dans Ma Collection : se retourne pour montrer la vidéo au dos */
+  .polaroid .retourner-oeuf { position:absolute; top:22px; right:22px; z-index:2; border:0; border-radius:999px; padding:.4rem .8rem; font:inherit; font-size:.85rem; font-weight:800;
+    color:#2a1020; background:rgba(255,250,242,.92); box-shadow:0 2px 8px rgba(0,0,0,.35); cursor:pointer; }
+  .polaroid .retourner-oeuf[hidden] { display:none; }
+  .polaroid.tourne-1 { animation: carte-tourne-1 .22s ease-in both !important; }
+  .polaroid.tourne-2 { animation: carte-tourne-2 .22s ease-out both !important; }
+  @keyframes carte-tourne-1 { from { transform:perspective(900px) rotateY(0); } to { transform:perspective(900px) rotateY(90deg); } }
+  @keyframes carte-tourne-2 { from { transform:perspective(900px) rotateY(-90deg); } to { transform:perspective(900px) rotateY(0); } }
+  .polaroid.dos .media-dos { display:block; width:100%; max-height:calc(100dvh - 9rem); object-fit:contain; background:#000; }
+  .polaroid.dos .texte-oeuf { display:none; }
+  .oeuf.trouve .dos-oeuf { position:absolute; top:6px; right:6px; z-index:2; width:1.5rem; height:1.5rem; border-radius:50%; display:grid; place-items:center;
+    font-size:.85rem; font-weight:900; color:#2a1020; background:rgba(255,250,242,.9); box-shadow:0 1px 4px rgba(0,0,0,.4); }
   .oeuf.trouve.bonus { border-color:#fff3c4; box-shadow:0 0 18px rgba(255,224,102,.85); }
   .oeuf.trouve video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .merci { font-size:1.15rem; font-weight:700; text-align:center; color:var(--gold); padding:1rem 0; }
@@ -652,11 +670,16 @@
 <div id="flash-boom" aria-hidden="true"></div>
 <div id="fusion-gif" hidden><img alt=""></div>
 <div id="attente-bonus" hidden aria-live="polite"><span>Wait<i>.</i><i>.</i><i>.</i></span></div>
+<div id="video-formulaire" role="dialog" aria-modal="true" aria-label="Message de David" hidden>
+  <video playsinline preload="none" poster="img/oeufs/oeuf-1-video.webp"></video>
+  <button type="button" class="fermer-oeuf">Fermer</button>
+</div>
 <div id="carte-oeuf" role="dialog" aria-modal="true" aria-labelledby="carte-oeuf-num" hidden>
   <canvas id="feu-artifice" aria-hidden="true"></canvas>
   <div class="polaroid">
     <span class="scotch" id="carte-oeuf-num"></span>
     <div id="carte-oeuf-media"></div>
+    <button type="button" class="retourner-oeuf" id="carte-oeuf-retourner" hidden aria-label="Retourner la carte">↻ Retourner</button>
     <p class="texte-oeuf" id="carte-oeuf-texte"></p>
     <button type="button" class="fermer-oeuf" id="carte-oeuf-fermer">Ajouter à ma collection</button>
   </div>
@@ -1009,6 +1032,7 @@
   // Le numéro de l'easter egg est sa place dans la liste (1er = #1). Tant qu'il n'y en a pas, des cases verrouillées s'affichent.
   const OEUFS = [
     { id:'oeuf-1', num:1, titre:'Mystérieux', image:'img/oeufs/oeuf-1.webp', cadrage:'50% 55%',
+      dos:'img/oeufs/oeuf-1-video.mp4', dosImage:'img/oeufs/oeuf-1-video.webp', // vidéo d'après le formulaire, au dos de la carte dans Ma Collection
       texte:"Salut toi, en attendant le 6 février, voici ton premier easter egg résolu ! Les 7 autres sont maintenant débloquables sur ce site.\n\nSi tu es celui ou celle qui en résout le plus grand nombre, et le plus rapidement possible avant le 6 février, tu remporteras une consommation offerte !\nEt si cela t’intéresse, tu pourras lire le poème que j’ai écrit pour Julia." },
     { id:'oeuf-2', num:2, titre:'Artiste', video:'img/oeufs/oeuf-2.mp4', image:'img/oeufs/oeuf-2.webp', cadrage:'50% 0%',
       texte:"Faites pas les choqués svp, c’est David et pas David Michaël, c’est que mon 2ème prénom, juste une petite boutade au collège pendant l’inscription.\nPour calmer les esprits, voici une petite mélodie concoctée avec amour." },
@@ -1053,6 +1077,7 @@
         const m = mediaOeuf(o, true); if (o.cadrage) m.style.objectPosition = o.cadrage;
         const num = document.createElement('span'); num.className = 'num-oeuf'; num.textContent = '#' + (k + 1);
         c.append(m, t, num);
+        if (o.dos) { const d = document.createElement('span'); d.className = 'dos-oeuf'; d.textContent = '↻'; d.setAttribute('aria-hidden', 'true'); c.appendChild(d); }
         c.addEventListener('click', () => montrerCarteOeuf(o, k + 1, false));
       } else {
         c.className = 'oeuf'; c.innerHTML = '<span class="cadenas">?</span><span class="num-oeuf">#' + (k + 1) + '</span>';
@@ -1092,14 +1117,19 @@
       .catch(err => console.warn(err));
   }
   // À appeler quand un invité remplit une condition cachée : debloquerOeuf('nom-court')
-  function debloquerOeuf(id, anim) {
-    const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id) || !oeufsActifs()) return;
+  // Enregistre la trouvaille (téléphone + en ligne) sans montrer la carte ; renvoie l'easter egg, ou rien s'il ne compte pas
+  function enregistrerOeuf(id) {
+    const mes = oeufsTrouves(); if (mes.includes(id) || !OEUFS.some(o => o.id === id) || !oeufsActifs()) return null;
     localStorage.setItem(CLE_OEUFS, JSON.stringify(mes.concat(id)));
     localStorage.setItem(CLE_DATES_OEUFS, JSON.stringify(Object.assign(datesOeufs(), { [id]: new Date().toISOString() })));
     synchroniser();
     afficherCollection(); afficherClassement();
-    const o = OEUFS.find(o => o.id === id); montrerCarteOeuf(o, numOeuf(o), true, anim);
+    return OEUFS.find(o => o.id === id);
   }
+  function debloquerOeuf(id, anim) {
+    const o = enregistrerOeuf(id); if (o) montrerCarteOeuf(o, numOeuf(o), true, anim);
+  }
+  window.enregistrerOeuf = enregistrerOeuf;
   window.debloquerOeuf = debloquerOeuf;
   // Photo ou vidéo d'un easter egg (vignette dans la collection, ou en grand sur la carte)
   function mediaOeuf(o, vignette) {
@@ -1124,6 +1154,8 @@
     if (o.musique) jouerMusiqueOeuf(o.musique, m);
     if (o.voix) jouerVoixOeuf(o.voix);
     document.getElementById('carte-oeuf-texte').textContent = o.texte || '';
+    carteFace = { o, m }; carte.querySelector('.polaroid').classList.remove('dos', 'tourne-1', 'tourne-2');
+    document.getElementById('carte-oeuf-retourner').hidden = !(o.dos && !nouveau);
     document.getElementById('carte-oeuf-fermer').textContent = nouveau ? 'Ajouter à ma collection' : 'Fermer';
     carte.classList.remove('boom', 'sort', 'secousse', 'eclair');
     carte.hidden = false; carte.querySelector('.polaroid').style.animation = 'none'; void carte.offsetWidth; carte.querySelector('.polaroid').style.animation = '';
@@ -1223,6 +1255,47 @@
     setTimeout(() => w.classList.remove('texte'), 2360);
     setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2560);
   });
+  // Retourner la carte : quart de tour, on change de face, quart de tour. Au dos, la vidéo avec le son ; à l'endroit, la photo.
+  let carteFace = null;
+  document.getElementById('carte-oeuf-retourner').addEventListener('click', () => {
+    if (!carteFace) return;
+    const pol = document.querySelector('#carte-oeuf .polaroid'), zone = document.getElementById('carte-oeuf-media'), { o, m } = carteFace;
+    const versDos = !pol.classList.contains('dos'), v = versDos ? document.createElement('video') : null;
+    if (v) { v.className = 'media-dos'; v.src = o.dos; if (o.dosImage) v.poster = o.dosImage; v.playsInline = true; v.setAttribute('playsinline', ''); v.controls = true; v.loop = true;
+      const p = v.play(); if (p) p.catch(() => {}); } // lancée pendant le toucher, avec le son
+    const ancienne = zone.querySelector('video'); if (ancienne && !versDos) ancienne.pause();
+    pol.classList.remove('tourne-2'); void pol.offsetWidth; pol.classList.add('tourne-1');
+    setTimeout(() => {
+      zone.innerHTML = ''; zone.appendChild(versDos ? v : m); pol.classList.toggle('dos', versDos);
+      if (!versDos && m.play) { const p = m.play(); if (p) p.catch(() => {}); }
+      pol.classList.remove('tourne-1'); void pol.offsetWidth; pol.classList.add('tourne-2');
+    }, 220);
+  });
+  // Vidéo de David après l'envoi du formulaire : jusqu'à 4 lectures, « Fermer » l'arrête ; ensuite la carte 1
+  const vf = document.getElementById('video-formulaire'), vfVideo = vf.querySelector('video');
+  let vfSuite = null, vfLectures = 0;
+  function preparerVideoFormulaire() {
+    // iPhone : une vidéo lancée pendant le toucher garde le droit au son pour plus tard
+    vfVideo.src = 'img/oeufs/oeuf-1-video.mp4'; vfVideo.muted = false; const p = vfVideo.play(); vfVideo.pause();
+    if (p) p.then(() => { if (vf.hidden) vfVideo.pause(); }).catch(() => {});
+  }
+  function videoFormulaire(suite) {
+    vfSuite = suite; vfLectures = 1; arreterMusiqueOeuf(); if (typeof arreterVoix === 'function') arreterVoix();
+    if (!vfVideo.getAttribute('src')) vfVideo.src = 'img/oeufs/oeuf-1-video.mp4';
+    vf.hidden = false; vfVideo.currentTime = 0;
+    const p = vfVideo.play();
+    // son bloqué : la vidéo part sans le son, un toucher sur la vidéo le remet
+    if (p) p.catch(() => { vfVideo.muted = true; const q = vfVideo.play(); if (q) q.catch(() => {}); });
+    vf.querySelector('.fermer-oeuf').focus({ preventScroll: true });
+  }
+  function finVideoFormulaire() {
+    if (vf.hidden) return; vf.hidden = true; vfVideo.pause();
+    const s = vfSuite; vfSuite = null; if (s) s();
+  }
+  vfVideo.addEventListener('ended', () => { if (vf.hidden) return; if (vfLectures >= 4) return finVideoFormulaire(); vfLectures++; vfVideo.currentTime = 0; const p = vfVideo.play(); if (p) p.catch(() => {}); });
+  vfVideo.addEventListener('click', () => { if (vfVideo.muted) { vfVideo.muted = false; } else if (vfVideo.paused) vfVideo.play().catch(() => {}); });
+  vf.querySelector('.fermer-oeuf').addEventListener('click', finVideoFormulaire);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !vf.hidden) finVideoFormulaire(); });
   function fermerCarteOeuf() {
     const carte = document.getElementById('carte-oeuf'); if (carte.hidden) return; carte.hidden = true; arreterMusiqueOeuf(); dispatchEvent(new Event('carte-oeuf-fermee'));
     const v = carte.querySelector('video'); if (v) v.pause();
@@ -1382,6 +1455,7 @@
     if (!prenom || !mot) { info.textContent = !prenom ? 'Écris ton prénom pour envoyer tes réponses.' : 'Écris un mot pour décrire David.';
       document.getElementById(!prenom ? 'f-prenom' : 'f-mot').focus(); return; } // seulement des espaces
     info.textContent = ''; bouton.disabled = true;
+    if (!oeufsTrouves().includes('oeuf-1')) preparerVideoFormulaire(); // pendant le geste, pour que l'iPhone accepte le son
     // Rien n'est compté sur le téléphone tant que la base n'a pas confirmé : si le réseau coupe, l'invité peut réessayer
     appeler('envoyer_formulaire', { p_profil: monProfil(), p_prenom: prenom, p_mot: mot, p_after: after }).then(rep => {
       // Un mot ne sert qu'une fois, tous invités confondus. 'existe' : même prénom et même mot, c'est peut-être le même invité
@@ -1394,7 +1468,9 @@
       if (rep.etat === 'ok') {
         formRsvp.reset();
         // Easter egg #1 : se débloque en envoyant le formulaire
-        if (!oeufsTrouves().includes('oeuf-1')) debloquerOeuf('oeuf-1'); else confetti();
+        // Avant la carte : la vidéo de David (jusqu'à 4 lectures, ou « Fermer »). La carte est enregistrée tout de suite,
+        // donc rien n'est perdu si la page est fermée pendant la vidéo.
+        if (!oeufsTrouves().includes('oeuf-1')) { const o = enregistrerOeuf('oeuf-1'); if (o) videoFormulaire(() => montrerCarteOeuf(o, numOeuf(o), true)); } else confetti();
         direMerci('Merci ' + prenom + ' ! Ton sticker est dans « Membre des bêtises » 🎉');
       }
       majFormulaire(); chargerBulles(); synchroniser().then(chargerClassement);
