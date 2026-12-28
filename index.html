@@ -24,7 +24,7 @@
 <script>
   // Android : Chrome prévient que le site est installable, parfois très tôt. On garde sa fenêtre pour le bouton « Installer l'appli »
   let fenetreInstall = null;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); fenetreInstall = e; });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); fenetreInstall = e; dispatchEvent(new Event('install-prete')); });
 </script>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -534,6 +534,10 @@
   #installation::backdrop { background:rgba(10,8,18,.75); backdrop-filter: blur(4px); }
   #installation h3 { font-size:1.35rem; text-align:center; color:var(--gold); }
   html[data-style] #installation h3 { font-family:var(--font-titre); font-weight:400; }
+  #install-directe { margin-top:1rem; text-align:center; line-height:1.4; }
+  #install-directe .btn-installer { width:100%; margin-top:.8rem; text-decoration:none; }
+  #install-directe .btn-installer:disabled { opacity:.55; cursor:default; }
+  #installation [hidden] { display:none; }
   #installation ol { list-style:none; margin:1.1rem 0; display:grid; gap:.8rem; counter-reset:pas; }
   #installation li { counter-increment:pas; display:grid; grid-template-columns:2rem 1fr; gap:.7rem; align-items:center; line-height:1.35; }
   #installation li::before { content:counter(pas); display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; font-weight:800; color:#1a1426; background:var(--gold); }
@@ -826,6 +830,12 @@
 </dialog>
 <dialog id="installation" aria-labelledby="t-installation">
   <h3 id="t-installation">Installer l'appli</h3>
+  <div id="install-directe" hidden>
+    <p id="install-texte" role="status"></p>
+    <button type="button" class="btn-installer" id="install-maintenant"></button>
+    <a class="btn-installer" id="ouvrir-chrome">Ouvrir dans Chrome</a>
+  </div>
+  <p class="note" id="install-sinon">Ou installe-la toi-même :</p>
   <ol id="etapes-install"></ol>
   <p class="note" id="note-navigateur"></p>
   <button type="button" class="copier" id="copier-lien">Copier le lien du site</button>
@@ -1935,7 +1945,37 @@
     addEventListener('appinstalled', () => { bouton.hidden = true; if (dlg.open) dlg.close(); });
     const PARTAGER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 6.5 12 3l4 3.5M8 10H5.5v11h13V10H16"/></svg>';
     const copier = document.getElementById('copier-lien');
+    // Android : Chrome n'autorise l'installation directe qu'après environ 30 secondes passées sur le site et un premier toucher.
+    // Si l'invité touche le bouton avant, on attend le feu vert de Chrome dans la fenêtre, puis « Installer maintenant » s'active.
+    const directe = document.getElementById('install-directe'), texte = document.getElementById('install-texte'), sinon = document.getElementById('install-sinon');
+    const maintenant = document.getElementById('install-maintenant'), versChrome = document.getElementById('ouvrir-chrome');
+    // Firefox et les navigateurs intégrés (Instagram, Messenger…) ne savent pas installer : on propose d'ouvrir Chrome
+    const sansInstall = android && (!/Chrome\//.test(ua) || /; wv\)|FBAN|FBAV|Instagram/.test(ua));
+    let dejaInstallee = false, finAttente = 0;
+    if (android && navigator.getInstalledRelatedApps) navigator.getInstalledRelatedApps().then(l => { dejaInstallee = l.length > 0; }).catch(() => {});
+    versChrome.href = 'intent://' + location.host + location.pathname + '#Intent;scheme=https;package=com.android.chrome;end';
+    function installer() {
+      const f = fenetreInstall; if (!f) return montrerEtapes();
+      fenetreInstall = null; // Chrome ne permet de l'ouvrir qu'une fois
+      if (dlg.open) dlg.close();
+      f.prompt().catch(montrerEtapes);
+    }
+    function etatDirect(etat) { // 'attente' | 'prete' | 'chrome' | 'deja' | '' (étapes seules)
+      clearTimeout(finAttente);
+      directe.hidden = !etat; sinon.hidden = etat !== 'attente' && etat !== 'chrome';
+      maintenant.hidden = etat !== 'attente' && etat !== 'prete'; versChrome.hidden = etat !== 'chrome';
+      maintenant.disabled = etat === 'attente';
+      maintenant.textContent = etat === 'attente' ? 'Préparation…' : 'Installer maintenant';
+      texte.textContent = { attente: 'Ton téléphone prépare l’installation. Reste ici, ça prend environ 30 secondes.', prete: 'C’est prêt !',
+        chrome: 'Ce navigateur ne permet pas l’installation directe.', deja: 'L’appli est déjà installée. Cherche l’icône « 25 » parmi tes applis.' }[etat] || '';
+      ['etapes-install', 'note-navigateur', 'copier-lien'].forEach(id => { document.getElementById(id).hidden = etat === 'prete' || etat === 'deja'; });
+      if (etat === 'attente') finAttente = setTimeout(() => etatDirect(''), 40000);
+    }
+    maintenant.addEventListener('click', installer);
+    addEventListener('install-prete', () => { if (dlg.open) etatDirect('prete'); });
+    dlg.addEventListener('close', () => clearTimeout(finAttente));
     function montrerEtapes() {
+      etatDirect(iphone ? '' : dejaInstallee ? 'deja' : sansInstall ? 'chrome' : 'attente');
       const etapes = iphone
         ? ['Touche <strong>Partager</strong> ' + PARTAGER + ' dans la barre du navigateur. Si tu ne le vois pas, il est dans le menu <strong>•••</strong>.',
           'Fais défiler et choisis <strong>Sur l’écran d’accueil</strong> (parfois caché sous <strong>En voir plus</strong>).',
@@ -1953,11 +1993,7 @@
       copier.textContent = 'Copier le lien du site';
       dlg.showModal();
     }
-    bouton.addEventListener('click', () => {
-      if (!fenetreInstall) return montrerEtapes();
-      const f = fenetreInstall; fenetreInstall = null; // Chrome ne permet de l'ouvrir qu'une fois
-      f.prompt().catch(montrerEtapes);
-    });
+    bouton.addEventListener('click', installer);
     copier.addEventListener('click', () => {
       const lien = location.origin + location.pathname;
       const echec = () => { copier.textContent = lien; };
