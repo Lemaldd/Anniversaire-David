@@ -1072,7 +1072,7 @@
   // Quand les 8 sont trouvés : seulement la vidéo de félicitations (comme celle du formulaire). La carte se voit dans Ma Collection :
   // la photo, et la vidéo au dos en la retournant.
   const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/oeufs/oeuf-bonus.webp', cadrage:'50% 50%', format:'3/4', // format : photo plus haute que le carré habituel (ici entière)
-    videoApparition:'img/oeufs/oeuf-bonus.mp4', dos:'img/oeufs/oeuf-bonus.mp4', dosImage:'img/oeufs/oeuf-bonus-video.webp',
+    videoApparition:'img/oeufs/oeuf-bonus.mp4', dos:'img/oeufs/oeuf-bonus.mp4', dosImage:'img/oeufs/oeuf-bonus-video.webp', couverture:'img/oeufs/oeuf-bonus-couverture.webp', // couverture : photo au dos de la carte, avant de lancer la vidéo
     texte:"Félicitations tu as réussi toutes les énigmes\u00a0!\nOn rigole bien dans ces petits détours." };
   const NUM_BONUS = 'BONUS';
   const bonusGagne = () => { const mes = new Set(oeufsTrouves()); return OEUFS.every(o => mes.has(o.id)); };
@@ -1290,7 +1290,7 @@
     let v = null;
     if (versDos) {
       v = document.createElement('button'); v.type = 'button'; v.className = 'media-dos couverture-dos'; v.setAttribute('aria-label', 'Lancer la vidéo');
-      const im = document.createElement('img'); im.src = o.dosImage || ''; im.alt = ''; const pl = document.createElement('span'); pl.className = 'lecture-dos'; pl.textContent = '▶';
+      const im = document.createElement('img'); im.src = o.couverture || o.dosImage || ''; im.alt = ''; const pl = document.createElement('span'); pl.className = 'lecture-dos'; pl.textContent = '▶';
       v.append(im, pl);
       v.addEventListener('click', () => {
         const vid = document.createElement('video'); vid.className = 'media-dos'; vid.src = o.dos; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.loop = true;
