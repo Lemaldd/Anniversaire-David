@@ -1069,7 +1069,10 @@
   const numOeuf = o => o.num || (OEUFS.indexOf(o) + 1);
   // Carte bonus cachée : elle n'existe pas tant que les 8 easter eggs ne sont pas tous trouvés (ni case « ? », ni compteur).
   // Hors classement et hors base : elle se déduit des 8 autres, donc un profil retrouvé qui les a tous l'a aussi.
-  const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/garcon.webp', cadrage:'50% 40%', format:'3/4', // format : photo plus haute que le carré habituel (ici entière)
+  // Quand les 8 sont trouvés : seulement la vidéo de félicitations (comme celle du formulaire). La carte se voit dans Ma Collection :
+  // la photo, et la vidéo au dos en la retournant.
+  const OEUF_BONUS = { id:'oeuf-bonus', titre:'Homme Gentil', image:'img/oeufs/oeuf-bonus.webp', cadrage:'50% 50%', format:'3/4', // format : photo plus haute que le carré habituel (ici entière)
+    videoApparition:'img/oeufs/oeuf-bonus.mp4', dos:'img/oeufs/oeuf-bonus.mp4', dosImage:'img/oeufs/oeuf-bonus-video.webp',
     texte:"Félicitations tu as réussi toutes les énigmes\u00a0!\nOn rigole bien dans ces petits détours." };
   const NUM_BONUS = 'BONUS';
   const bonusGagne = () => { const mes = new Set(oeufsTrouves()); return OEUFS.every(o => mes.has(o.id)); };
@@ -1107,7 +1110,9 @@
       const t = document.createElement('span'); t.className = 'titre-oeuf'; t.textContent = o.titre;
       const m = mediaOeuf(o, true); m.style.objectPosition = o.cadrage;
       const num = document.createElement('span'); num.className = 'num-oeuf'; num.textContent = '★';
-      c.append(m, t, num); c.addEventListener('click', () => montrerCarteOeuf(o, NUM_BONUS, false));
+      c.append(m, t, num);
+      if (o.dos) { const d = document.createElement('span'); d.className = 'dos-oeuf'; d.textContent = '↻'; d.setAttribute('aria-hidden', 'true'); c.appendChild(d); }
+      c.addEventListener('click', () => montrerCarteOeuf(o, NUM_BONUS, false));
       zone.appendChild(c);
     }
     document.getElementById('collection-compte').textContent = n + ' / ' + total + ' trouvées' + (bonusGagne() ? ' + 1 bonus' : '');
@@ -1266,11 +1271,14 @@
     // 0,95 s plus tard ; si le son reste bloqué, l'animation continue sans elle. Aucune autre voix ne joue à ce moment.
     arreterMusiqueOeuf(); if (typeof arreterVoix === 'function') arreterVoix();
     const voix = new Audio('img/oeufs/oeuf-bonus-wait.mp3'); voix.preload = 'auto';
+    preparerVideoFormulaire(OEUF_BONUS.videoApparition); // pendant ce geste, pour que l'iPhone accepte le son de la vidéo
     voix.muted = true; const essai = voix.play(); if (essai) essai.then(() => voix.pause()).catch(() => {});
     setTimeout(() => { w.classList.add('texte'); voix.pause(); voix.currentTime = 0; voix.muted = false; const p = voix.play(); if (p) p.catch(() => {}); }, 950);
     // La voix s'entend 0,61 s : la carte arrive 1 s après (même délai si le son est bloqué), le texte part 0,2 s avant elle
     setTimeout(() => w.classList.remove('texte'), 2360);
-    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1'); montrerCarteOeuf(OEUF_BONUS, NUM_BONUS, true); }, 2560);
+    setTimeout(() => { w.hidden = true; localStorage.setItem(CLE_BONUS_VU, '1');
+      // la vidéo de félicitations à la place de la carte ; quand elle se ferme, la suite reprend (ex. l'histoire de la carte 6 se rouvre)
+      videoFormulaire(() => { afficherCollection(); dispatchEvent(new Event('carte-oeuf-fermee')); }, OEUF_BONUS.videoApparition, OEUF_BONUS.dosImage); }, 2560);
   });
   // Retourner la carte : quart de tour, on change de face, quart de tour. Au dos, la vidéo avec le son ; à l'endroit, la photo.
   let carteFace = null;
@@ -1310,14 +1318,16 @@
   const vf = document.getElementById('video-formulaire'), vfVideo = vf.querySelector('video');
   suivreBarre(vfVideo, vf.querySelector('.barre-video i'));
   let vfSuite = null, vfLectures = 0;
-  function preparerVideoFormulaire() {
+  function preparerVideoFormulaire(src) {
     // iPhone : une vidéo lancée pendant le toucher garde le droit au son pour plus tard
-    vfVideo.src = 'img/oeufs/oeuf-1-video.mp4'; vfVideo.muted = false; const p = vfVideo.play(); vfVideo.pause();
+    vfVideo.src = src || 'img/oeufs/oeuf-1-video.mp4'; vfVideo.muted = false; const p = vfVideo.play(); vfVideo.pause();
     if (p) p.then(() => { if (vf.hidden) vfVideo.pause(); }).catch(() => {});
   }
-  function videoFormulaire(suite) {
+  // Même présentation pour la vidéo de félicitations (src et image de chargement à part)
+  function videoFormulaire(suite, src, poster) {
     vfSuite = suite; vfLectures = 1; arreterMusiqueOeuf(); if (typeof arreterVoix === 'function') arreterVoix();
-    if (!vfVideo.getAttribute('src')) vfVideo.src = 'img/oeufs/oeuf-1-video.mp4';
+    src = src || 'img/oeufs/oeuf-1-video.mp4'; if (vfVideo.getAttribute('src') !== src) vfVideo.src = src;
+    vfVideo.poster = poster || 'img/oeufs/oeuf-1-video.webp';
     vf.hidden = false; vfVideo.currentTime = 0;
     const p = vfVideo.play();
     // son bloqué : la vidéo part sans le son, un toucher sur la vidéo le remet
