@@ -236,7 +236,7 @@
   .croix.alignee .bande { box-shadow:0 0 22px rgba(245,196,0,.8), 0 8px 20px rgba(0,0,0,.5); }
   #fusion-gif[hidden] { display:none; }
   #fusion-gif { position:fixed; inset:0; z-index:39; display:grid; place-items:center; background:rgba(10,4,12,.85); animation: voile-boom .3s ease-out both; }
-  #fusion-gif img { width:min(92vw, 560px); border-radius:12px; box-shadow:0 0 40px rgba(245,196,0,.5); }
+  #fusion-gif video { width:min(92vw, 560px); aspect-ratio:4 / 3; object-fit:cover; border-radius:12px; box-shadow:0 0 40px rgba(245,196,0,.5); }
   @media (prefers-reduced-motion: reduce) { .bande-piste { animation:none; } }
   .hate { margin:.6rem 0 -.8rem; font-weight:900; font-size: clamp(1.4rem, 6vw, 2.2rem); letter-spacing:.04em; text-transform:uppercase; text-align:center;
     background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent;
@@ -688,7 +688,7 @@
 </div>
 <div id="flash"></div>
 <div id="flash-boom" aria-hidden="true"></div>
-<div id="fusion-gif" hidden><img alt=""></div>
+<div id="fusion-gif" hidden><video src="img/oeufs/fusion.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
 <div id="attente-bonus" hidden aria-live="polite"><span>Wait<i>.</i><i>.</i><i>.</i></span></div>
 <div id="video-formulaire" role="dialog" aria-modal="true" aria-label="Message de David" hidden>
   <div class="video-barre"><video playsinline preload="none" poster="img/oeufs/oeuf-1-video.webp"></video><span class="barre-video"><i></i></span></div>
@@ -1345,7 +1345,7 @@
   let vfSuite = null, vfLectures = 0;
   function preparerVideoFormulaire(src) {
     // iPhone : une vidéo lancée pendant le toucher garde le droit au son pour plus tard
-    vfVideo.src = src || 'img/oeufs/oeuf-1-video.mp4'; vfVideo.muted = false; const p = vfVideo.play(); vfVideo.pause();
+    src = src || 'img/oeufs/oeuf-1-video.mp4'; if (vfVideo.getAttribute('src') !== src) vfVideo.src = src; vfVideo.muted = false; const p = vfVideo.play(); vfVideo.pause();
     if (p) p.then(() => { if (vf.hidden) vfVideo.pause(); }).catch(() => {});
   }
   // Même présentation pour la vidéo de félicitations (src et image de chargement à part)
@@ -1388,7 +1388,8 @@
     bandes.forEach(b => {
       const p = b.querySelector('.poignee');
       p.addEventListener('pointerdown', e => {
-        if (fini || !oeufsActifs()) return; // bandes figées tant que le formulaire n'est pas envoyé e.preventDefault(); p.setPointerCapture(e.pointerId);
+        if (fini || !oeufsActifs()) return;
+        prechargerFusion(); // bandes figées tant que le formulaire n'est pas envoyé e.preventDefault(); p.setPointerCapture(e.pointerId);
         if (!departs.has(b)) departs.set(b, angleDepart(b));
         const r = croix.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const a0 = Math.atan2(e.clientY - cy, e.clientX - cx) * 180 / Math.PI, base = angles.has(b) ? angles.get(b) : departs.get(b);
@@ -1406,9 +1407,11 @@
         p.addEventListener('pointermove', bouge); p.addEventListener('pointerup', lache); p.addEventListener('pointercancel', lache);
       });
     });
+    // La vidéo de fusion se charge dès qu'on attrape une bande, pas à l'ouverture du site
+    function prechargerFusion() { const v = document.querySelector('#fusion-gif video'); if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } }
     function fusionner() {
-      const deja = oeufsTrouves().includes('oeuf-3'), g = document.getElementById('fusion-gif'), img = g.querySelector('img');
-      img.src = 'img/oeufs/fusion.gif?' + Date.now(); g.hidden = false;
+      const deja = oeufsTrouves().includes('oeuf-3'), g = document.getElementById('fusion-gif'), v = g.querySelector('video');
+      g.hidden = false; v.currentTime = 0; const lecture = v.play(); if (lecture) lecture.catch(() => {});
       setTimeout(() => { g.hidden = true; if (deja) { const o = OEUFS.find(o => o.id === 'oeuf-3'); montrerCarteOeuf(o, numOeuf(o), false, 'flash'); } else debloquerOeuf('oeuf-3', 'flash'); }, 2150);
     }
     // Quand la carte se ferme, les bandes reviennent en croix et on peut recommencer
@@ -1486,6 +1489,11 @@
     document.getElementById('rsvp').replaceChildren(fin);
     return true;
   }
+  // Dès qu'on commence le formulaire, la vidéo de David qui suit l'envoi se met à charger
+  document.getElementById('rsvp').addEventListener('focusin', () => {
+    if (oeufsTrouves().includes('oeuf-1') || vfVideo.getAttribute('src')) return;
+    vfVideo.preload = 'auto'; vfVideo.src = 'img/oeufs/oeuf-1-video.mp4';
+  }, { once: true });
   const formRsvp = document.getElementById('rsvp'), formRetrouver = document.getElementById('retrouver'), lienRetrouver = document.getElementById('retrouver-lien');
   // Le lien « Retrouver mon profil » n'est utile que si ce téléphone n'a pas encore de profil
   function majFormulaire() { bloquerSiLimite(); if (monProfil()) montrerRetrouver(false); lienRetrouver.hidden = !!monProfil(); }
