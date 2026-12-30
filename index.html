@@ -8,17 +8,11 @@
 <meta name="description" content="Invitation à l'anniversaire de David, 25 ans, le 6 février 2027">
 <meta name="theme-color" content="#1e0b1f">
 <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&display=swap">
+<link rel="preload" href="polices/righteous.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   // Style festif : Disco 70s, ?style=actuel pour revoir l'ancien style
-  (function () {
-    const polices = { disco:'Righteous' };
-    const st = new URLSearchParams(location.search).get('style') === 'actuel' ? 'actuel' : 'disco'; // toute autre adresse reste en Disco
-    if (!polices[st]) return;
-    document.documentElement.dataset.style = st;
-    const l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=' + polices[st] + '&display=swap'; document.head.appendChild(l);
-  })();
+  // toute autre adresse reste en Disco
+  if (new URLSearchParams(location.search).get('style') !== 'actuel') document.documentElement.dataset.style = 'disco';
 </script>
 <link rel="manifest" href="manifest.json">
 <script>
@@ -29,6 +23,11 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
+  /* Polices gardées sur le site (Google Fonts, licence OFL) : pas d'attente d'un autre serveur, et elles marchent hors connexion */
+  @font-face { font-family:"Righteous"; font-style:normal; font-weight:400; font-display:swap; src:url(polices/righteous-ext.woff2) format("woff2"); unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family:"Righteous"; font-style:normal; font-weight:400; font-display:swap; src:url(polices/righteous.woff2) format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family:"Cormorant Garamond"; font-style:normal; font-weight:500 700; font-display:swap; src:url(polices/cormorant.woff2) format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family:"Cormorant Garamond"; font-style:italic; font-weight:600; font-display:swap; src:url(polices/cormorant-italique.woff2) format("woff2"); unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   :root { --bg:#14101f; --gold:#f2c14e; --pink:#ff6fa5; --text:#f7f3ff; --muted:#b3a9c9; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html,body { height:100%; }
@@ -41,7 +40,7 @@
   #pct { font-size: clamp(4rem, 18vw, 9rem); font-weight:800; font-variant-numeric: tabular-nums;
     background: linear-gradient(90deg, var(--gold), var(--pink)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .bar { width:min(70vw, 360px); height:6px; border-radius:6px; background:rgba(255,255,255,.12); overflow:hidden; }
-  .bar span { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--gold), var(--pink)); }
+  .bar span { display:block; height:100%; transform:scaleX(0); transform-origin:0 50%; background:linear-gradient(90deg, var(--gold), var(--pink)); }
   /* Effet Super Saiyan : vidéo en fond pendant le chargement */
   #fond-ssj { position:fixed; inset:0; z-index:0; overflow:hidden; transition: opacity .6s; }
   #fond-ssj video { width:100%; height:100%; object-fit:cover; }
@@ -225,6 +224,8 @@
   .bande-piste span { padding:.45rem 0; font-weight:900; font-size: clamp(.95rem, 3.6vw, 1.2rem); letter-spacing:.08em; text-transform:uppercase; color:#111; }
   .bande-piste span::after { content:'/'; margin:0 .8rem; }
   @keyframes defile { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  /* Animations en pause tant qu'on ne les voit pas : pendant le chargement, puis hors de l'écran (classe « repos ») */
+  #main:not(.show) :is(.bande-piste, .case, .projos span, .signal, .signal *), .repos :is(.bande-piste, .projos span, .signal, .signal *) { animation-play-state:paused !important; }
   /* Easter egg #3 : on attrape une bande par son bout (droit pour celle du dessus, gauche pour celle du dessous) et on la fait tourner */
   .croix .bande.tourne { transform:rotate(var(--angle)) !important; }
   .croix .bande.retour { transition:transform .6s cubic-bezier(.3,1.4,.5,1); }
@@ -632,7 +633,7 @@
 <div id="fusion-gif" hidden><video src="img/oeufs/fusion.mp4" muted playsinline preload="none" aria-hidden="true"></video></div>
 <div id="attente-bonus" hidden aria-live="polite"><span>Wait<i>.</i><i>.</i><i>.</i></span></div>
 <div id="video-formulaire" role="dialog" aria-modal="true" aria-label="Message de David" hidden>
-  <div class="video-barre"><video playsinline preload="none" poster="img/oeufs/oeuf-1-video.webp"></video><span class="barre-video"><i></i></span></div>
+  <div class="video-barre"><video playsinline preload="none" data-poster="img/oeufs/oeuf-1-video.webp"></video><span class="barre-video"><i></i></span></div>
   <button type="button" class="fermer-oeuf">Fermer</button>
 </div>
 <div id="carte-oeuf" role="dialog" aria-modal="true" aria-labelledby="carte-oeuf-num" hidden>
@@ -650,7 +651,7 @@
   <div class="bar"><span id="barfill"></span></div>
 </div>
 <main id="main">
-  <div class="titre"><img class="photo-david" src="img/david.webp" alt=""><img class="photo-david" src="img/david.webp" alt="" style="opacity:0"><h1><span class="age">25 <span class="lettre-oeuf" data-l="A">A</span>NS</span><span class="nom-david"><span class="prenom-david">DAVID</span><span class="ajout-david"><button type="button" class="curseur-david" aria-label="Ajouter un texte à côté de David"></button><form class="champ-david" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Texte à ajouter après David" enterkeyhint="done"><span class="erreur-david" aria-live="polite"></span></form></span></span></h1></div>
+  <div class="titre"><img class="photo-david" alt=""><img class="photo-david" alt="" style="opacity:0"><h1><span class="age">25 <span class="lettre-oeuf" data-l="A">A</span>NS</span><span class="nom-david"><span class="prenom-david">DAVID</span><span class="ajout-david"><button type="button" class="curseur-david" aria-label="Ajouter un texte à côté de David"></button><form class="champ-david" hidden><input type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" aria-label="Texte à ajouter après David" enterkeyhint="done"><span class="erreur-david" aria-live="polite"></span></form></span></span></h1></div>
   <div class="croix" aria-label="Samedi 6 février 2027">
     <div class="bande"><div class="bande-int"><div class="bande-piste" id="bande"></div></div><i class="poignee" aria-hidden="true"></i></div>
     <div class="bande bande-2" aria-hidden="true"><div class="bande-int"><div class="bande-piste" id="bande2"></div></div><i class="poignee"></i></div>
@@ -658,7 +659,7 @@
   <p class="hate"><span class="lettre-oeuf" data-l="L">L</span>et’s fucking do it&nbsp;!</p>
   <div id="countdown" aria-label="Compte à rebours">
     <div class="groupe">
-      <div class="derriere"><video src="img/patience.mp4" poster="img/patience.jpg" muted loop playsinline preload="none" aria-label="Patience you must learn"></video></div>
+      <div class="derriere"><video src="img/patience.mp4" data-poster="img/patience.jpg" muted loop playsinline preload="none" aria-label="Patience you must learn"></video></div>
       <div class="devant">
         <div class="unit"><b id="d">00</b><small>Jours</small></div>
         <div class="unit"><b id="h">00</b><small>Heures</small></div>
@@ -683,15 +684,15 @@
         <p><strong>Le 6 Février 2027</strong></p>
       </div>
       <div class="case case-rat">
-        <img class="fond-rat" src="img/fond-rat.webp" alt="" aria-hidden="true">
+        <img class="fond-rat" data-src="img/fond-rat.webp" alt="" aria-hidden="true">
         <p class="q">Combien ?</p>
         <h3>Team Rat</h3>
         <p><strong>Prix moyen 6€</strong></p>
       </div>
       <div class="case case-dress">
         <div class="fond-dress" aria-hidden="true">
-          <video src="img/bgbg.mp4?v=2" poster="img/bgbg.jpg?v=2" autoplay muted loop playsinline></video>
-          <img src="img/savage.webp?v=2" alt="">
+          <video src="img/bgbg.mp4?v=2" data-poster="img/bgbg.jpg?v=2" preload="none" muted loop playsinline></video>
+          <img data-src="img/savage.webp?v=2" alt="">
         </div>
         <p class="q">Comment ?</p>
         <h3>Dress Code</h3>
@@ -903,7 +904,7 @@
           <span class="annee">2027</span>
           <p>David Rakotoniaina est-il bientôt à son prime&nbsp;?</p>
           <p>Une chose est sûre&nbsp;: 75 ans de bonheur (minimum) l’attendent encore.</p>
-          <img class="tbc" src="img/tbc.webp" alt="To be continued">
+          <img class="tbc" data-src="img/tbc.webp" alt="To be continued">
         </div>
       </section>
     </div>
@@ -1503,15 +1504,15 @@
   // Cible : 6 février 2027 à 00:00, heure de Paris (UTC+1 en hiver)
   const TARGET = new Date('2027-02-06T00:00:00+01:00').getTime();
   const pctEl = document.getElementById('pct'), fill = document.getElementById('barfill');
-  const DURATION = 1100; let start = null;
+  const DURATION = 1100; let start = null, affiche = -1;
   function load(t) {
     if (!start) start = t;
     const p = Math.min(1, (t - start) / DURATION);
     const eased = 1 - Math.pow(1 - p, 2);
     const v = Math.floor(eased * 100);
-    pctEl.textContent = v + '%'; fill.style.width = v + '%';
+    if (v !== affiche) { affiche = v; pctEl.textContent = v + '%'; fill.style.transform = 'scaleX(' + v / 100 + ')';
     // L'aura dorée monte avec le pourcentage
-    pctEl.style.textShadow = '0 0 ' + Math.round(v / 3) + 'px rgba(255,215,0,' + (v / 120).toFixed(2) + ')';
+    pctEl.style.textShadow = '0 0 ' + Math.round(v / 3) + 'px rgba(255,215,0,' + (v / 120).toFixed(2) + ')'; }
     if (p < 1) { document.getElementById('loader').classList.toggle('tremble', v > 70); requestAnimationFrame(load); } else superSaiyan();
   }
   // Le chargement (0 → 100 % en 1,1 s) démarre en même temps que la vidéo
@@ -1531,8 +1532,20 @@
   function reveal() {
     document.getElementById('loader').classList.add('hide');
     document.getElementById('main').classList.add('show');
-    confetti();
+    confetti(); chargerSuite();
   }
+  // Les médias plus bas dans la page (data-src, data-poster) attendent que la vidéo du chargement soit prête, pour lui laisser le réseau
+  let suiteChargee = false;
+  function chargerSuite() {
+    if (suiteChargee) return; suiteChargee = true;
+    document.querySelectorAll('[data-src]').forEach(el => { el.src = el.dataset.src; });
+    document.querySelectorAll('[data-poster]').forEach(el => { el.poster = el.dataset.poster; });
+    const v = document.querySelector('.fond-dress video'); v.autoplay = true; v.load();
+  }
+  if (vid.readyState === 4) chargerSuite(); else vid.addEventListener('canplaythrough', chargerSuite);
+  // Bandes, projecteurs et signal D : en pause dès qu'ils sortent de l'écran
+  const veille = new IntersectionObserver(l => l.forEach(e => e.target.classList.toggle('repos', !e.isIntersecting)), { root: document.getElementById('main'), rootMargin: '100px 0px' });
+  document.querySelectorAll('.croix, .programme, #collection-zone').forEach(el => veille.observe(el));
   // Roulement aléatoire des photos derrière « 25 ans David »
   (function () {
     const srcs = ['img/david.webp', 'img/david-2.webp', 'img/david-3.webp', 'img/david-4.webp', 'img/david-5.webp'];
@@ -1783,8 +1796,11 @@
       const dv = rangee.scrollLeft - dernier; dernier = rangee.scrollLeft;
       const n = Math.min(24, Math.abs(dv) * 0.8 + 4);
       cartes().forEach(c => { const x = dv > 0 ? c.r : c.l; for (let k = 0; k < n / 3; k++) jaillir(x, c.t + Math.random() * (c.b - c.t), 1, 1.1); });
+      lancer();
     }, { passive: true });
-    let visible = false; new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(sec);
+    // La boucle ne tourne que s'il y a des étincelles à l'écran
+    let visible = false, tourne = false; const lancer = () => { if (!tourne && visible && parts.length) { tourne = true; requestAnimationFrame(boucle); } };
+    new IntersectionObserver(e => { visible = e[e.length - 1].isIntersecting; lancer(); }).observe(sec);
     const boucle = () => {
       if (visible) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
@@ -1798,9 +1814,8 @@
         }
         if (parts.length > 500) parts.splice(0, parts.length - 500);
       }
-      requestAnimationFrame(boucle);
+      tourne = false; lancer();
     };
-    boucle();
   })();
   // Programme : on glisse au doigt (natif) ; à la souris, on peut aussi attraper la rangée et la tirer
   const rangee = document.querySelector('.etapes');
@@ -1890,31 +1905,43 @@
     const tel = window.matchMedia('(max-width:700px)');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const TOUR = 45000;
-    let actif = false;
-    const remettre = () => { if (!actif) return; actif = false; [sig, disque, faisceau].forEach(el => el.removeAttribute('style')); };
-    function image(now) {
-      requestAnimationFrame(image);
-      if (!tel.matches || zone.hidden) return remettre();
-      const z = zone.getBoundingClientRect(), cases = [...zone.querySelectorAll('.oeuf')];
-      if (!cases.length || !z.width) return;
-      // ordre en serpentin : ligne 1 de gauche à droite, ligne 2 de droite à gauche, etc.
-      const lignes = [];
-      cases.forEach(c => { const r = c.getBoundingClientRect(), pt = { x: r.left - z.left + r.width / 2, y: r.top - z.top + r.height / 2, l: r.width };
+    let actif = false, tourne = false, vu = false, pts = null, dernier = '';
+    const lancer = () => { if (!tourne) { tourne = true; requestAnimationFrame(image); } };
+    const remettre = () => { if (!actif) return; actif = false; dernier = ''; [sig, disque, faisceau].forEach(el => el.removeAttribute('style')); };
+    // Centre de chaque case, en serpentin : ligne 1 de gauche à droite, ligne 2 de droite à gauche, etc.
+    // Mesuré une fois, puis seulement quand la zone change (taille, cases)
+    function mesurer() {
+      const z = zone.getBoundingClientRect(), lignes = [];
+      if (!z.width) return null;
+      zone.querySelectorAll('.oeuf').forEach(c => { const r = c.getBoundingClientRect(), pt = { x: r.left - z.left + r.width / 2, y: r.top - z.top + r.height / 2, l: r.width };
         let ligne = lignes.find(l => Math.abs(l.y - pt.y) < 10); if (!ligne) lignes.push(ligne = { y: pt.y, pts: [] }); ligne.pts.push(pt); });
       lignes.sort((a, b) => a.y - b.y);
-      const pts = lignes.flatMap((l, i) => { l.pts.sort((a, b) => a.x - b.x); return i % 2 ? l.pts.reverse() : l.pts; });
+      const l = lignes.flatMap((l, i) => { l.pts.sort((a, b) => a.x - b.x); return i % 2 ? l.pts.reverse() : l.pts; });
+      return l.length ? Object.assign(l, { largeur: z.width, hauteur: z.height }) : null;
+    }
+    function image(now) {
+      tourne = false;
+      if (!tel.matches) return remettre();
+      if (!vu || zone.hidden) return; // hors de l'écran : relancé dès qu'elle revient
+      lancer();
+      if (!(pts = pts || mesurer())) return;
       const n = pts.length, u = (now % TOUR) / TOUR * n, i = Math.floor(u), f = u - i;
       const e = f < .55 ? 0 : (f - .55) / .45, d = e * e * (3 - 2 * e); // pause sur la case, puis glissement doux
       const a = pts[i], b = pts[(i + 1) % n], x = a.x + (b.x - a.x) * d, y = a.y + (b.y - a.y) * d;
-      const taille = a.l * 1.15;
-      actif = true;
+      const taille = a.l * 1.15, position = x + ' ' + y;
+      if (actif && position === dernier) return; // en pause sur une case : rien à redessiner
+      actif = true; dernier = position;
       sig.style.animation = 'none'; sig.style.transform = 'none';
       Object.assign(disque.style, { left: x + 'px', top: y + 'px', width: taille + 'px', transform: 'translate(-50%,-50%)' });
-      const ox = z.width / 2, oy = z.height * 1.05, dx = x - ox, dy = oy - y;
+      const ox = pts.largeur / 2, oy = pts.hauteur * 1.05, dx = x - ox, dy = oy - y;
       const long = Math.hypot(dx, dy), angle = Math.atan2(dx, dy) * 180 / Math.PI;
       Object.assign(faisceau.style, { height: long + taille / 2 + 'px', width: taille * 1.25 + 'px', bottom: '-5%', transformOrigin: '50% 100%', transform: 'translateX(-50%) rotate(' + angle + 'deg)' });
     }
-    requestAnimationFrame(image);
+    const changer = () => { pts = null; dernier = ''; lancer(); };
+    new IntersectionObserver(e => { vu = e[e.length - 1].isIntersecting; lancer(); }).observe(zone);
+    new MutationObserver(() => { vu = !zone.hidden; changer(); }).observe(zone, { attributes: true, attributeFilter: ['hidden'] });
+    new MutationObserver(changer).observe(document.getElementById('collection'), { childList: true });
+    new ResizeObserver(changer).observe(zone); tel.addEventListener('change', changer);
   })();
   // Easter egg #5 : échanger les cases « À retenir » pour les ranger par ordre alphabétique (Combien, Comment, Quand, Qui)
   (function casesEchangeables() {
@@ -1967,7 +1994,8 @@
       c.addEventListener('contextmenu', e => { if (tenue || minuteur) e.preventDefault(); });
     });
     // Pendant qu'on tient une case au doigt, la page ne défile pas
-    document.addEventListener('touchmove', e => { if (tenue) e.preventDefault(); }, { passive: false });
+    // (écouté sur les cases seulement : ailleurs, le défilement au doigt n'a pas à attendre le code)
+    grille.addEventListener('touchmove', e => { if (tenue) e.preventDefault(); }, { passive: false });
   })();
   // Quand et Qui : effet machine à écrire sur le titre, rejoué toutes les minutes ; le reste du texte est gardé invisible pour que la case ne bouge pas
   document.querySelectorAll('.histo-c .titre-histo').forEach(t => {
@@ -2002,9 +2030,10 @@
     maj('s', pad(s % 60));
   }
   tick(); setInterval(tick, 1000);
+  const tailleConfetti = () => { const c = document.getElementById('confetti'); c.width = innerWidth; c.height = innerHeight; };
+  addEventListener('resize', tailleConfetti);
   function confetti() {
-    const c = document.getElementById('confetti'), x = c.getContext('2d');
-    const resize = () => { c.width = innerWidth; c.height = innerHeight; }; resize(); addEventListener('resize', resize);
+    const c = document.getElementById('confetti'), x = c.getContext('2d'); tailleConfetti();
     const cols = ({ disco:['#ffe066', '#ffb347', '#ff6b4a', '#ff4f81', '#b06bff'] })[document.documentElement.dataset.style]
       || ['#f2c14e', '#ff6fa5', '#7dd3fc', '#a78bfa', '#ffffff'];
     const ps = Array.from({length: 140}, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5,
