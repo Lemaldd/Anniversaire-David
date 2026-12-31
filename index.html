@@ -949,7 +949,7 @@
   const appeler = (nom, corps) => fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, { method: 'POST', headers: enTetes(), body: JSON.stringify(corps) })
     .then(r => { if (!r.ok) throw new Error(nom + ' : HTTP ' + r.status); return r.json(); });
   // Profil de l'invité : gardé en ligne, avec une copie sur le téléphone (stickers, nombre d'envois, easter eggs)
-  const CLE_PROFIL = 'anniv-david-profil', CLE_ENVOIS = 'anniv-david-envois', MAX_ENVOIS = 2;
+  const CLE_PROFIL = 'anniv-david-profil', CLE_ENVOIS = 'anniv-david-envois', MAX_ENVOIS = 1;
   const monProfil = () => localStorage.getItem(CLE_PROFIL);
   // Les easter eggs (et leurs conditions) ne marchent qu'une fois le formulaire envoyé ou le profil retrouvé
   const oeufsActifs = () => !!monProfil();
@@ -1422,13 +1422,11 @@
   afficherBulles(); chargerBulles(); afficherCollection(); afficherClassement();
 
   // Formulaire invité : crée la bulle du participant (aucun message envoyé)
-  // Limite : 2 envois maximum par profil, vérifiée aussi par la base
+  // Limite : 1 seul envoi par profil, vérifiée aussi par la base (supabase/profils-4-un-envoi.sql)
   const nbEnvois = () => parseInt(localStorage.getItem(CLE_ENVOIS) || '0', 10) || 0;
   function bloquerSiLimite() {
     if (nbEnvois() < MAX_ENVOIS) return false;
-    const fin = document.createElement('p'); fin.className = 'merci';
-    fin.textContent = 'Tu as déjà rempli le formulaire 2 fois, merci ! 🎉';
-    document.getElementById('rsvp').replaceChildren(fin);
+    if (!document.querySelector('#rsvp > .merci')) direMerci('Tu as déjà rempli le formulaire, merci ! 🎉');
     return true;
   }
   // Dès qu'on commence le formulaire, la vidéo de David qui suit l'envoi se met à charger
@@ -1443,10 +1441,10 @@
     formRsvp.hidden = oui; formRetrouver.hidden = !oui;
     lienRetrouver.textContent = oui ? 'Retour au formulaire' : 'Déjà inscrit ? Retrouver mon profil';
   }
+  // Le message prend la place du formulaire, qui ne sert qu'une fois
   function direMerci(texte) {
-    if (nbEnvois() >= MAX_ENVOIS) return;
-    const ok = document.createElement('p'); ok.className = 'merci'; ok.textContent = texte;
-    formRsvp.prepend(ok); setTimeout(() => ok.remove(), 4000);
+    const fin = document.createElement('p'); fin.className = 'merci'; fin.textContent = texte;
+    document.getElementById('rsvp').replaceChildren(fin);
   }
   const PAS_DE_RESEAU = 'Ça n’a pas marché. Vérifie ta connexion et réessaie.';
   lienRetrouver.addEventListener('click', () => {
@@ -1460,8 +1458,8 @@
     info.textContent = ''; bouton.disabled = true;
     appeler('retrouver_profil', { p_prenom: document.getElementById('r-prenom').value, p_mot: document.getElementById('r-mot').value }).then(p => {
       if (!p) { info.textContent = 'Aucun profil avec ce prénom et ce mot. Vérifie l’orthographe.'; return; }
-      recevoirProfil(p); majFormulaire(); synchroniser().then(chargerClassement);
-      direMerci('Content de te revoir ' + p.envois[0].prenom + ' ! 🎉'); confetti();
+      recevoirProfil(p); direMerci('Content de te revoir ' + p.envois[0].prenom + ' ! 🎉'); confetti();
+      majFormulaire(); synchroniser().then(chargerClassement);
       document.getElementById('tab-collection').click();
       document.getElementById('t-membres').scrollIntoView({ behavior: 'smooth', block: 'center' });
     }).catch(err => { console.warn(err); info.textContent = PAS_DE_RESEAU; }).finally(() => { bouton.disabled = false; });
