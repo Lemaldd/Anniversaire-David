@@ -1,4 +1,4 @@
-const CACHE = 'anniv-david-v183';
+const CACHE = 'anniv-david-v184';
 const MEDIAS = 'anniv-david-medias'; // photos, sons, icônes, polices : gardés d'une version du site à l'autre, pour ne pas tout retélécharger
 const FILES = ['./', 'index.html', 'manifest.json'];
 const FILES_MEDIAS = ['icons/icon-192.png', 'icons/icon-512.png', 'polices/righteous.woff2', 'polices/cormorant.woff2', 'polices/cormorant-italique.woff2'];
